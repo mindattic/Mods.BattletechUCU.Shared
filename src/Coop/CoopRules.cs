@@ -1065,6 +1065,12 @@ namespace Mods.BattletechUCU.Coop
                 ? "You accepted an invite, but you're already in someone's co-op game. Leave it first (Esc > Quit to main menu), then accept the invite again."
                 : "You accepted an invite, but you're in your own campaign. Go to the main menu (Esc > Quit to main menu, no need to save), then accept the invite again from Steam.";
 
+        /// <summary>INVITE FRIEND when Steam's overlay isn't available (the game wasn't started through Steam, or the
+        /// overlay is off): the mod opens the friends list in Steam instead.</summary>
+        public const string InviteWithoutOverlayText =
+            "Steam's in-game overlay isn't available, so its invite list can't open here. Your friends list is open in Steam: "
+            + "right-click your friend > Invite to Game. (Start the game through Steam, with the Steam overlay on, and INVITE FRIEND opens the list in the game.)";
+
         /// <summary>The chat line in a battle the host plays alone: it can still be joined.</summary>
         public static string JoinableLine() =>
             "Co-op: a friend can join this battle (in Steam, right-click them > Invite to Game); " + GuestGetsText(true) + ". Esc > COOP for more.";

@@ -357,6 +357,19 @@ namespace Mods.BattletechUCU.Coop.Patches
             OpenOptions();
         }
 
+        /// <summary>Steam's in-game overlay is up (SteamUtils.IsOverlayEnabled, by reflection: the build has no Steamworks
+        /// reference). Unknown counts as on, so UCU's own invite list is tried.</summary>
+        static bool SteamOverlayOn()
+        {
+            try
+            {
+                var utils = Type.GetType("Steamworks.SteamUtils, com.rlabrecque.steamworks.net");
+                var on = utils?.GetMethod("IsOverlayEnabled", BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null);
+                return on == null || (bool)on.Invoke(null, null);
+            }
+            catch { return true; }
+        }
+
         internal static void InviteFriend()
         {
             try
@@ -369,6 +382,15 @@ namespace Mods.BattletechUCU.Coop.Patches
                 if (!SteamLobby.HostLobbyReady)
                 {
                     Show("COOP", "Steam is still setting up the lobby. Try again in a moment, or in Steam right-click a friend > Invite to Game.", ("OK", null));
+                    return;
+                }
+                if (!SteamOverlayOn())
+                {
+                    // Steam draws its invite list in the game's overlay, which exists only when the game was started
+                    // through Steam (or the overlay is switched off). Open the friends list in Steam itself instead.
+                    UnityEngine.Application.OpenURL("steam://open/friends");
+                    Log.Info("invite: Steam overlay unavailable; opened the friends list in Steam");
+                    Show("COOP", CoopRules.InviteWithoutOverlayText, ("OK", null));
                     return;
                 }
                 SteamLobby.OpenInviteDialog();
