@@ -5,9 +5,9 @@ using BattleTech.Network.Server;
 using BattleTech.UI;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Solo test mode (mod.json "ImpersonatePlayer": true). While you host with nobody connected, pretend Players 2, 3

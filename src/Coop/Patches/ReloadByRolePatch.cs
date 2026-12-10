@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using BattleTech.Network.Server;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Loading a co-op battle save: UCU reopens the session and gives each launch slot back to the player id it had

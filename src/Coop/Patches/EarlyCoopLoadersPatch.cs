@@ -2,9 +2,9 @@ using System;
 using BattleTech;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Installs UCU's co-op battle-load fixes at the main menu, before any save is loaded.

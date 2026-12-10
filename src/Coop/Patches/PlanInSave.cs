@@ -3,9 +3,9 @@ using System.Linq;
 using BattleTech;
 using BattleTech.Network;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// The seats' Mechs belong to the save. Whatever the plan is when the host saves (after whoever sat in a seat changed

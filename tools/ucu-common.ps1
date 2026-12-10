@@ -1,10 +1,10 @@
-# Shared helpers for the MechCommander UCU auto-update pipeline (ucu-watch, ucu-update, ucu-bump, ucu-deploy, ucu-port).
+# Shared helpers for the BattletechUCU UCU auto-update pipeline (ucu-watch, ucu-update, ucu-bump, ucu-deploy, ucu-port).
 # Dot-source it; it defines functions only.
 
 $script:UcuRepo = 'BATTLETECH-Unofficial-Community-Update/BattleTech-UCU'
-$script:TaskFolder = '\MindAttic\Scheduler\MechCommander\'
-$script:StateDir = Join-Path $env:LOCALAPPDATA 'MindAttic\MechCommander'
-$script:SharedRepoName = 'Mods.BattletechUCU.MechCommander.Shared'
+$script:TaskFolder = '\MindAttic\Scheduler\BattletechUCU\'
+$script:StateDir = Join-Path $env:LOCALAPPDATA 'MindAttic\BattletechUCU'
+$script:SharedRepoName = 'Mods.BattletechUCU.Shared'
 
 function Get-WatchLogPath { Join-Path $script:StateDir 'ucu-watch.log' }
 
@@ -37,7 +37,7 @@ function Get-McRepos {
 # UCU's newest full release ("Latest" on GitHub; pre-releases such as the 3.0 previews are never latest).
 function Get-LatestUcuRelease {
     $r = Invoke-RestMethod -Uri "https://api.github.com/repos/$script:UcuRepo/releases/latest" `
-        -Headers @{ 'User-Agent' = 'MechCommander-UcuWatch'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 60
+        -Headers @{ 'User-Agent' = 'BattletechUCU-UcuWatch'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 60
     if ($r.prerelease) { throw "GitHub's latest release $($r.tag_name) is a pre-release" }
     ConvertTo-UcuVersion $r.tag_name
 }
@@ -82,7 +82,7 @@ function Test-GameRunning { [bool](Get-Process -Name BattleTech -ErrorAction Sil
 
 # --- work folders ---------------------------------------------------------------------------------
 # A fresh set of git worktrees of every repo, side by side under one folder named after the repos (so each mod finds
-# ..\Mods.BattletechUCU.MechCommander.Shared), made from origin/main. The owner's own checkouts are never touched.
+# ..\Mods.BattletechUCU.Shared), made from origin/main. The owner's own checkouts are never touched.
 
 function New-WorkSet([string]$Label, [string]$Branch) {
     $root = Join-Path $script:StateDir "work\$Label"
@@ -206,7 +206,7 @@ function Get-StepTaskName([string]$Step) { @{ update = 'UcuUpdate'; bump = 'UcuB
 
 # --- jobs -----------------------------------------------------------------------------------------
 
-# A one-shot task under \MindAttic\Scheduler\MechCommander\, run hidden through conhost --headless like every
+# A one-shot task under \MindAttic\Scheduler\BattletechUCU\, run hidden through conhost --headless like every
 # Scheduler job, a minute from now. Re-registering replaces the previous one-shot of the same name.
 function Register-OneShotJob([string]$Name, [string]$CommandLine, [string]$Description, [TimeSpan]$TimeLimit) {
     $action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument "--headless $CommandLine"
@@ -214,13 +214,13 @@ function Register-OneShotJob([string]$Name, [string]$CommandLine, [string]$Descr
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
         -MultipleInstances IgnoreNew -ExecutionTimeLimit $TimeLimit
     Register-ScheduledTask -TaskPath $script:TaskFolder -TaskName $Name -Action $action -Trigger $trigger -Settings $settings `
-        -Description "$Description (one-shot, made by Mods.BattletechUCU.MechCommander.Shared\tools\ucu-watch.ps1)" -Force | Out-Null
+        -Description "$Description (one-shot, made by Mods.BattletechUCU.Shared\tools\ucu-watch.ps1)" -Force | Out-Null
 }
 
 function Start-StepJob($State, [string]$Step, [string]$Version, [string]$Script, [string]$ExtraArgs, [int]$Hours) {
     $null = Get-Step $State $Step $Version
     $cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot $Script)`" $ExtraArgs"
-    Register-OneShotJob (Get-StepTaskName $Step) $cmd "MechCommander: $Step for UCU $Version" ([TimeSpan]::FromHours($Hours))
+    Register-OneShotJob (Get-StepTaskName $Step) $cmd "BattletechUCU: $Step for UCU $Version" ([TimeSpan]::FromHours($Hours))
     Write-WatchLog "scheduled $(Get-StepTaskName $Step) ($Step for UCU $Version)"
 }
 

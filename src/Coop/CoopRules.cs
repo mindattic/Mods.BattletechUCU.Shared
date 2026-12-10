@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop
+namespace Mods.BattletechUCU.Coop
 {
     /// <summary>
     /// Everything the patches decide, as plain functions with no game types, so tests/ can check it without the game.

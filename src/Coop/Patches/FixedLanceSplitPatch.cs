@@ -5,9 +5,9 @@ using BattleTech.Network.Server;
 using BattleTech.Network.Server.Sessions;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Host = Mechs 1-2, guest = Mechs 3-4 (or the host's plan from Esc > COOP > ASSIGN MECHS), with no clicks on the lance screen.
@@ -49,7 +49,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
 
         static void Prefix(CampaignSessionHost __instance)
         {
-            if (!CoopCore.Settings.FixedLanceSplit) return;
+            if (!CoopCore.Settings.FixedLanceSplit || !CoopModes.OnForCurrentGame()) return; // co-op paused here: this mode's co-op mod isn't installed (CoopModes)
             try
             {
                 CampaignSetupState setup = SetupRef(__instance);

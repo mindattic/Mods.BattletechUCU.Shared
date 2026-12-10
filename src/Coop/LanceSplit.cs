@@ -1,6 +1,6 @@
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop
+namespace Mods.BattletechUCU.Coop
 {
     /// <summary>
     /// Who controls a lance slot in a co-op session: a seat, never a stored player id. Seat 1 is the host (Player 1);

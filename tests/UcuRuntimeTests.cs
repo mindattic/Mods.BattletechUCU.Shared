@@ -5,8 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
-using Mods.BattletechUCU.MechCommander.Coop;
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Coop;
+using Mods.BattletechUCU.Shared;
 using NUnit.Framework;
 
 /// <summary>

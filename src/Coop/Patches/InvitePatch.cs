@@ -10,9 +10,9 @@ using BattleTech.Network.Server.Sessions;
 using BattleTech.UI;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Steam "Invite to Game" from anywhere: in Steam, right-click a friend > Invite to Game, at the main menu, on the

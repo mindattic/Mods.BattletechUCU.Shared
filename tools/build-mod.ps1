@@ -1,4 +1,4 @@
-# Builds one MechCommander mod (its csproj imports Shared's build\Mod.targets), writes its dist zip, and installs it
+# Builds one BattletechUCU mod (its csproj imports Shared's build\Mod.targets), writes its dist zip, and installs it
 # into <GameDir>\Mods\<mod name>. Every mod's build.ps1 calls this.
 #   tools\build-mod.ps1 -ModDir <mod repo> [-GameDir <BATTLETECH-UCU folder>] [-NoDeploy] [-NoPause]
 param(

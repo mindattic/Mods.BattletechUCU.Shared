@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 
-namespace Mods.BattletechUCU.MechCommander.Shared
+namespace Mods.BattletechUCU.Shared
 {
     /// <summary>
     /// Reads mod.json's flat "Settings" object (strings, true/false, numbers) into ModSettings' public fields.

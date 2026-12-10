@@ -1,6 +1,6 @@
 using System.Linq;
-using Mods.BattletechUCU.MechCommander.Coop;
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Coop;
+using Mods.BattletechUCU.Shared;
 using NUnit.Framework;
 
 /// <summary>Forming the party, arranging its seats, and seats owning Mechs (1:M) or spectating, on the ship and in battle.</summary>

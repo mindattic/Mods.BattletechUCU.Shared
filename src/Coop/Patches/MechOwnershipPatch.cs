@@ -9,9 +9,9 @@ using BattleTech.Network.Server.Sessions;
 using BattleTech.UI;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// In battle, COOP > MECHS hands a Mech to a player (a click on that player's button).
@@ -130,7 +130,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
 
         static void Postfix(CombatHUDPortrait __instance)
         {
-            if (!CoopCore.Settings.ShowOwnerColors || _failed) return;
+            if (!CoopCore.Settings.ShowOwnerColors || _failed || !CoopModes.OnForCurrentGame()) return; // co-op paused here: this mode's co-op mod isn't installed (CoopModes)
             try
             {
                 object frame = FrameField?.GetValue(__instance);

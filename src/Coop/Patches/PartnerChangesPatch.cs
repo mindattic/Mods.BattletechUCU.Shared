@@ -10,9 +10,9 @@ using BattleTech.Network.Server;
 using BattleTech.Network.Server.Sessions;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Each player sees what the others changed on the ship (ShowPartnerChanges): "GunGreenEyes refit Blackjack.",

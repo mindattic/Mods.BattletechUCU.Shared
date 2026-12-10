@@ -6,9 +6,9 @@ using BattleTech.Network.Client;
 using BattleTech.Network.Server;
 using BattleTech.Network.Server.Sessions;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Players 1-4. Player 1 is the host; Players 2-4 sit in the seats CoopRules.SeatBook gives them the first time

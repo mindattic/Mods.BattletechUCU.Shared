@@ -1,9 +1,9 @@
 using BattleTech;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// UCU refuses every save on a guest ("campaign client; the host owns campaign state"). With "GuestCanSave"

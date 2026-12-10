@@ -2,9 +2,9 @@ using System;
 using BattleTech;
 using BattleTech.Network.Server;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// CHEATS > REPAIR ALL on the ship: every Mech in the bay gets full structure, full armour and working components,

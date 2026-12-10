@@ -6,9 +6,9 @@ using BattleTech.Network.Server;
 using BattleTech.Network.Server.Sessions;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Player 2 watches conversations (GuestWatchesConversations). UCU plays the host's conversations and videos on the

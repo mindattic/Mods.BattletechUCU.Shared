@@ -3,9 +3,9 @@ using BattleTech;
 using BattleTech.UI;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Solo test of a co-op battle (mod.json "ImpersonatePlayer": true). With no real co-op battle running, you play

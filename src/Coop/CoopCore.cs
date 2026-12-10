@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using HarmonyLib;
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop
+namespace Mods.BattletechUCU.Coop
 {
     /// <summary>
-    /// The co-op core, shared by MechCommander CampaignCoop and CareerCoop (each compiles this code into its own DLL).
+    /// The co-op core, shared by BattletechUCU CampaignCoop and CareerCoop (each compiles this code into its own DLL).
     /// Each mod's Main.Init calls <see cref="Start"/> with its mode. The first to start runs the core: it reads its
     /// settings and applies every Harmony patch. A second co-op mod in the same game only adds its mode to the running
     /// core (<see cref="CoopModes"/>), so the patches are never applied twice and either mod works alone.
     /// </summary>
     public static class CoopCore
     {
-        public static string ModName { get; private set; } = "MechCommander Coop";
+        public static string ModName { get; private set; } = "BattletechUCU Coop";
         public static string HarmonyId => "mindattic." + ModName;
         public static string ModDirectory { get; private set; }
         public static ModSettings Settings { get; private set; } = new ModSettings();
@@ -95,13 +95,13 @@ namespace Mods.BattletechUCU.MechCommander.Coop
     public enum CoopMode { Campaign, Career }
 
     /// <summary>
-    /// Which co-op modes are switched on in this game: Campaign by MechCommander CampaignCoop, Career by CareerCoop.
+    /// Which co-op modes are switched on in this game: Campaign by BattletechUCU CampaignCoop, Career by CareerCoop.
     /// The list lives in the AppDomain (a plain List of strings, a type every mod shares), not in a static field, so the
     /// two mods find each other without referencing each other.
     /// </summary>
     public static class CoopModes
     {
-        const string ModesKey = "MechCommander.Coop.Modes", RunnerKey = "MechCommander.Coop.Runner";
+        const string ModesKey = "BattletechUCU.Coop.Modes", RunnerKey = "BattletechUCU.Coop.Runner";
 
         static List<string> Modes
         {

@@ -1,9 +1,10 @@
 {
-  "comment": "Every MechCommander mod the nightly UCU watch keeps on UCU's newest release: built from Shared, tested, its dist zip committed, deployed into <GameDir>\\Mods\\<repo>. Shared itself is always included. Add a new mod here.",
+  "comment": "Every BattletechUCU mod the nightly UCU watch keeps on UCU's newest release: built from Shared, tested, its dist zip committed, deployed into <GameDir>\\Mods\\<repo>. Shared itself is always included. Add a new mod here.",
   "mods": [
-    "Mods.BattletechUCU.MechCommander.CampaignCoop",
-    "Mods.BattletechUCU.MechCommander.CareerCoop",
-    "Mods.BattletechUCU.MechCommander.BattleLog",
-    "Mods.BattletechUCU.MechCommander.Armory"
+    "Mods.BattletechUCU.CampaignCoop",
+    "Mods.BattletechUCU.CareerCoop",
+    "Mods.BattletechUCU.BattleLog",
+    "Mods.BattletechUCU.Armory",
+    "Mods.BattletechUCU.SkirmishCoop"
   ]
 }

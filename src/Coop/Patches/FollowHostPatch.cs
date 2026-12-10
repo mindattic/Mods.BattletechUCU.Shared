@@ -6,9 +6,9 @@ using BattleTech.Network.Client;
 using BattleTech.Save;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// The team follows the host everywhere. UCU's guest applies each campaign snapshot on top of the campaign it has

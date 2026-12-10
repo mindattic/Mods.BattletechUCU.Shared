@@ -1,4 +1,4 @@
-# Ports the MechCommander mods to a new UCU release with Claude Code, headless, when the plain bump (ucu-bump.ps1)
+# Ports the BattletechUCU mods to a new UCU release with Claude Code, headless, when the plain bump (ucu-bump.ps1)
 # found that code has to change. Started by the one-shot job UcuPort. It works in a fresh work set of worktrees, every
 # repo on branch auto/ucu-<Version> made from origin/main (the owner's checkouts are never touched), and follows
 # tools\ucu-port-prompt.md. The result is a pushed branch and a pull request in each repo it changed; main is only ever

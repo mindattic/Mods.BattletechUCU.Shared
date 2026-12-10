@@ -1,6 +1,6 @@
 # Patch-target map (ticket E1)
 
-Since 2026-12-10 this code is MechCommander Shared's `src\Coop` (patches in `src\Coop\Patches`, start-up in `src\Coop\CoopCore.cs`, was SeamlessCoop's `src\Main.cs`), compiled into CampaignCoop and CareerCoop. File names below are unchanged.
+Since 2026-12-10 this code is BattletechUCU Shared's `src\Coop` (patches in `src\Coop\Patches`, start-up in `src\Coop\CoopCore.cs`, was SeamlessCoop's `src\Main.cs`), compiled into CampaignCoop and CareerCoop. File names below are unchanged.
 
 Read from UCU's `Assembly-CSharp.dll` (the copy ModTek keeps in `BATTLETECH-UCU\Mods\.modtek\AssembliesShimmed`), decompiled with ilspycmd 8.2. Only names and behaviour are recorded here; no decompiled code is committed.
 

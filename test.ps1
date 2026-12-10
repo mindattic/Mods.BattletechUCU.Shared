@@ -15,5 +15,5 @@ foreach ($r in Get-McRepos | Where-Object { -not $_.IsShared }) {
     if ($LASTEXITCODE -ne 0) { $failed += "$($r.Name) (tests)" }
 }
 if ($failed.Count) { Write-Host ("FAILED: " + ($failed -join ', ')) -ForegroundColor Red; exit 1 }
-Write-Host 'Every MechCommander mod built and passed its tests.' -ForegroundColor Green
+Write-Host 'Every BattletechUCU mod built and passed its tests.' -ForegroundColor Green
 exit 0

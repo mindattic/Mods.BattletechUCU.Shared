@@ -4,12 +4,12 @@ using System.Linq;
 using BattleTech;
 using UnityEngine;
 using UnityEngine.UI;
-using static Mods.BattletechUCU.MechCommander.Coop.Patches.CoopLook;
-using static Mods.BattletechUCU.MechCommander.Coop.Patches.CoopPages;
+using static Mods.BattletechUCU.Coop.Patches.CoopLook;
+using static Mods.BattletechUCU.Coop.Patches.CoopPages;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Opens COOP (Esc > COOP, CAMPAIGN/CAREER > COOP on the main menu, or a click on the players list). The screen is
@@ -45,7 +45,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
             {
                 if (_instance == null)
                 {
-                    var go = new GameObject("MechCommander.Coop.CoopWindow");
+                    var go = new GameObject("BattletechUCU.Coop.CoopWindow");
                     DontDestroyOnLoad(go);
                     _instance = go.AddComponent<CoopWindow>();
                 }
@@ -93,7 +93,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
         {
             if (_blocker == null && on)
             {
-                _blocker = new GameObject("MechCommander.Coop.CoopWindowBlocker");
+                _blocker = new GameObject("BattletechUCU.Coop.CoopWindowBlocker");
                 DontDestroyOnLoad(_blocker);
                 Canvas canvas = _blocker.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;

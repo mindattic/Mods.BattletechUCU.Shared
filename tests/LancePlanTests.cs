@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using Mods.BattletechUCU.MechCommander.Coop;
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Coop;
+using Mods.BattletechUCU.Shared;
 using NUnit.Framework;
 
 /// <summary>v3: the host's lance plan (Esc > COOPERATIVE > ASSIGN MECHS on the ship) and what follows it.</summary>

@@ -3,9 +3,9 @@ using BattleTech.Network.Server;
 using BattleTech.Save.SaveGameStructure;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Every Campaign or Career save is named "Campaign Coop: ..." or "Career Coop: ..." (PrefixCoopSaves): this mod is

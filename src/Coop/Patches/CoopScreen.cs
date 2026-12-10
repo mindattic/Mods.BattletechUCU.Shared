@@ -8,11 +8,11 @@ using HBS;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using static Mods.BattletechUCU.MechCommander.Coop.Patches.CoopPages;
+using static Mods.BattletechUCU.Coop.Patches.CoopPages;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// The COOP screen, built from the game's own Settings menu so it looks and works like it: the Settings frame
@@ -44,7 +44,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
             {
                 if (_instance == null)
                 {
-                    var go = new GameObject("MechCommander.Coop.CoopScreen");
+                    var go = new GameObject("BattletechUCU.Coop.CoopScreen");
                     DontDestroyOnLoad(go);
                     _instance = go.AddComponent<CoopScreen>();
                     _instance.Build();

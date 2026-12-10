@@ -1,5 +1,8 @@
 # Changes
 
+## Renamed (2026-12-10)
+- The MechCommander part is gone from every name: the mod is now `Mods.BattletechUCU.Shared` (repo, folder, DLL, log, namespace) and the download `Shared.<UCU release>.zip`. Installing it removes the Mods.BattletechUCU.MechCommander.Shared folder.
+
 ## v2.4.4-5B (for UCU 2.4.4-5B)
 - **First release of Shared.** The co-op code from SeamlessCoop (now `src\Coop`, namespace `Mods.BattletechUCU.MechCommander.Coop`), the common log and settings reader (`src\Common`), one build for every MechCommander mod (`build\Mod.targets`), the co-op tests, and the UCU watch.
 - **Co-op split by mode.** `CoopCore.Start` takes the mode (Campaign or Career). CampaignCoop and CareerCoop each start it; the first runs the core and the other adds its mode (`CoopModes`), so the game is never patched twice. Mode gates: the main menu's COOP button, auto-hosting, Esc > COOP and the players list.

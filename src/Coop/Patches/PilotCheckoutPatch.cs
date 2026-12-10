@@ -9,9 +9,9 @@ using BattleTech.Network.Server.Sessions;
 using BattleTech.UI;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Pilot check-out in the Barracks (PilotCheckouts holds the rules). UCU already checks out a Mech while someone has

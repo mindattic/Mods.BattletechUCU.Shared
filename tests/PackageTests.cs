@@ -4,8 +4,8 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Mods.BattletechUCU.MechCommander.Coop;
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Coop;
+using Mods.BattletechUCU.Shared;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using NUnit.Framework;
@@ -96,7 +96,7 @@ public class PackageTests
     /// <summary>ModSettings' fields and their defaults, read from the built DLL (the field initialisers in its constructor).</summary>
     static Dictionary<string, (string type, object value)> CodeDefaults()
     {
-        TypeDefinition t = ModuleDefinition.ReadModule(GameFiles.ModDll).GetType("Mods.BattletechUCU.MechCommander.Coop.ModSettings");
+        TypeDefinition t = ModuleDefinition.ReadModule(GameFiles.ModDll).GetType("Mods.BattletechUCU.Coop.ModSettings");
         var result = t.Fields.Where(f => f.IsPublic && !f.IsStatic).ToDictionary(f => f.Name, f => (type: f.FieldType.FullName, value: f.FieldType.FullName == "System.Boolean" ? (object)false : f.FieldType.FullName == "System.Int32" ? (object)0 : null));
         var ins = t.Methods.Single(m => m.IsConstructor && !m.IsStatic).Body.Instructions;
         for (int i = 1; i < ins.Count; i++)
@@ -165,8 +165,8 @@ public class PackageTests
     public void ReleaseZipMatchesThisBuild()
     {
         string version = Top(ModJson, "Version");
-        // Named by the UCU release: mod.json "2.4.3-5B" ships as MechCommander.CampaignCoop.2.4.3-5B.zip, and is dist\'s only file.
-        string name = GameFiles.ModName, zipName = "MechCommander." + GameFiles.ShortName + "." + version + ".zip";
+        // Named by the UCU release: mod.json "2.4.3-5B" ships as CampaignCoop.2.4.3-5B.zip, and is dist\'s only file.
+        string name = GameFiles.ModName, zipName = GameFiles.ShortName + "." + version + ".zip";
         string zip = Path.Combine(Root, "dist", zipName);
         if (!File.Exists(zip)) Assert.Fail("dist\\" + zipName + " is missing: every build writes it (Shared build\\Mod.targets, target Package)");
         Assert.That(Directory.GetFiles(Path.Combine(Root, "dist")).Select(Path.GetFileName), Is.EqualTo(new[] { zipName }), "dist holds only this release's zip");

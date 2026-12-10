@@ -1,4 +1,4 @@
-# Runs the tests for one built MechCommander mod. A mod with a tests\ folder runs its own tests; the co-op mods
+# Runs the tests for one built BattletechUCU mod. A mod with a tests\ folder runs its own tests; the co-op mods
 # (CampaignCoop, CareerCoop) have none, because their code is Shared's: Shared's tests run with MOD_REPO set to the mod.
 #   tools\test-mod.ps1 -ModDir <mod repo> [-GameDir <BATTLETECH-UCU folder>]
 param(

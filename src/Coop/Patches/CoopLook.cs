@@ -6,9 +6,9 @@ using HarmonyLib;
 using HBS;
 using UnityEngine;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// The one look every screen the mod draws shares (the COOP window and its tabs, the players list, and any menu added

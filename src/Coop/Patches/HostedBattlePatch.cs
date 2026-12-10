@@ -3,9 +3,9 @@ using BattleTech;
 using BattleTech.Network.Server;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// A battle the host launches with nobody connected can still be joined (HostedBattlesAreCoop).
@@ -26,7 +26,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
     {
         static void Postfix(ref bool __result)
         {
-            if (__result) return;
+            if (__result || !CoopModes.OnForCurrentGame()) return; // co-op paused here: this mode's co-op mod isn't installed (CoopModes)
             try
             {
                 CampaignSessionHost host = CampaignSessionHost.Active;

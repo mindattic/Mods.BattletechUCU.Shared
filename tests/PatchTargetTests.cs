@@ -271,9 +271,9 @@ public static class GameFiles
 {
     public static readonly string SharedRoot = FindUp("build");
     public static readonly string RepoRoot = Environment.GetEnvironmentVariable("MOD_REPO")
-        ?? Path.Combine(Path.GetDirectoryName(SharedRoot) ?? SharedRoot, "Mods.BattletechUCU.MechCommander.CampaignCoop");
+        ?? Path.Combine(Path.GetDirectoryName(SharedRoot) ?? SharedRoot, "Mods.BattletechUCU.CampaignCoop");
 
-    /// <summary>"Mods.BattletechUCU.MechCommander.CampaignCoop": the mod's csproj name (its folder, DLL and log name).</summary>
+    /// <summary>"Mods.BattletechUCU.CampaignCoop": the mod's csproj name (its folder, DLL and log name).</summary>
     public static string ModName =>
         Directory.Exists(RepoRoot) ? Path.GetFileNameWithoutExtension(Directory.GetFiles(RepoRoot, "*.csproj").FirstOrDefault() ?? "") : "";
 

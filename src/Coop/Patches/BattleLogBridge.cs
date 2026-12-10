@@ -3,15 +3,15 @@ using System.Diagnostics;
 using System.Reflection;
 using BattleTech;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
-    /// Sends co-op information to the separate BattleLog mod (Mods.BattletechUCU.MechCommander.BattleLog) when it is installed: who
+    /// Sends co-op information to the separate BattleLog mod (Mods.BattletechUCU.BattleLog) when it is installed: who
     /// commands each Mech (name and seat colour, so its lines read "Gideonkain's Atlas fires...") and co-op events
     /// such as a Mech changing hands. Neither mod references the other: this finds BattleLog's public
-    /// <c>Mods.BattletechUCU.MechCommander.BattleLog.BattleLogApi</c> by name at runtime. If BattleLog isn't installed, isn't loaded
+    /// <c>Mods.BattletechUCU.BattleLog.BattleLogApi</c> by name at runtime. If BattleLog isn't installed, isn't loaded
     /// or its API can't be read, nothing is sent and nothing else changes (owner, 2026-12-10).
     /// Contract (BattleLogApi, all public static):
     ///   void SetPlayerNames(string source, Func&lt;object, string&gt; playerOfActor)   actor -> player name, or null
@@ -20,7 +20,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
     /// </summary>
     internal static class BattleLogBridge
     {
-        const string ApiType = "Mods.BattletechUCU.MechCommander.BattleLog.BattleLogApi";
+        const string ApiType = "Mods.BattletechUCU.BattleLog.BattleLogApi";
         static string Source => CoopCore.ProductName;
 
         static MethodInfo _post;

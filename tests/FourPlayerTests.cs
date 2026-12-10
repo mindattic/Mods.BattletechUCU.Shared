@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Mods.BattletechUCU.MechCommander.Coop;
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Coop;
+using Mods.BattletechUCU.Shared;
 using NUnit.Framework;
 
 /// <summary>Up to four players (the host and three others): seats, the lance plan, the split, reloads and texts.</summary>

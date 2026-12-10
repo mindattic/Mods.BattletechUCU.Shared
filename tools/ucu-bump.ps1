@@ -1,4 +1,4 @@
-# Moves every MechCommander repo to a new UCU release when no code has to change. Started by the one-shot job UcuBump.
+# Moves every BattletechUCU repo to a new UCU release when no code has to change. Started by the one-shot job UcuBump.
 # In a fresh work set of origin/main (the owner's checkouts are never touched): sets TARGET_VERSION.txt (and each mod's
 # mod.json Version) to -Version, builds every mod, runs every test. All green -> commits each repo with its new dist
 # zip, pushes to main, and deploys every mod into the game. Anything red -> nothing is pushed; the bump is marked failed
@@ -51,7 +51,7 @@ try {
         & git -C $r.Dir add -A
         & git -C $r.Dir diff --cached --quiet
         if ($LASTEXITCODE -eq 0) { continue }
-        & git -C $r.Dir commit -q -m "UCU $Version`n`nBuilt and tested for UCU $Version by the nightly MechCommander UCU watch (Shared tools\ucu-bump.ps1): no code changes were needed."
+        & git -C $r.Dir commit -q -m "UCU $Version`n`nBuilt and tested for UCU $Version by the nightly BattletechUCU UCU watch (Shared tools\ucu-bump.ps1): no code changes were needed."
         if ($LASTEXITCODE -ne 0) { throw "commit failed in $($r.Name)" }
         & git -C $r.Dir push -q origin HEAD:main
         if ($LASTEXITCODE -ne 0) { throw "push to main failed in $($r.Name) (main moved?); the next watch retries" }
@@ -63,7 +63,7 @@ try {
         else { Write-WatchLog "deploy failed: $($r.Name) (see $log)" }
     }
     Remove-WorkSet $label
-    Send-OwnerNotice "MechCommander: every mod is now built, tested, pushed and installed for UCU $Version."
+    Send-OwnerNotice "BattletechUCU: every mod is now built, tested, pushed and installed for UCU $Version."
     exit 0
 }
 catch {

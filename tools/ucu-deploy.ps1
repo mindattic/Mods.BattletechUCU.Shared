@@ -1,4 +1,4 @@
-# Installs every MechCommander mod from origin/main into the game. Started by the one-shot job UcuDeploy when origin/main
+# Installs every BattletechUCU mod from origin/main into the game. Started by the one-shot job UcuDeploy when origin/main
 # of a mod moved since the watch last deployed it (a merged port or any push), so the game always runs the newest dist.
 # Exit codes: 0 done, 3 the game is running (retried next watch), 1 error.
 param([string]$GameDir = 'D:\Games\Steam\steamapps\common\BATTLETECH-UCU')

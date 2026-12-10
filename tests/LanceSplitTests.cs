@@ -1,6 +1,6 @@
 using System.Linq;
-using Mods.BattletechUCU.MechCommander.Coop;
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Coop;
+using Mods.BattletechUCU.Shared;
 using NUnit.Framework;
 
 public class LanceSplitTests

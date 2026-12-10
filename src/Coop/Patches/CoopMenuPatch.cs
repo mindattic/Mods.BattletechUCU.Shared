@@ -10,9 +10,9 @@ using BattleTech.Save;
 using BattleTech.UI;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// The COOP menu, opened from a button in the game's options menu (Esc; the same menu on the Argo, the

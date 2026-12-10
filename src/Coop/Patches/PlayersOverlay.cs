@@ -7,9 +7,9 @@ using BattleTech.Network.Server;
 using UnityEngine;
 using UnityEngine.UI;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// The players on screen while you play co-op (ShowPlayersOverlay; left edge, halfway down at first): each player's
@@ -32,7 +32,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
             if (_instance != null || _failed || !CoopCore.Settings.ShowPlayersOverlay) return;
             try
             {
-                var go = new GameObject("MechCommander.Coop.PlayersOverlay");
+                var go = new GameObject("BattletechUCU.Coop.PlayersOverlay");
                 DontDestroyOnLoad(go);
                 _instance = go.AddComponent<PlayersOverlay>();
                 Log.Info("players overlay ready (in co-op; drag its handle to move it; ShowPlayersOverlay)");
@@ -63,7 +63,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
             _content = new GUIContent(CoopRules.PlayersOverlayText(rows));
         }
 
-        const string PrefX = "Mods.BattletechUCU.MechCommander.SeamlessCoop.PlayersX", PrefY = "Mods.BattletechUCU.MechCommander.SeamlessCoop.PlayersY";
+        const string PrefX = "Mods.BattletechUCU.SeamlessCoop.PlayersX", PrefY = "Mods.BattletechUCU.SeamlessCoop.PlayersY";
         Vector2? _at;               // top-left, as a fraction of the screen (remembered between game sessions)
         Vector2 _grab;              // mouse offset inside the handle while dragging
         bool _dragging;
@@ -97,7 +97,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
         {
             if (_catcher == null && on)
             {
-                _catcher = new GameObject("MechCommander.Coop.PlayersClickCatcher");
+                _catcher = new GameObject("BattletechUCU.Coop.PlayersClickCatcher");
                 DontDestroyOnLoad(_catcher);
                 Canvas canvas = _catcher.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;

@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using BattleTech;
 using BattleTech.UI;
 using UnityEngine;
-using static Mods.BattletechUCU.MechCommander.Coop.Patches.CoopPages;
+using static Mods.BattletechUCU.Coop.Patches.CoopPages;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Developer aid, off for everyone else: only when the game is started with the environment variable

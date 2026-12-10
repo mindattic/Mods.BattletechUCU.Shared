@@ -7,9 +7,9 @@ using BattleTech.Network;
 using BattleTech.Network.Server;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// COOP > OPTIONS > SELF TEST: checks, inside the running game, that the mod's pieces are really working, using

@@ -5,9 +5,9 @@ using System.Reflection;
 using BattleTech.UI;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Escape hatch: in battle, COOP > CHEATS > WIN MISSION wins the mission. It does what

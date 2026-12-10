@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Mods.BattletechUCU.MechCommander.Coop;
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Coop;
+using Mods.BattletechUCU.Shared;
 using NUnit.Framework;
-using Row = Mods.BattletechUCU.MechCommander.Coop.CoopRules.RosterRow;
+using Row = Mods.BattletechUCU.Coop.CoopRules.RosterRow;
 
 /// <summary>Who the Cooperative menu lists: built from UCU's roster, which leaves the host out and keeps players who left.</summary>
 public class SessionPlayersTests

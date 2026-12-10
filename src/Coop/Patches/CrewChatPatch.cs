@@ -2,9 +2,9 @@ using System;
 using System.Reflection;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// The host's one-on-one crew chats reach the guest too (MirrorCrewChats).

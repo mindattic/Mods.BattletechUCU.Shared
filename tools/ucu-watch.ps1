@@ -1,5 +1,5 @@
-# Keeps every MechCommander mod on UCU's newest release and installed in the game, with no one at the keyboard.
-# Runs nightly (00:30) as the Scheduler job \MindAttic\Scheduler\MechCommander\UcuWatch (tools\install-ucu-watch.ps1).
+# Keeps every BattletechUCU mod on UCU's newest release and installed in the game, with no one at the keyboard.
+# Runs nightly (00:30) as the Scheduler job \MindAttic\Scheduler\BattletechUCU\UcuWatch (tools\install-ucu-watch.ps1).
 # The mods are Shared plus every repo in tools\mods.json (CampaignCoop, CareerCoop, BattleLog, Armory).
 #
 # Versions compared:
@@ -16,7 +16,7 @@
 #   4. everything is on latest -> UcuDeploy (ucu-deploy.ps1) when origin/main of any mod moved since the watch last
 #      deployed it (a merged port, any push): builds origin/main and installs it, so the game always has the newest dist.
 # Each step is tried at most $MaxAttempts times per UCU version; then the owner is told (psst) and the watch waits.
-# State: %LOCALAPPDATA%\MindAttic\MechCommander\ucu-watch.json. Log: ucu-watch.log beside it.
+# State: %LOCALAPPDATA%\MindAttic\BattletechUCU\ucu-watch.json. Log: ucu-watch.log beside it.
 param(
     [string]$GameDir = 'D:\Games\Steam\steamapps\common\BATTLETECH-UCU',
     [int]$MaxAttempts = 3,
@@ -34,12 +34,12 @@ try {
     # A repo with nothing on origin/main yet (never pushed) is left out until it has.
     $repos = @($repos | Where-Object { Get-OriginHead $_.Dir })
     $behind = @($repos | Where-Object { (Get-ModTargetVersion $_.Dir) -ne $latest })
-    Write-WatchLog ("latest $latest, installed $installed; " + (($repos | ForEach-Object { "$($_.Name -replace '^Mods\.BattletechUCU\.MechCommander\.', '') $(Get-ModTargetVersion $_.Dir)" }) -join ', '))
+    Write-WatchLog ("latest $latest, installed $installed; " + (($repos | ForEach-Object { "$($_.Name -replace '^Mods\.BattletechUCU\.BattletechUCU\.', '') $(Get-ModTargetVersion $_.Dir)" }) -join ', '))
 
     if ($installed -ne $latest) {
         if (Test-StepBusy 'update' 3) { Write-WatchLog "UCU update to $latest already scheduled or running"; exit 0 }
         if ((Get-StepAttempts $state 'update' $latest) -ge $MaxAttempts) {
-            Send-OwnerNoticeOnce $state 'update' $latest "MechCommander: UCU $latest could not be installed after $MaxAttempts tries. Update UCU from its launcher; see $(Get-WatchLogPath)."
+            Send-OwnerNoticeOnce $state 'update' $latest "BattletechUCU: UCU $latest could not be installed after $MaxAttempts tries. Update UCU from its launcher; see $(Get-WatchLogPath)."
             Save-WatchState $state; exit 0
         }
         if ($DryRun) { Write-WatchLog "dry run: would schedule the UCU update to $latest"; exit 0 }
@@ -51,7 +51,7 @@ try {
         $ported = @($behind | Where-Object { Test-RemoteBranch $_.Dir "auto/ucu-$latest" })
         if ($ported.Count -gt 0) {
             Write-WatchLog "branch auto/ucu-$latest exists: the port waits for the owner to merge it"
-            Send-OwnerNoticeOnce $state 'merge' $latest "MechCommander: the mods are ported to UCU $latest. Review and merge the pull requests from branch auto/ucu-$latest ($(($ported.Name) -join ', ')); the next night's watch deploys them."
+            Send-OwnerNoticeOnce $state 'merge' $latest "BattletechUCU: the mods are ported to UCU $latest. Review and merge the pull requests from branch auto/ucu-$latest ($(($ported.Name) -join ', ')); the next night's watch deploys them."
             Save-WatchState $state; exit 0
         }
         $bump = Get-Step $state 'bump' $latest
@@ -66,7 +66,7 @@ try {
         }
         if (Test-StepBusy 'port' 8) { Write-WatchLog "port to $latest already scheduled or running"; exit 0 }
         if ((Get-StepAttempts $state 'port' $latest) -ge $MaxAttempts) {
-            Send-OwnerNoticeOnce $state 'port' $latest "MechCommander: porting the mods to UCU $latest failed $MaxAttempts times. Logs: $(Join-Path $script:StateDir 'logs')."
+            Send-OwnerNoticeOnce $state 'port' $latest "BattletechUCU: porting the mods to UCU $latest failed $MaxAttempts times. Logs: $(Join-Path $script:StateDir 'logs')."
             Save-WatchState $state; exit 0
         }
         if ($DryRun) { Write-WatchLog "dry run: would schedule the port to $latest"; exit 0 }

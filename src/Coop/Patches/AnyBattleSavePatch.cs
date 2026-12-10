@@ -7,9 +7,9 @@ using BattleTech.Network.Server;
 using BattleTech.Network.Server.Sessions;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Any battle save is a co-op battle save (mod.json "BattleSavesAreCoop").

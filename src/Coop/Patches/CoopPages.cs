@@ -6,9 +6,9 @@ using BattleTech.Network;
 using BattleTech.Network.Server;
 using UnityEngine;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// What the COOP screen shows, apart from how it is drawn: each tab is a list of sub-tabs (the game's Settings

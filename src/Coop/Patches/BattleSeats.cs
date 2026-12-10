@@ -8,9 +8,9 @@ using BattleTech.Network.Client;
 using BattleTech.Network.Server;
 using BattleTech.Network.Server.Sessions;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Seats own the Mechs in battle too. Once a second the host compares UCU's co-op map with the plan (COOP > MECHS)
@@ -27,7 +27,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
 
         internal static void Tick(GameInstance game)
         {
-            if (_failed || Every.ElapsedMilliseconds < 1000) return;
+            if (_failed || Every.ElapsedMilliseconds < 1000 || !CoopModes.OnForCurrentGame()) return; // co-op paused here: this mode's co-op mod isn't installed (CoopModes)
             Every.Restart();
             try
             {

@@ -1,7 +1,7 @@
 <Project>
   <!--
-    The one build for every MechCommander mod (Mods.BattletechUCU.MechCommander.*). A mod's csproj sets
-      ModName        Mods.BattletechUCU.MechCommander.<Mod>  (repo, game Mods folder, DLL, log, namespace)
+    The one build for every BattletechUCU mod (Mods.BattletechUCU.*). A mod's csproj sets
+      ModName        Mods.BattletechUCU.<Mod>  (repo, game Mods folder, DLL, log, namespace)
       SharedParts    which parts of Shared it compiles in besides Common: "Coop" for CampaignCoop and CareerCoop
       OldModFolders  earlier game folders of the same mod, removed on deploy (';'-separated, optional)
     and imports this file. Shared's source is compiled into each mod's own DLL: there is no Shared DLL to install,
@@ -10,7 +10,7 @@
     Builds against the player's own UCU install; no game DLL is ever committed.
       dotnet build -p:GameDir="D:\Games\Steam\steamapps\common\BATTLETECH-UCU"
       -t:Deploy also installs into <GameDir>\Mods\<ModName> (build.ps1, "/deploy").
-    Every build writes the mod zip, dist\MechCommander.<Mod>.<UCU release>.zip, and removes any other zip there.
+    Every build writes the mod zip, dist\<Mod>.<UCU release>.zip, and removes any other zip there.
     The version is always the UCU release: the first line of the mod's TARGET_VERSION.txt.
   -->
   <PropertyGroup>
@@ -76,7 +76,7 @@
     <PropertyGroup>
       <DistDir>$(MSBuildProjectDirectory)\dist</DistDir>
       <PackageStage>$(BaseIntermediateOutputPath)package</PackageStage>
-      <PackageZip>$(DistDir)\MechCommander.$(ModShortName).$(UcuRelease).zip</PackageZip>
+      <PackageZip>$(DistDir)\$(ModShortName).$(UcuRelease).zip</PackageZip>
     </PropertyGroup>
     <ItemGroup>
       <OldZips Include="$(DistDir)\*.zip" />

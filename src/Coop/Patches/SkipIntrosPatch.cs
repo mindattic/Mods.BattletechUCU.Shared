@@ -3,9 +3,9 @@ using BattleTech;
 using HarmonyLib;
 using UnityEngine;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Skip intros (owner, 2026-12-10: on by default, to get into the game faster): the boot logos and the opening video
@@ -17,7 +17,7 @@ namespace Mods.BattletechUCU.MechCommander.Coop.Patches
     /// </summary>
     internal static class SkipIntros
     {
-        const string Pref = "Mods.BattletechUCU.MechCommander.SeamlessCoop.SkipIntros";
+        const string Pref = "Mods.BattletechUCU.SeamlessCoop.SkipIntros";
 
         /// <summary>The player's choice: the checkbox once used, else mod.json's SkipIntros.</summary>
         internal static bool On

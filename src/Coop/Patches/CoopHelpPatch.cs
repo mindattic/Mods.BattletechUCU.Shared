@@ -4,9 +4,9 @@ using BattleTech.Network.Server;
 using BattleTech.UI;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// A popup that explains co-op, using the game's own popup (GenericPopupBuilder), shown once per battle when the

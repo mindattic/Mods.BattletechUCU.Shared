@@ -3,9 +3,9 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.Coop.Patches
+namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Unity objects by reflection. The mod builds without Unity's own assemblies (and without UCU's BattleTech.Common),

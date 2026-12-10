@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Mods.BattletechUCU.MechCommander.Shared
+namespace Mods.BattletechUCU.Shared
 {
     /// <summary>Plain append-only log beside the mod (&lt;mod name&gt;.log, opened by each mod's Main.Init). Never throws.</summary>
     internal static class Log
