@@ -6,6 +6,7 @@
     "Mods.BattletechUCU.BattleLog",
     "Mods.BattletechUCU.Armory",
     "Mods.BattletechUCU.SkirmishCoop",
-    "Mods.BattletechUCU.ClanMechs"
+    "Mods.BattletechUCU.ClanMechs",
+    "Mods.BattletechUCU.ISMechs"
   ]
 }
