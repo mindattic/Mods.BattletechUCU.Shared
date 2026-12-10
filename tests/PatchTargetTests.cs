@@ -32,9 +32,11 @@ public class PatchTargetTests
     {
         var resolver = new DefaultAssemblyResolver();
         string managed = Path.GetDirectoryName(GameFiles.GameDll);
-        resolver.AddSearchDirectory(managed);
+        // ModTek's HarmonyX first: the game's own Managed folder carries an old 0Harmony 1.2 without the attribute
+        // constructors the mod uses (a getter patch's [HarmonyPatch(typeof(T), "Name", MethodType.Getter)] then reads as bare).
         string modTek = Path.Combine(managed, "..", "..", "Mods", "ModTek", "lib");
         if (Directory.Exists(modTek)) resolver.AddSearchDirectory(modTek);
+        resolver.AddSearchDirectory(managed);
         return new ReaderParameters { AssemblyResolver = resolver };
     }
 
@@ -50,7 +52,8 @@ public class PatchTargetTests
             if (a.ConstructorArguments.Count == 0)
             {
                 // [HarmonyPatch] + TargetMethod() => AccessTools.Method(AccessTools.TypeByName("Type"), "Method"): a Unity type reached by name.
-                MethodDefinition target = t.Methods.Single(m => m.Name == "TargetMethod");
+                MethodDefinition target = t.Methods.SingleOrDefault(m => m.Name == "TargetMethod");
+                if (target == null) { yield return (t, null, null); continue; } // reported as "target type not in UCU", never thrown
                 string[] names = target.Body.Instructions.Where(i => i.OpCode == OpCodes.Ldstr).Select(i => (string)i.Operand).ToArray();
                 yield return (t, names.Length == 2 ? Game.GetType(names[0]) : null, names.Length == 2 ? names[1] : null);
                 continue;
