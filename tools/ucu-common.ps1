@@ -66,6 +66,8 @@ function Update-Origin([string]$RepoDir) {
 
 # The UCU release a repo is built for on origin/main (TARGET_VERSION.txt), or $null if it has none there yet.
 function Get-ModTargetVersion([string]$RepoDir) {
+    # git writes progress to stderr; under 'Stop', Windows PowerShell turns redirected stderr into an error. Exit codes decide.
+    $ErrorActionPreference = 'Continue'
     $text = & git -C $RepoDir show 'origin/main:TARGET_VERSION.txt' 2>$null
     if ($LASTEXITCODE -ne 0) { return $null }
     ConvertTo-UcuVersion (@($text)[0])
@@ -89,6 +91,8 @@ function Test-GameRunning { [bool](Get-Process -Name BattleTech -ErrorAction Sil
 # ..\Mods.BattletechUCU.Shared), made from origin/main. The owner's own checkouts are never touched.
 
 function New-WorkSet([string]$Label, [string]$Branch) {
+    # git writes progress to stderr; under 'Stop', Windows PowerShell turns redirected stderr into an error. Exit codes decide.
+    $ErrorActionPreference = 'Continue'
     $root = Join-Path $script:StateDir "work\$Label"
     Remove-WorkSet $Label
     New-Item -ItemType Directory -Force $root | Out-Null
@@ -104,6 +108,8 @@ function New-WorkSet([string]$Label, [string]$Branch) {
 }
 
 function Remove-WorkSet([string]$Label) {
+    # git writes progress to stderr; under 'Stop', Windows PowerShell turns redirected stderr into an error. Exit codes decide.
+    $ErrorActionPreference = 'Continue'
     $root = Join-Path $script:StateDir "work\$Label"
     foreach ($r in Get-McRepos) {
         $path = Join-Path $root $r.Name
