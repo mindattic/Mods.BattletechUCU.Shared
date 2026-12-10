@@ -1,5 +1,7 @@
 # Mods.BattletechUCU.Shared
 
+Site: https://mindattic.github.io/Mods.BattletechUCU.Shared/ (the mods, a loadout picker, install, co-op rules, updates, mod packs, the Armory plan). Launcher and mod-pack findings: [docs/launcher-and-modpacks.md](docs/launcher-and-modpacks.md).
+
 The code every **BattletechUCU** mod for [BATTLETECH UCU](https://github.com/BATTLETECH-Unofficial-Community-Update/BattleTech-UCU) shares, the one build they all use, and the nightly job that keeps them all on UCU's newest release.
 
 | Mod | What it does | Uses from Shared |

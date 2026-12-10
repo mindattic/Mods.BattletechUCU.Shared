@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BattletechUCU mods</title>
+<meta name="description" content="Mods for BATTLETECH UCU that replace its multiplayer mode by mode: Campaign co-op, Career co-op and Skirmish co-op for up to four players, plus a full battle log and an armory of new weapons. Install any combination.">
+<meta name="theme-color" content="#0C1014">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="titlebar">
+  <a class="brand" href="#top">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 21.5 7v10L12 22.5 2.5 17V7z"/><path class="pip" d="M12 7.5 16 9.8v4.4L12 16.5 8 14.2V9.8z"/></svg>
+    <span class="brand-name">Battletech<em>UCU</em></span>
+    <span class="brand-sub">// Mods</span>
+  </a>
+  <nav class="links" aria-label="Sections">
+    <a href="#mods">Mods</a><a href="#loadout">Loadout</a><a href="#install">Install</a><a href="#rules">Co-op rules</a><a href="#updates">Updates</a><a href="#packs">Mod packs</a><a href="#armory">Armory</a>
+  </nav>
+</header>
+
+<main id="top">
+<section>
+  <h1>Play BATTLETECH with friends, one mode at a time</h1>
+  <p class="lede">Mods for <a href="https://github.com/BATTLETECH-Unofficial-Community-Update/BattleTech-UCU">BATTLETECH UCU</a> that replace its multiplayer piece by piece: co-op for Campaign, Career and Skirmish, for up to four players, plus a full battle log and an armory of new weapons. Install any combination. Each mod works alone, and when the game goes somewhere a mod doesn't cover, that mod pauses and gets out of the way: your party stays together and nothing breaks.</p>
+</section>
+
+<section id="mods">
+  <h2>The mods</h2>
+  <div class="bay" id="bay"></div>
+</section>
+
+<section id="loadout">
+  <h2>Pick your loadout</h2>
+  <p>Choose the mods you install and see what each part of the game gets. Anything left unticked stays exactly as UCU makes it.</p>
+  <div class="picker">
+    <div class="toggles" id="toggles" role="group" aria-label="Installed mods"></div>
+    <div class="modes" id="modes" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <div class="steps">
+    <div class="step panel"><h3>UCU with mod support</h3><p>Install BATTLETECH UCU with <b>Mod support</b> ticked (ModTek).</p></div>
+    <div class="step panel"><h3>Download the mods you want</h3><p>Each mod's <code>dist/</code> folder holds one zip named after the UCU release, e.g. <code>CampaignCoop.2.4.4-5B.zip</code>.</p></div>
+    <div class="step panel"><h3>Unzip into Mods</h3><p>Unzip each into <code>BATTLETECH-UCU\Mods\</code>; every mod has its own folder, <code>Mods.BattletechUCU.&lt;Mod&gt;</code>.</p></div>
+    <div class="step panel"><h3>Same mods for everyone</h3><p>Every player in a party installs the same mods at the same version. Each mod's log in its folder ends with <code>patches applied</code> when it loaded.</p></div>
+  </div>
+  <p style="margin-top:14px">Building from source instead: clone a mod and run its <code>build.ps1</code>. It fetches <a href="https://github.com/mindattic/Mods.BattletechUCU.Shared">Shared</a> beside it, builds against your UCU and installs into <code>Mods\</code>.</p>
+</section>
+
+<section id="rules">
+  <h2>How co-op plays</h2>
+  <div class="two">
+    <div class="panel">
+      <h3>The party</h3>
+      <ul>
+        <li>The host loads or starts a save. Friends join with Steam's <b>Invite to Game</b>, on the ship or mid-battle.</li>
+        <li>Players take seats 1-4 in the order they join: blue, orange, green and magenta.</li>
+        <li>Each seat commands the Mechs the host gives it in <b>COOP &gt; MECHS</b>. A seat with none watches.</li>
+        <li>The team follows the host through every load, mission and trip to the main menu.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>On the ship and in battle</h3>
+      <ul>
+        <li>Everyone has every ship screen. One player at a time works on a Mech or trains a MechWarrior.</li>
+        <li>Everyone sees conversations and events; only the host answers.</li>
+        <li>Saves are the game's own, named "Campaign Coop: ..." or "Career Coop: ...". Anyone may save.</li>
+        <li>No keys to learn: every control is a click. Each mod explains its rules in one popup the first time.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="updates">
+  <h2>Always on UCU's newest release</h2>
+  <p>Every mod is built for one UCU release at a time. A nightly job keeps them all current, with no one at the keyboard:</p>
+  <div class="steps">
+    <div class="step panel"><h3>UCU releases</h3><p>The job updates UCU with its own launcher.</p></div>
+    <div class="step panel"><h3>Bump and test</h3><p>Every mod is moved to the new release, built, and checked against UCU's code by its tests.</p></div>
+    <div class="step panel"><h3>Green: ship it</h3><p>The new zips are committed, pushed and installed.</p></div>
+    <div class="step panel"><h3>Red: port it</h3><p>Code is fixed on a branch and offered as a pull request for review.</p></div>
+  </div>
+</section>
+
+<section id="packs">
+  <h2>Big mod packs</h2>
+  <p>UCU links packs such as BattleTech Advanced 3062 and BEX: Tactics into its Mods folder from the launcher's Mods tab; it rates RogueTech incompatible. The co-op mods patch UCU's own session code, not the packs', so they are expected to run beside a linked pack. Every player must have the same pack.</p>
+  <ul>
+    <li><b>Link the pack first, then install these mods,</b> and keep the launcher's link in junction mode. Copy mode and Unlink remove folders UCU doesn't own, these mods included.</li>
+    <li>Settings appear in the launcher's <b>Mod Options</b> tab from each mod's <code>mod.json</code>.</li>
+  </ul>
+  <p><a href="https://github.com/mindattic/Mods.BattletechUCU.Shared/blob/main/docs/launcher-and-modpacks.md">The full findings and plan</a></p>
+</section>
+
+<section id="armory">
+  <h2>Armory: MechWarrior 5's weapons, planned</h2>
+  <p>Every MechWarrior 5 weapon BATTLETECH lacks, made from the game's own models and effects, in shops, salvage and enemy Mechs in Campaign and Career.</p>
+  <div class="figs">
+    <div><strong>99</strong><span>new weapons</span></div>
+    <div><strong>32</strong><span>weapon families</span></div>
+    <div><strong>14</strong><span>new ammo types</span></div>
+    <div><strong>65</strong><span>need data only</span></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Phase</th><th>Weapons</th><th>New ammo</th><th>What it takes</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="num">65</td><td class="num">0</td><td>One weapon file each, reusing existing ammo and effects, including rule variants such as hot-loaded LRMs with no minimum range</td></tr>
+      <tr><td>2</td><td class="num">7</td><td class="num">4</td><td>Weapon and ammo files (MRM, Arrow IV, light autocannons)</td></tr>
+      <tr><td>3</td><td class="num">27</td><td class="num">10</td><td>Data plus code: Streak, ATM, rifles, chemical lasers, hand-held melee</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px"><a href="https://github.com/mindattic/Mods.BattletechUCU.Armory/blob/main/docs/plan.md">The plan</a> · <a href="https://github.com/mindattic/Mods.BattletechUCU.Armory/blob/main/docs/weapons.html">The weapons survey</a></p>
+</section>
+</main>
+
+<footer>BattletechUCU mods by mindattic. Not affiliated with Harebrained Schemes, Paradox or the UCU team. Each mod's source is on <a href="https://github.com/mindattic?q=Mods.BattletechUCU">GitHub</a>.</footer>
+
+<script>
+{
+  // The mods, in the order of the page. "modes": which parts of the game each one changes.
+  const MODS = [
+    { id: "CampaignCoop", name: "CampaignCoop", status: "ok", tags: ["Campaign"], text: "Campaign co-op for up to four players: seats, shared ship screens, check-outs so no two players edit the same Mech, and the team stays together." },
+    { id: "CareerCoop", name: "CareerCoop", status: "ok", tags: ["Career"], text: "Career co-op, the same rules as CampaignCoop. With both installed they share one co-op core." },
+    { id: "SkirmishCoop", name: "SkirmishCoop", status: "plan", tags: ["Skirmish"], text: "Skirmish as in the game, for a party, with each party member assigned to any team: together, against each other, or both." },
+    { id: "BattleLog", name: "BattleLog", status: "ok", tags: ["Every battle"], text: "Every shot, hit chance, location, damage and move, one line each, in a window at the lower left. Names each player's Mechs with co-op." },
+    { id: "Armory", name: "Armory", status: "plan", tags: ["Campaign", "Career"], text: "MechWarrior 5's weapons for BATTLETECH, from the game's own models and effects, in shops, salvage and enemy lances." }
+  ];
+  const MODES = [
+    { name: "Campaign", gets: s => [s.CampaignCoop && "co-op for up to four", s.Armory && "new weapons", s.BattleLog && "battle log"] , none: "UCU's own Campaign and MULTIPLAYER" },
+    { name: "Career", gets: s => [s.CareerCoop && "co-op for up to four", s.Armory && "new weapons", s.BattleLog && "battle log"], none: "UCU's own Career and MULTIPLAYER" },
+    { name: "Skirmish", gets: s => [s.SkirmishCoop && "party play on any team", s.BattleLog && "battle log"], none: "UCU's own Skirmish" },
+    { name: "Main menu", gets: s => [(s.CampaignCoop || s.CareerCoop) && "COOP in place of MULTIPLAYER for its mode"], none: "unchanged" }
+  ];
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const repo = id => "https://github.com/mindattic/Mods.BattletechUCU." + id;
+
+  document.getElementById("bay").innerHTML = MODS.map(m => `
+    <article class="mod panel">
+      <h3>${esc(m.name)}</h3>
+      <div class="chips">${m.status === "ok" ? '<span class="chip ok">Ready</span>' : '<span class="chip plan">Planned</span>'}${m.tags.map(t => `<span class="chip mode">${esc(t)}</span>`).join("")}</div>
+      <p>${esc(m.text)}</p>
+      <a class="dl" href="${repo(m.id)}">Source and download</a>
+    </article>`).join("");
+
+  const state = { CampaignCoop: true, CareerCoop: true, SkirmishCoop: false, BattleLog: true, Armory: false };
+  try { Object.assign(state, JSON.parse(localStorage.getItem("battletechucu.loadout") || "{}")); } catch (e) { }
+  const toggles = document.getElementById("toggles"), modes = document.getElementById("modes");
+  const draw = () => {
+    toggles.innerHTML = MODS.map(m => `<button type="button" class="toggle" id="t-${m.id}" aria-pressed="${!!state[m.id]}"><i></i>${esc(m.name)}</button>`).join("");
+    modes.innerHTML = MODES.map(md => {
+      const got = md.gets(state).filter(Boolean);
+      return `<div class="row ${got.length ? "on" : ""}"><b>${esc(md.name)}</b><span>${esc(got.length ? got.join(", ") : md.none)}</span></div>`;
+    }).join("");
+  };
+  toggles.addEventListener("click", e => {
+    const b = e.target.closest(".toggle"); if (!b) return;
+    const id = b.id.slice(2); state[id] = !state[id];
+    try { localStorage.setItem("battletechucu.loadout", JSON.stringify(state)); } catch (err) { }
+    draw(); document.getElementById(b.id).focus();
+  });
+  draw();
+}
+</script>
+</body>
+</html>
