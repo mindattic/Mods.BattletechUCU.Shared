@@ -10,7 +10,8 @@ The code every **BattletechUCU** mod for [BATTLETECH UCU](https://github.com/BAT
 | [CareerCoop](https://github.com/mindattic/Mods.BattletechUCU.CareerCoop) | Career co-op for up to four players | Common, Coop |
 | [BattleLog](https://github.com/mindattic/Mods.BattletechUCU.BattleLog) | Every shot, hit chance, location, damage and move at the lower left | Common |
 | [SkirmishCoop](https://github.com/mindattic/Mods.BattletechUCU.SkirmishCoop) | Skirmish for a party, members assigned to any team (planned) | Common |
-| [Armory](https://github.com/mindattic/Mods.BattletechUCU.Armory) | MechWarrior 5 weapons and equipment (planned) | Common |
+| [Armory](https://github.com/mindattic/Mods.BattletechUCU.Armory) | 64 new weapons (tabletop BattleTech and MechWarrior 5) in the stores | Common |
+| [ClanMechs](https://github.com/mindattic/Mods.BattletechUCU.ClanMechs) | Mechs from your other installed Mech mods (Clan Mechs above all) as enemies, salvage and store stock (planned) | Common |
 
 Players don't install Shared: it is compiled into each mod, so every mod works alone or with any of the others. Together CampaignCoop, CareerCoop and SkirmishCoop replace the game's multiplayer mode by mode: pick any of them. CampaignCoop and CareerCoop replace SeamlessCoop (retired); with both installed they share one co-op core.
 
