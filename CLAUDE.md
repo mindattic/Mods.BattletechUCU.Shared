@@ -53,3 +53,4 @@ The code every **BattletechUCU** mod for BATTLETECH UCU shares (owner, 2026-12-1
 - Don't reference Newtonsoft.Json; settings go through `SettingsReader`.
 - A patch must never stop the game: catch, log, and fall back to UCU's behaviour.
 - Mods link only at runtime by type name (e.g. `BattleLogBridge` finds `...BattleLog.BattleLogApi`); nothing found, nothing sent. No DependsOn.
+- Skirmish gate (2026-12-10): a skirmish started while the party is hosted becomes UCU's co-op battle only with SkirmishCoop installed (`SkirmishGatePatch`, `ModFlags.SkirmishCoop`); otherwise the host plays it alone. Cross-mod flags go through `src/Common/ModFlags.cs` (AppDomain data), never a reference between mods.
