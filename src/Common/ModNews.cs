@@ -62,7 +62,8 @@ namespace Mods.BattletechUCU.Shared
                 }
                 var sections = Sections();
                 string signature = ModNewsText.Signature(sections);
-                if (sections.Count == 0 || PlayerPrefs.GetString(SeenPref, "") == signature) return;
+                if (sections.Count == 0) return;
+                if (PlayerPrefs.GetString(SeenPref, "") == signature) { Log.Info("news: already seen (" + signature + ")"); return; }
                 PlayerPrefs.SetString(SeenPref, signature);
                 PlayerPrefs.Save();
                 Show(sections);
@@ -86,6 +87,7 @@ namespace Mods.BattletechUCU.Shared
             // AddButton(content, onPress, closeOnPress, hotkey): its last parameter is an InControl type, so by reflection.
             AddButton?.Invoke(popup, new object[] { "OK", null, true, null });
             popup.CancelOnEscape().AddFader().Render();
+            Log.Info("news: shown, " + sections.Count + " sections (" + ModNewsText.Signature(sections) + ")");
         }
     }
 }
