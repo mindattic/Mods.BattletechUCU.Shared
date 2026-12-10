@@ -22,7 +22,8 @@ try {
 
     foreach ($r in $set) {
         $tv = Join-Path $r.Dir 'TARGET_VERSION.txt'
-        $lines = if (Test-Path -LiteralPath $tv) { @(Get-Content -LiteralPath $tv) } else { @('') }
+        # @(...) around the whole if: an if expression unrolls a one-line array back into a plain string.
+        $lines = @(if (Test-Path -LiteralPath $tv) { Get-Content -LiteralPath $tv } else { '' })
         $lines[0] = $Version
         [IO.File]::WriteAllLines($tv, [string[]]$lines)   # UTF-8 without a BOM: the build reads the first line as the version
         $mj = Join-Path $r.Dir 'mod.json'
