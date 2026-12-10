@@ -131,7 +131,7 @@
     { id: "CareerCoop", name: "CareerCoop", status: "ok", tags: ["Career"], text: "Career co-op, the same rules as CampaignCoop. With both installed they share one co-op core." },
     { id: "SkirmishCoop", name: "SkirmishCoop", status: "plan", tags: ["Skirmish"], text: "Skirmish as in the game, for a party, with each party member assigned to any team: together, against each other, or both." },
     { id: "BattleLog", name: "BattleLog", status: "ok", tags: ["Every battle"], text: "Every shot, hit chance, location, damage and move, one line each, in a window at the lower left. Names each player's Mechs with co-op." },
-    { id: "Armory", name: "Armory", status: "ok", tags: ["Campaign", "Career"], text: "65 new weapons from MechWarrior 5 so far (Clan lasers, PPCs, autocannons and missiles, LB-X slugs, burst and rapid autocannons, hot-loaded LRMs and more), sold in the game's high-tech stores. 99 planned." }
+    { id: "Armory", name: "Armory", status: "ok", tags: ["Campaign", "Career"], text: "64 new weapons: 49 from tabletop BattleTech (Clan lasers, PPCs and autocannons, Light and Heavy PPCs, rotary ACs, hot-loaded LRMs and more) and 15 from MechWarrior 5 (burst-fire ACs, short-burst lasers, Stream SRMs), sold in the game's high-tech stores. 99 planned." }
   ];
   const MODES = [
     { name: "Campaign", gets: s => [s.CampaignCoop && "co-op for up to four", s.Armory && "new weapons", s.BattleLog && "battle log"] , none: "UCU's own Campaign and MULTIPLAYER" },
