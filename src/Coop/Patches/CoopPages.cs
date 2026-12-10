@@ -377,7 +377,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             var about = new Page { Title = "ABOUT" };
             about.Section("ABOUT");
             about.Row(CoopCore.ProductName + " v" + CoopCore.ModVersion)
-                .Controls.Add(Button("RULES", CoopRulesPopup.ShowAll));
+                .Controls.Add(Button("NEWS", ModNews.ShowNow));
             return new List<Page> { gamePage, solo, display, about };
         }
 

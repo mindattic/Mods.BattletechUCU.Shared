@@ -421,7 +421,7 @@ namespace Mods.BattletechUCU.Coop
 
         /// <summary>
         /// The rules popup for one co-op mod (owner, 2026-12-10: no tutorial text on the COOP pages; each loaded mod
-        /// explains its rules in its own popup). Shown once per mod (CoopRulesPopup) and again from OPTIONS > ABOUT > RULES.
+        /// explains its rules in its own section of the startup NEWS popup (ModNews), shown again from OPTIONS > ABOUT > NEWS.
         /// Short lines, no keys: every control is a click.
         /// </summary>
         public static (string title, string text) ModRules(bool career, string version)
