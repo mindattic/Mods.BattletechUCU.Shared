@@ -81,9 +81,13 @@
     <ItemGroup>
       <OldZips Include="$(DistDir)\*.zip" />
       <PackageFiles Include="$(OutDir)$(ModName).dll;$(OutDir)mod.json" />
+      <!-- A mod's game data (ModTek manifest entries in its mod.json, e.g. Armory's weapons), shipped as data\**; the
+           tables it is generated from (*.csv) stay in the repo. -->
+      <ModData Include="$(MSBuildProjectDirectory)\data\**\*" Exclude="$(MSBuildProjectDirectory)\data\**\*.csv" />
     </ItemGroup>
     <RemoveDir Directories="$(PackageStage)" />
     <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(PackageStage)\$(ModName)" />
+    <Copy SourceFiles="@(ModData)" DestinationFiles="@(ModData->'$(PackageStage)\$(ModName)\data\%(RecursiveDir)%(Filename)%(Extension)')" />
     <Delete Files="@(OldZips)" />
     <MakeDir Directories="$(DistDir)" />
     <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackageZip)" Overwrite="true" />
@@ -106,6 +110,10 @@
     <Delete Files="@(OldInstall)" />
     <RemoveDir Directories="@(OldInstallDirs)" />
     <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(ModInstallDir)" Condition="Exists('%(FullPath)')" />
+    <ItemGroup>
+      <DeployData Include="$(MSBuildProjectDirectory)\data\**\*" Exclude="$(MSBuildProjectDirectory)\data\**\*.csv" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DeployData)" DestinationFiles="@(DeployData->'$(ModInstallDir)\data\%(RecursiveDir)%(Filename)%(Extension)')" />
     <Message Importance="high" Text="Deployed to $(ModInstallDir)" />
   </Target>
 </Project>
