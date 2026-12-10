@@ -1,0 +1,111 @@
+<Project>
+  <!--
+    The one build for every MechCommander mod (Mods.BattletechUCU.MechCommander.*). A mod's csproj sets
+      ModName        Mods.BattletechUCU.MechCommander.<Mod>  (repo, game Mods folder, DLL, log, namespace)
+      SharedParts    which parts of Shared it compiles in besides Common: "Coop" for CampaignCoop and CareerCoop
+      OldModFolders  earlier game folders of the same mod, removed on deploy (';'-separated, optional)
+    and imports this file. Shared's source is compiled into each mod's own DLL: there is no Shared DLL to install,
+    and every mod works alone or with any of the others.
+
+    Builds against the player's own UCU install; no game DLL is ever committed.
+      dotnet build -p:GameDir="D:\Games\Steam\steamapps\common\BATTLETECH-UCU"
+      -t:Deploy also installs into <GameDir>\Mods\<ModName> (build.ps1, "/deploy").
+    Every build writes the mod zip, dist\MechCommander.<Mod>.<UCU release>.zip, and removes any other zip there.
+    The version is always the UCU release: the first line of the mod's TARGET_VERSION.txt.
+  -->
+  <PropertyGroup>
+    <SharedDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</SharedDir>
+    <ModShortName>$(ModName.Substring($([MSBuild]::Add($(ModName.LastIndexOf('.')), 1))))</ModShortName>
+    <TargetFramework>net472</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(ModName)</AssemblyName>
+    <RootNamespace>$(ModName)</RootNamespace>
+    <UcuRelease>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\TARGET_VERSION.txt')), '^[^\r\n]+').Value.Trim())</UcuRelease>
+    <!-- "2.4.4-5B": assembly version 2.4.4.0, informational version 2.4.4-5B (what the game shows and the zip is named). -->
+    <Version>$(UcuRelease)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <!-- Compile against the player's mscorlib, not a NuGet framework. NuGet still supplies the net472 reference pack,
+         so no .NET Framework Developer Pack is needed. -->
+    <NoStdLib>true</NoStdLib>
+    <NoCompilerStandardLib>true</NoCompilerStandardLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GameDir Condition="'$(GameDir)' == ''">D:\Games\Steam\steamapps\common\BATTLETECH-UCU</GameDir>
+    <ManagedDir Condition="'$(ManagedDir)' == ''">$(GameDir)\BattleTech_Data\Managed</ManagedDir>
+    <ModTekLib Condition="'$(ModTekLib)' == ''">$(GameDir)\Mods\ModTek\lib</ModTekLib>
+  </PropertyGroup>
+
+  <Target Name="CheckInputs" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(ModName)' == ''" Text="The csproj must set ModName before importing Shared's build\Mod.targets." />
+    <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')" Text="GameDir is not a BATTLETECH/UCU install (no BattleTech_Data\Managed\Assembly-CSharp.dll): $(GameDir)" />
+    <Error Condition="!Exists('$(ModTekLib)\0Harmony.dll')" Text="ModTek is not installed in $(GameDir)\Mods\ModTek. Re-run the UCU installer with Mod support ticked." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="mscorlib"><HintPath>$(ManagedDir)\mscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System"><HintPath>$(ManagedDir)\System.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Core"><HintPath>$(ManagedDir)\System.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(ManagedDir)\netstandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ManagedDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(ManagedDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(ManagedDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(ManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(ManagedDir)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(ModTekLib)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- tests/ is its own project (plain .NET, no game references). -->
+    <Compile Remove="tests\**" />
+    <None Remove="tests\**" />
+    <None Include="mod.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Shared's code, compiled into this mod. Common always; the rest by SharedParts. -->
+    <Compile Include="$(SharedDir)\src\Common\**\*.cs" Link="Shared\Common\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(SharedDir)\src\Coop\**\*.cs" Link="Shared\Coop\%(RecursiveDir)%(Filename)%(Extension)" Condition="$([System.String]::Copy(';$(SharedParts);').Contains(';Coop;'))" />
+  </ItemGroup>
+
+  <!-- Hard rule: every build puts the mod zip in dist\ (<ModName>\{dll, mod.json}), named by the UCU release. Older zips
+       in dist\ are removed so only the current one is there. -->
+  <Target Name="Package" AfterTargets="Build">
+    <PropertyGroup>
+      <DistDir>$(MSBuildProjectDirectory)\dist</DistDir>
+      <PackageStage>$(BaseIntermediateOutputPath)package</PackageStage>
+      <PackageZip>$(DistDir)\MechCommander.$(ModShortName).$(UcuRelease).zip</PackageZip>
+    </PropertyGroup>
+    <ItemGroup>
+      <OldZips Include="$(DistDir)\*.zip" />
+      <PackageFiles Include="$(OutDir)$(ModName).dll;$(OutDir)mod.json" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PackageStage)" />
+    <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(PackageStage)\$(ModName)" />
+    <Delete Files="@(OldZips)" />
+    <MakeDir Directories="$(DistDir)" />
+    <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackageZip)" Overwrite="true" />
+    <Message Importance="high" Text="Mod zip: $(PackageZip)" />
+  </Target>
+
+  <!-- Deploy: clears the old version out of <GameDir>\Mods\<ModName> (only ModTek's modstate.json is kept), removes the
+       mod's earlier folders (OldModFolders), then installs the new one. -->
+  <Target Name="Deploy" DependsOnTargets="Build">
+    <PropertyGroup>
+      <ModInstallDir>$(GameDir)\Mods\$(ModName)</ModInstallDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <DeployFiles Include="$(OutDir)$(ModName).dll;$(OutDir)$(ModName).pdb;$(OutDir)mod.json" />
+      <OldInstall Include="$(ModInstallDir)\**\*" Exclude="$(ModInstallDir)\modstate.json" />
+      <OldInstallDirs Include="$([System.IO.Directory]::GetDirectories('$(ModInstallDir)'))" Condition="Exists('$(ModInstallDir)')" />
+      <OldModFolder Include="$(OldModFolders)" />
+    </ItemGroup>
+    <RemoveDir Directories="$(GameDir)\Mods\%(OldModFolder.Identity)" Condition="'@(OldModFolder)' != '' And Exists('$(GameDir)\Mods\%(OldModFolder.Identity)')" />
+    <Delete Files="@(OldInstall)" />
+    <RemoveDir Directories="@(OldInstallDirs)" />
+    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(ModInstallDir)" Condition="Exists('%(FullPath)')" />
+    <Message Importance="high" Text="Deployed to $(ModInstallDir)" />
+  </Target>
+</Project>

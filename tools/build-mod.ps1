@@ -1,0 +1,45 @@
+# Builds one MechCommander mod (its csproj imports Shared's build\Mod.targets), writes its dist zip, and installs it
+# into <GameDir>\Mods\<mod name>. Every mod's build.ps1 calls this.
+#   tools\build-mod.ps1 -ModDir <mod repo> [-GameDir <BATTLETECH-UCU folder>] [-NoDeploy] [-NoPause]
+param(
+    [Parameter(Mandatory)][string]$ModDir,
+    [string]$GameDir = 'D:\Games\Steam\steamapps\common\BATTLETECH-UCU',
+    [switch]$NoDeploy,
+    [switch]$NoPause
+)
+$ErrorActionPreference = 'Stop'
+
+function Done([int]$code) {
+    # Keep the window open so the result can be read when started by double-click / Run with PowerShell.
+    if (-not $NoPause) { Read-Host 'Press Enter to close' | Out-Null }
+    exit $code
+}
+
+$project = Get-ChildItem -LiteralPath $ModDir -Filter '*.csproj' | Select-Object -First 1
+if (-not $project) { Write-Host "No mod project in $ModDir" -ForegroundColor Red; Done 1 }
+$name = $project.BaseName
+if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
+    Write-Host 'The .NET SDK is not installed. Get it from https://dotnet.microsoft.com/download and run this again.' -ForegroundColor Red
+    Done 1
+}
+if (-not (Test-Path (Join-Path $GameDir 'BattleTech_Data\Managed\Assembly-CSharp.dll'))) {
+    Write-Host "No UCU install found at: $GameDir" -ForegroundColor Red
+    Write-Host 'Run again with -GameDir "<your BATTLETECH-UCU folder>".'
+    Done 1
+}
+if (-not $NoDeploy -and (Get-Process -Name BattleTech -ErrorAction SilentlyContinue)) {
+    Write-Host 'BATTLETECH is running. Close the game first, then run this again.' -ForegroundColor Red
+    Done 1
+}
+
+$target = if ($NoDeploy) { 'Build' } else { 'Deploy' }
+Write-Host "Building $name"
+& dotnet build $project.FullName "-t:$target" -c Release "-p:GameDir=$GameDir" -nologo -v:minimal
+if ($LASTEXITCODE -ne 0) { Write-Host 'Build failed. See the errors above.' -ForegroundColor Red; Done $LASTEXITCODE }
+
+Write-Host "Mod zip: $(Join-Path $ModDir 'dist')" -ForegroundColor Green
+if (-not $NoDeploy) {
+    Write-Host 'Done. Start UCU with mods; the mod log is in' -ForegroundColor Green
+    Write-Host "  $GameDir\Mods\$name\$name.log"
+}
+Done 0

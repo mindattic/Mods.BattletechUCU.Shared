@@ -1,0 +1,3 @@
+2.4.4-5B
+# Checked against UCU 2.4.4-5B's Assembly-CSharp.dll on 2026-12-10, diffed against 2.4.3-5B (ModTek's shimmed copy): every type the mod patches or reads by name keeps its members; the co-op loader keys and NetworkGameInstance.IsCoopCombat -> NoteCoopCombat are unchanged. New: CoopActivationGate/CoopActivationHostGate only hold activations once TurnDirector.IsInterleaved (free movement before contact), and Blocked Players moved to MultiplayerSettingsModule.Open().
+# After a UCU update, re-check the patch targets listed in NOTES.md.
