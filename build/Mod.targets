@@ -94,7 +94,7 @@
     <Message Importance="high" Text="Mod zip: $(PackageZip)" />
   </Target>
 
-  <!-- Deploy: clears the old version out of <GameDir>\Mods\<ModName> (only ModTek's modstate.json is kept), removes the
+  <!-- Deploy: clears the old version out of <GameDir>\Mods\<ModName> (ModTek's modstate.json and the player's imported\ are kept), removes the
        mod's earlier folders (OldModFolders), then installs the new one. -->
   <Target Name="Deploy" DependsOnTargets="Build">
     <PropertyGroup>
@@ -102,8 +102,10 @@
     </PropertyGroup>
     <ItemGroup>
       <DeployFiles Include="$(OutDir)$(ModName).dll;$(OutDir)$(ModName).pdb;$(OutDir)mod.json" />
-      <OldInstall Include="$(ModInstallDir)\**\*" Exclude="$(ModInstallDir)\modstate.json" />
+      <!-- imported\ is the player's own data, made on their PC (ISMechs / ClanMechs import Mechs into it): deploy keeps it. -->
+      <OldInstall Include="$(ModInstallDir)\**\*" Exclude="$(ModInstallDir)\modstate.json;$(ModInstallDir)\imported\**" />
       <OldInstallDirs Include="$([System.IO.Directory]::GetDirectories('$(ModInstallDir)'))" Condition="Exists('$(ModInstallDir)')" />
+      <OldInstallDirs Remove="$(ModInstallDir)\imported" />
       <OldModFolder Include="$(OldModFolders)" />
     </ItemGroup>
     <RemoveDir Directories="$(GameDir)\Mods\%(OldModFolder.Identity)" Condition="'@(OldModFolder)' != '' And Exists('$(GameDir)\Mods\%(OldModFolder.Identity)')" />
