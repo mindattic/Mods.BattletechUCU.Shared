@@ -11,8 +11,12 @@ function Get-WatchLogPath { Join-Path $script:StateDir 'ucu-watch.log' }
 function Write-WatchLog([string]$Message) {
     New-Item -ItemType Directory -Force $script:StateDir | Out-Null
     $line = '{0:yyyy-MM-dd HH:mm:ss} [{1}] {2}' -f (Get-Date), (Split-Path $MyInvocation.PSCommandPath -Leaf), $Message
-    Add-Content -LiteralPath (Get-WatchLogPath) -Value $line -Encoding utf8
     Write-Host $line
+    # A reader holding the log open (a tail, an editor) must never stop a step: retry briefly, then go on without it.
+    for ($i = 0; $i -lt 10; $i++) {
+        try { [IO.File]::AppendAllText((Get-WatchLogPath), $line + [Environment]::NewLine, (New-Object Text.UTF8Encoding($false))); return }
+        catch { Start-Sleep -Milliseconds 300 }
+    }
 }
 
 # --- repos ----------------------------------------------------------------------------------------
