@@ -240,7 +240,7 @@ public class FourPlayerTests
         LanceSplit.SetPlanned(1, SlotOwner.Player4);
         LanceSplit.SetPlanned(2, SlotOwner.Guest);
         string tag = CoopRules.PlanTag(LanceSplit.Plan);
-        Assert.That(tag, Does.StartWith("SeamlessCoop_plan_H4GH"));
+        Assert.That(tag, Does.StartWith("BattletechUCU_plan_H4GH"));
         SlotOwner[] back = CoopRules.ReadPlanTag(new[] { "story_chapter_3", tag, "other" });
         Assert.That(back.Take(4), Is.EqualTo(new[] { SlotOwner.Host, SlotOwner.Player4, SlotOwner.Guest, SlotOwner.Host }));
     }

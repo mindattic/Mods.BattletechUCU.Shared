@@ -419,6 +419,25 @@ namespace Mods.BattletechUCU.Coop
         public static string IntroText(string name, string version) =>
             name + " v" + version + " uses Steam Invite to gather a group of players into a party. Once you have a party, select COOP from the main menu to configure which player controls which seat in the Campaign or Career screens.";
 
+        /// <summary>
+        /// The rules popup for one co-op mod (owner, 2026-12-10: no tutorial text on the COOP pages; each loaded mod
+        /// explains its rules in its own popup). Shown once per mod (CoopRulesPopup) and again from OPTIONS > ABOUT > RULES.
+        /// Short lines, no keys: every control is a click.
+        /// </summary>
+        public static (string title, string text) ModRules(bool career, string version)
+        {
+            string mode = career ? "Career" : "Campaign";
+            string prefix = career ? CareerSavePrefix : CampaignSavePrefix;
+            return (mode.ToUpperInvariant() + " COOP v" + version,
+                "Up to four players share one " + mode + ".\n\n"
+                + "\u2022 The host loads or starts a " + mode + " save. Friends join with Steam's Invite to Game, on the ship or mid-battle.\n"
+                + "\u2022 Players take seats 1-4 in the order they join. Each seat commands the Mechs the host gives it in COOP > MECHS; a seat with none watches.\n"
+                + "\u2022 Everyone has every ship screen. One player at a time works on a Mech or trains a MechWarrior.\n"
+                + "\u2022 Everyone sees the conversations and events; only the host answers them.\n"
+                + "\u2022 Saves are the game's own, named \"" + prefix + "...\". Anyone may save.\n"
+                + "\u2022 Load a mode whose co-op mod isn't installed and co-op pauses and hides; the party stays together.");
+        }
+
         public static IList<(string title, string text)> HowToPlay(bool career)
         {
             string mode = career ? "Career" : "Campaign";
@@ -868,10 +887,13 @@ namespace Mods.BattletechUCU.Coop
             new string((plan ?? LanceSplit.DefaultPlan()).Select(o => o == SlotOwner.Player3 ? '3' : o == SlotOwner.Player4 ? '4' : o == SlotOwner.Guest ? 'G' : 'H').ToArray());
 
         /// <summary>
-        /// The seats' Mechs travel inside the game's own save as one company tag ("SeamlessCoop_plan_HG34HHHH"): tags are
+        /// The seats' Mechs travel inside the game's own save as one company tag ("BattletechUCU_plan_HG34HHHH"; saves from SeamlessCoop carry "SeamlessCoop_plan_", still read): tags are
         /// plain text labels the save already holds, so solo and vanilla games load it as usual and ignore it. No new file.
         /// </summary>
-        public const string PlanTagPrefix = "SeamlessCoop_plan_";
+        public const string PlanTagPrefix = "BattletechUCU_plan_", OldPlanTagPrefix = "SeamlessCoop_plan_";
+
+        /// <summary>A plan tag, current or from a SeamlessCoop save.</summary>
+        public static bool IsPlanTag(string t) => t != null && (t.StartsWith(PlanTagPrefix, StringComparison.Ordinal) || t.StartsWith(OldPlanTagPrefix, StringComparison.Ordinal));
 
         /// <summary>The company tag for a plan, or null for the default plan (no tag: a solo save stays as it was).</summary>
         public static string PlanTag(SlotOwner[] plan)
@@ -883,8 +905,11 @@ namespace Mods.BattletechUCU.Coop
         /// <summary>The plan in a save's company tags, or null if it has none (then the default: every Mech the host's).</summary>
         public static SlotOwner[] ReadPlanTag(IEnumerable<string> tags)
         {
-            string tag = tags?.FirstOrDefault(t => t != null && t.StartsWith(PlanTagPrefix, StringComparison.Ordinal));
-            return tag == null ? null : DecodePlan(SyncPrefix + "plan|v1|" + tag.Substring(PlanTagPrefix.Length));
+            string tag = tags?.FirstOrDefault(t => t != null && t.StartsWith(PlanTagPrefix, StringComparison.Ordinal))
+                         ?? tags?.FirstOrDefault(t => t != null && t.StartsWith(OldPlanTagPrefix, StringComparison.Ordinal));
+            if (tag == null) return null;
+            string letters = tag.Substring(tag.StartsWith(PlanTagPrefix, StringComparison.Ordinal) ? PlanTagPrefix.Length : OldPlanTagPrefix.Length);
+            return DecodePlan(SyncPrefix + "plan|v1|" + letters);
         }
 
         /// <summary>The plan in a plan message, or null if it isn't one.</summary>

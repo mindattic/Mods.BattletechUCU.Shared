@@ -17,7 +17,7 @@ namespace Mods.BattletechUCU.Coop.Patches
     /// </summary>
     internal static class SkipIntros
     {
-        const string Pref = "Mods.BattletechUCU.SeamlessCoop.SkipIntros";
+        const string Pref = "Mods.BattletechUCU.Coop.SkipIntros";
 
         /// <summary>The player's choice: the checkbox once used, else mod.json's SkipIntros.</summary>
         internal static bool On

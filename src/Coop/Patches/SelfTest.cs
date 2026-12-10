@@ -104,7 +104,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 var sim = game?.Simulation;
                 if (sim?.CompanyTags == null) return (Result.Skip, "load a save first");
                 string tag = CoopRules.PlanTag(LanceSplit.Plan);
-                bool has = tag == null ? !sim.CompanyTags.Any(t => t != null && t.StartsWith(CoopRules.PlanTagPrefix, StringComparison.Ordinal)) : sim.CompanyTags.Contains(tag);
+                bool has = tag == null ? !sim.CompanyTags.Any(CoopRules.IsPlanTag) : sim.CompanyTags.Contains(tag);
                 return has ? (Result.Pass, tag == null ? "every Mech the host's: nothing written, the save is plain" : "the next save holds it: " + tag)
                            : (Result.Fail, "the company's tags don't hold the current plan");
             });

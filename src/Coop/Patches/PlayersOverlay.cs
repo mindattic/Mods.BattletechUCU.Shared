@@ -63,7 +63,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             _content = new GUIContent(CoopRules.PlayersOverlayText(rows));
         }
 
-        const string PrefX = "Mods.BattletechUCU.SeamlessCoop.PlayersX", PrefY = "Mods.BattletechUCU.SeamlessCoop.PlayersY";
+        const string PrefX = "Mods.BattletechUCU.Coop.PlayersX", PrefY = "Mods.BattletechUCU.Coop.PlayersY";
         Vector2? _at;               // top-left, as a fraction of the screen (remembered between game sessions)
         Vector2 _grab;              // mouse offset inside the handle while dragging
         bool _dragging;

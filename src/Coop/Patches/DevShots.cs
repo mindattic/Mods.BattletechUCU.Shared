@@ -11,13 +11,13 @@ namespace Mods.BattletechUCU.Coop.Patches
 {
     /// <summary>
     /// Developer aid, off for everyone else: only when the game is started with the environment variable
-    /// SEAMLESSCOOP_DEVSHOTS=1, it opens COOP at the main menu and steps through every tab and sub-tab every few seconds,
+    /// BATTLETECHUCU_DEVSHOTS=1, it opens COOP at the main menu and steps through every tab and sub-tab every few seconds,
     /// logging each step ("DEVSHOT n TAB/SUB"), so the screen can be photographed from outside the game; then it closes
     /// COOP and quits the game. Changes nothing else.
     /// </summary>
     internal static class DevShots
     {
-        static readonly bool On = Environment.GetEnvironmentVariable("SEAMLESSCOOP_DEVSHOTS") == "1";
+        static readonly bool On = Environment.GetEnvironmentVariable("BATTLETECHUCU_DEVSHOTS") == "1";
         const float Step = 5f;
         static float _next = -1;
         static int _n;

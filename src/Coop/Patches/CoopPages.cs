@@ -151,7 +151,6 @@ namespace Mods.BattletechUCU.Coop.Patches
 
             var seats = new Page { Title = "SEATS" };
             pages.Add(seats);
-            seats.Note(CoopRules.IntroText(CoopCore.ProductName, CoopCore.ModVersion));
             if (InSession || CoopCore.Settings.ImpersonatePlayer)
             {
                 seats.Section("SEATS", Host ? "move a friend to another seat; they take its colour and Mechs" : "the host arranges the seats");
@@ -185,7 +184,6 @@ namespace Mods.BattletechUCU.Coop.Patches
                 invite.Row(!InGame ? "At the main menu, invite from Steam: they join once your save loads"
                     : players.Count >= LanceSplit.MaxPlayers ? "The party is full (four players)" : "Invite a Steam friend into your party")
                     .Controls.Add(Button("INVITE FRIEND", CoopMenu.InviteFriend, canInvite, true));
-                invite.Note("Or in Steam: right-click a friend > Invite to Game. They're let in by themselves, on the ship or mid-battle, and take the next free seat; " + CoopRules.GuestGetsText(false) + ".");
 
                 // UCU 2.4.4-5B moved its block list into a window opened from the MULTIPLAYER panel, which COOP replaces.
                 if (CoopMenu.BlockedPlayersOpen != null)
@@ -195,7 +193,6 @@ namespace Mods.BattletechUCU.Coop.Patches
                     blocked.Section("BLOCKED PLAYERS");
                     blocked.Row("See or unblock the players UCU keeps out of your games")
                         .Controls.Add(Button("BLOCKED PLAYERS", () => CoopMenu.OpenBlockedPlayers(), closes: true));
-                    blocked.Note("UCU's own window. A blocked player can't join any game you host until you unblock them there.");
                 }
             }
             return pages;
@@ -212,7 +209,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             {
                 var none = new Page { Title = "SEATS" };
                 none.Section("SEATS");
-                none.Note("No party yet. Load or start a save: each save keeps which seat commands which Mech, and you change it here once it's loaded.");
+                none.Note("No party yet. Load or start a save.");
                 pages.Add(none);
                 return pages;
             }
@@ -266,9 +263,6 @@ namespace Mods.BattletechUCU.Coop.Patches
                     lance.Row("Give every Mech to the host")
                         .Controls.Add(Button("ALL TO PLAYER 1", () => CoopMenu.SetPlan(CoopRules.SharedPlan(new[] { 1 }), "all to Player 1")));
                 }
-                lance.Note(!editable ? "The host chooses the seat for each Mech. A seat with none spectates."
-                    : combat == null ? "Click a seat for each Mech. An open seat's Mechs are yours until someone sits there. The lance screen follows at once, everyone sees it, and the save keeps it. Pilots show here while the lance screen is open."
-                    : "Click a seat for each Mech. It changes hands between Mech turns, and the save keeps it for the next contract.");
             }
 
             // Each seat and what it holds: Mechs, or spectating. SPECTATE gives a seat's Mechs back to Player 1.
@@ -290,8 +284,6 @@ namespace Mods.BattletechUCU.Coop.Patches
                     }));
                 }
             }
-            seatsPage.Note(InGame ? "SPECTATE gives a seat's Mechs back to Player 1; the player keeps their seat and watches. Move players between seats under PLAYERS."
-                                  : "Each save keeps its own Mech plan. Load the save to change who commands which Mech; seats can be changed under PLAYERS.");
             return pages;
         }
 
@@ -306,13 +298,13 @@ namespace Mods.BattletechUCU.Coop.Patches
             bay.Section("REPAIR ALL", "each button asks once more before it acts");
             bay.Row("Every Mech in the Mech Bay fully repaired now", "Structure, armour, components. Free, no repair time.")
                 .Controls.Add(Button("REPAIR ALL", RepairAll.Run, combat == null && (Host || GuestShip.GuestSends), confirmId: "repair"));
-            bay.Note(combat != null ? "On the ship only." : "Shortcuts for testing, or when something is stuck.");
+            if (combat != null) bay.Note("On the ship only.");
 
             var mission = new Page { Title = "MISSION" };
             mission.Section("WIN MISSION", "each button asks once more before it acts");
             mission.Row("Win this mission at the most the contract pays", "Every objective completes: full C-Bills, salvage share and reputation.")
                 .Controls.Add(Button("WIN MISSION", () => WinMission.Win(combat, "COOP window"), combat != null && WinMission.Allowed(combat), confirmId: "win", closes: true));
-            mission.Note(combat == null ? "In battle only." : "Use it if something is stuck. In co-op everyone's game follows back to the ship.");
+            if (combat == null) mission.Note("In battle only.");
             return new List<Page> { bay, mission };
         }
 
@@ -322,29 +314,25 @@ namespace Mods.BattletechUCU.Coop.Patches
             var solo = new Page { Title = "SOLO TESTING" };
             solo.Section("SOLO TESTING");
             solo.Row("IMPERSONATE PLAYER").Controls.Add(Check(CoopCore.Settings.ImpersonatePlayer, () => CoopMenu.SetImpersonate(!CoopCore.Settings.ImpersonatePlayer), Host));
-            solo.Note("Play every player yourself: pretend Players 2-" + CyclePlayers.Count + " join as spectators, as real friends do (give them Mechs in MECHS); in battle, PLAY AS under the players list (or ACTING AS here) switches who you are. Turn it on before taking a contract.");
             if (CoopCore.Settings.ImpersonatePlayer)
             {
                 var numbers = Enumerable.Range(1, CyclePlayers.Count).Select(n => "PLAYER " + n).ToArray();
                 int acting = Mathf.Clamp(CyclePlayers.ActingPlayer, 1, CyclePlayers.Count) - 1;
                 solo.Row("ACTING AS").Controls.Add(Choice(numbers, acting, i => CoopMenu.ColourOf(CyclePlayers.IdOf(i + 1), i), i => CoopMenu.SetActing(i + 1), true));
-                solo.Note(inBattle ? "You command this player's Mechs; the others' are dimmed, as your friends' would be. A player with no Mechs watches."
-                                   : "Your refits, repairs and training count as this player's, so you can try one player per Mech and per MechWarrior alone: work on one, switch, and try to change it.");
             }
 
             var gamePage = new Page { Title = "GAME" };
             gamePage.Section("GAME");
             gamePage.Row("SKIP INTROS").Controls.Add(Check(SkipIntros.On, () => SkipIntros.On = !SkipIntros.On));
-            gamePage.Note("Skip the logos and the opening video when the game starts. Takes effect the next time you start the game.");
 
             var display = new Page { Title = "DISPLAY" };
             display.Section("DISPLAY");
             display.Row("PLAYERS LIST ON SCREEN").Controls.Add(Check(CoopCore.Settings.ShowPlayersOverlay, () => CoopCore.Settings.ShowPlayersOverlay = !CoopCore.Settings.ShowPlayersOverlay));
-            display.Note("Each player's colour, name and Mechs at the left edge while you play co-op. Drag it to move it; click it to open COOP.");
 
             var about = new Page { Title = "ABOUT" };
             about.Section("ABOUT");
-            about.Note("Seamless Co-op v" + CoopCore.ModVersion + ", for UCU " + CoopCore.ModVersion + ".");
+            about.Row(CoopCore.ProductName + " v" + CoopCore.ModVersion)
+                .Controls.Add(Button("RULES", CoopRulesPopup.ShowAll));
             return new List<Page> { gamePage, solo, display, about };
         }
 
@@ -354,8 +342,6 @@ namespace Mods.BattletechUCU.Coop.Patches
             run.Section("SELF TEST");
             run.Row(SelfTest.Last.Count == 0 ? "Check that co-op is working in this game" : "Last run " + SelfTest.RanAt.ToString("HH:mm:ss"))
                 .Controls.Add(Button("RUN SELF TEST", SelfTest.Run, true, true));
-            run.Note("Uses IMPERSONATE PLAYER (OPTIONS) as the second player, so everything but a real friend joining over the network can be checked alone. " +
-                     "Run it on the ship, then again in battle. It changes nothing that lasts.");
             var pages = new List<Page> { run };
             if (SelfTest.Last.Count == 0) return pages;
 

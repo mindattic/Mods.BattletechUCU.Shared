@@ -116,8 +116,10 @@ namespace Mods.BattletechUCU.Coop.Patches
             bool career = button == MainMenuCampaignMultiplayerPatch.CareerCoop;
             try
             {
-                if (CoopWindow.OpenIntro(career, __instance)) return false;
-                CoopHelp.Show("COOP", CoopRules.IntroText(CoopCore.ProductName, CoopCore.ModVersion));
+                bool opened = CoopWindow.OpenIntro(career, __instance);
+                if (!opened) CoopHelp.Show("COOP", CoopRules.IntroText(CoopCore.ProductName, CoopCore.ModVersion));
+                CoopRulesPopup.ShowOnce(career);
+                if (opened) return false;
             }
             catch (Exception e) { Log.Error("main menu: could not open the COOP introduction", e); }
             return false;

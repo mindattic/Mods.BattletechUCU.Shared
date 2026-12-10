@@ -590,7 +590,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             if (!CoopRules.ShouldAutoHost(CoopCore.Settings.AutoHost, ReferenceEquals(sim, _triedFor), sim.UXAttached, game?.Combat != null,
                     CampaignPermissions.IsClient, CampaignSessionHost.Active != null, moving)) return;
             _triedFor = sim;
-            TryHost("campaign loaded");
+            if (TryHost("campaign loaded")) CoopRulesPopup.ShowOnce(sim.IsCareerMode());
         }
 
         /// <summary>

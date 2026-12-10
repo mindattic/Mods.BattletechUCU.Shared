@@ -27,7 +27,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             {
                 SimGameState sim = UnityGameInstance.BattleTechGame?.Simulation;
                 if (sim?.CompanyTags == null || CampaignPermissions.IsClient) return;
-                foreach (string old in sim.CompanyTags.Where(t => t != null && t.StartsWith(CoopRules.PlanTagPrefix, StringComparison.Ordinal)).ToList())
+                foreach (string old in sim.CompanyTags.Where(CoopRules.IsPlanTag).ToList())
                     sim.CompanyTags.Remove(old);
                 string tag = CoopRules.PlanTag(LanceSplit.Plan);
                 if (tag != null) sim.CompanyTags.Add(tag);
