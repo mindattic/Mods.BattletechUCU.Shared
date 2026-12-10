@@ -34,6 +34,9 @@ namespace Mods.BattletechUCU.Coop
         /// <summary>The most players in one session (UCU's own limit): the host and three others.</summary>
         public const int MaxPlayers = 4;
 
+        /// <summary>The Mechs and MechWarriors each seat holds (kept in the save; see SeatGear).</summary>
+        public static readonly SeatGear Gear = new SeatGear();
+
         /// <summary>Seat n (1-4) as a SlotOwner; anything else is None.</summary>
         public static SlotOwner Seat(int player) => player >= 1 && player <= MaxPlayers ? (SlotOwner)player : SlotOwner.None;
 

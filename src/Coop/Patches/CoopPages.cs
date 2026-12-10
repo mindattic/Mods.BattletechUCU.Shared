@@ -265,13 +265,58 @@ namespace Mods.BattletechUCU.Coop.Patches
                 }
             }
 
+            // What each seat holds from the ship: Mechs from the bay and MechWarriors (SeatGear, kept in the save). Whoever
+            // sits in the seat later picks them up; the lance follows them (a slot goes to the seat owning its Mech or MechWarrior).
+            SimGameState sim = UnityGameInstance.BattleTechGame?.Simulation;
+            if (sim != null && combat == null)
+            {
+                int mySeat = Host ? 1 : Seats.Book.SeatOf(CoopMenu.LocalId);
+                string[] gearNames = new[] { "NONE" }.Concat(buttons).ToArray();
+                Func<int, int> gearColour = i => i == 0 ? 0 : i - 1;
+
+                Control GearControl(bool pilot, string id, string label)
+                {
+                    int seat = LanceSplit.Gear.SeatOf(pilot, id);
+                    if (Host) return Choice(gearNames, seat, gearColour, i => CoopMenu.GiveGear(pilot, id, i, label), true);
+                    if (seat == 0) return Button("TAKE", () => CoopMenu.GiveGear(pilot, id, mySeat, label), mySeat >= 2);
+                    if (seat == mySeat) return Button("GIVE BACK", () => CoopMenu.GiveGear(pilot, id, 0, label));
+                    return Button("PLAYER " + seat, null, false);
+                }
+
+                var bay = new Page { Title = "BAY" };
+                pages.Add(bay);
+                bay.Section("MECH BAY", "the seat each Mech belongs to; its lance slot follows it");
+                foreach (var kv in sim.ActiveMechs.OrderBy(k => k.Key))
+                {
+                    MechDef mech = kv.Value;
+                    if (mech == null || string.IsNullOrEmpty(mech.GUID)) continue;
+                    string label = mech.Description?.UIName ?? mech.Name;
+                    int seat = LanceSplit.Gear.SeatOf(false, mech.GUID);
+                    bay.Row(label, mech.Chassis?.VariantName, seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
+                        .Controls.Add(GearControl(false, mech.GUID, label));
+                }
+
+                var crew = new Page { Title = "MECHWARRIORS" };
+                pages.Add(crew);
+                crew.Section("MECHWARRIORS", "the seat each MechWarrior belongs to; a slot with no seat's Mech follows its MechWarrior");
+                foreach (Pilot p in new[] { sim.Commander }.Concat(sim.PilotRoster))
+                {
+                    string id = p?.pilotDef?.Description?.Id;
+                    if (string.IsNullOrEmpty(id)) continue;
+                    int seat = LanceSplit.Gear.SeatOf(true, id);
+                    crew.Row(p.Callsign, null, seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
+                        .Controls.Add(GearControl(true, id, p.Callsign));
+                }
+            }
+
             // Each seat and what it holds: Mechs, or spectating. SPECTATE gives a seat's Mechs back to Player 1.
             var seatsPage = new Page { Title = "SEATS" };
             pages.Add(seatsPage);
             seatsPage.Section("SEATS", "a seat can have any number of Mechs, or none");
             foreach (SeatInfo info in seatNames)
             {
-                Item row = seatsPage.Row("<b>PLAYER " + info.Seat + "</b>   " + SeatName(info), CoopRules.SeatHoldsText(info.Seat), CoopRules.DefaultColour(info.Seat - 1));
+                Item row = seatsPage.Row("<b>PLAYER " + info.Seat + "</b>   " + SeatName(info), CoopRules.SeatHoldsText(info.Seat)
+                    + CoopRules.SeatGearText(LanceSplit.Gear.Count(info.Seat, false), LanceSplit.Gear.Count(info.Seat, true)), CoopRules.DefaultColour(info.Seat - 1));
                 bool spectating = LanceSplit.Spectates(LanceSplit.Seat(info.Seat), CoopRules.MinLanceSlots);
                 if (editable && info.Seat >= 2 && !spectating)
                 {

@@ -431,8 +431,9 @@ namespace Mods.BattletechUCU.Coop
             return (mode.ToUpperInvariant() + " COOP v" + version,
                 "Up to four players share one " + mode + ".\n\n"
                 + "\u2022 The host loads or starts a " + mode + " save. Friends join with Steam's Invite to Game, on the ship or mid-battle.\n"
-                + "\u2022 Players take seats 1-4 in the order they join. Each seat commands the Mechs the host gives it in COOP > MECHS; a seat with none watches.\n"
-                + "\u2022 Everyone has every ship screen. One player at a time works on a Mech or trains a MechWarrior.\n"
+                + "\u2022 Players take seats 1-4 in the order they join; the host can move them. Each seat commands the Mechs it is given in COOP > MECHS; a seat with none watches.\n"
+                + "\u2022 A seat owns Mechs from the bay and MechWarriors (COOP > MECHS > BAY and MECHWARRIORS: the host gives them, a player can TAKE free ones). The save keeps them with the seat, so whoever sits there next carries on.\n"
+                + "\u2022 Everyone has every ship screen. One player at a time works on a Mech or trains a MechWarrior, and parts a build in progress uses stay reserved for it.\n"
                 + "\u2022 Everyone sees the conversations and events; only the host answers them.\n"
                 + "\u2022 Saves are the game's own, named \"" + prefix + "...\". Anyone may save.\n"
                 + "\u2022 Load a mode whose co-op mod isn't installed and co-op pauses and hides; the party stays together.");
@@ -824,6 +825,16 @@ namespace Mods.BattletechUCU.Coop
         }
 
         /// <summary>What a seat holds, for the COOP window: "Mechs 1, 3", or "Spectator" when it has none.</summary>
+        /// <summary>What a seat holds from the ship (SeatGear), after SeatHoldsText: "; bay: 2 Mechs, 1 MechWarrior", or "".</summary>
+        public static string SeatGearText(int mechs, int pilots)
+        {
+            if (mechs <= 0 && pilots <= 0) return "";
+            var parts = new List<string>();
+            if (mechs > 0) parts.Add(mechs + (mechs == 1 ? " Mech" : " Mechs"));
+            if (pilots > 0) parts.Add(pilots + (pilots == 1 ? " MechWarrior" : " MechWarriors"));
+            return "; owns " + string.Join(", ", parts.ToArray());
+        }
+
         public static string SeatHoldsText(int seat, int slots = MinLanceSlots)
         {
             string s = SlotsText(LanceSplit.Seat(seat), slots);
@@ -1219,6 +1230,154 @@ namespace Mods.BattletechUCU.Coop
         }
 
         public void Clear() => _holder.Clear();
+    }
+
+    /// <summary>
+    /// What each seat holds, kept with the company (owner, 2026-12-10): specific Mechs from the bay and specific
+    /// MechWarriors. A seat is a set of choices, not a person. Whoever sits in it later, even after a save, a quit and
+    /// a different friend joining, picks up the seat's Mechs and MechWarriors as the last occupant left them.
+    ///
+    /// The lance follows the gear: a lance slot goes to the seat that owns its Mech, else the seat that owns its
+    /// MechWarrior, else the lance plan as before (SlotSeat). The host may give anything to any seat. A player may take
+    /// an unowned Mech or MechWarrior for their own seat, or give back one of their own (MayGive). Mechs are keyed by
+    /// MechDef.GUID and MechWarriors by their pilot ID, both kept in the save. In the save the gear is one company tag
+    /// per item (Tags/ReadTags, "BattletechUCU_gear_m3_<guid>"); guests get the whole book as one message (Encode/Decode).
+    /// </summary>
+    public sealed class SeatGear
+    {
+        public const string TagPrefix = "BattletechUCU_gear_";
+        const string WirePrefix = CoopRules.SyncPrefix + "gear|v1|";
+        readonly Dictionary<string, int> _mechs = new Dictionary<string, int>(StringComparer.Ordinal);
+        readonly Dictionary<string, int> _pilots = new Dictionary<string, int>(StringComparer.Ordinal);
+        readonly object _lock = new object();
+
+        Dictionary<string, int> Book(bool pilot) => pilot ? _pilots : _mechs;
+
+        /// <summary>The seat (1-4) that holds this Mech (pilot = false) or MechWarrior (pilot = true); 0 when none does.</summary>
+        public int SeatOf(bool pilot, string id)
+        {
+            lock (_lock) return !string.IsNullOrEmpty(id) && Book(pilot).TryGetValue(id, out int s) ? s : 0;
+        }
+
+        /// <summary>Gives a Mech or MechWarrior to seat 1-4; seat 0 gives it back to no one. True if anything changed.</summary>
+        public bool Give(bool pilot, string id, int seat)
+        {
+            if (string.IsNullOrEmpty(id) || seat < 0 || seat > LanceSplit.MaxPlayers) return false;
+            lock (_lock)
+            {
+                var book = Book(pilot);
+                book.TryGetValue(id, out int before);
+                if (before == seat) return false;
+                if (seat == 0) book.Remove(id); else book[id] = seat;
+                return true;
+            }
+        }
+
+        /// <summary>How many Mechs (or MechWarriors) a seat holds.</summary>
+        public int Count(int seat, bool pilot)
+        {
+            lock (_lock) return Book(pilot).Values.Count(v => v == seat);
+        }
+
+        public bool IsEmpty { get { lock (_lock) return _mechs.Count == 0 && _pilots.Count == 0; } }
+
+        public void Clear() { lock (_lock) { _mechs.Clear(); _pilots.Clear(); } }
+
+        /// <summary>Forgets Mechs sold or scrapped and MechWarriors dismissed or killed. True if anything was dropped.</summary>
+        public bool Prune(Func<string, bool> mechExists, Func<string, bool> pilotExists)
+        {
+            lock (_lock)
+            {
+                var gone = _mechs.Keys.Where(k => !mechExists(k)).Select(k => (false, k))
+                    .Concat(_pilots.Keys.Where(k => !pilotExists(k)).Select(k => (true, k))).ToList();
+                foreach (var (pilot, k) in gone) Book(pilot).Remove(k);
+                return gone.Count > 0;
+            }
+        }
+
+        /// <summary>
+        /// The seat that commands a lance slot: the seat holding its Mech, else the one holding its MechWarrior, else the
+        /// planned seat (the lance plan, as before the gear existed).
+        /// </summary>
+        public int SlotSeat(string mechGuid, string pilotId, int planned)
+        {
+            int m = SeatOf(false, mechGuid);
+            if (m > 0) return m;
+            int p = SeatOf(true, pilotId);
+            return p > 0 ? p : planned;
+        }
+
+        /// <summary>
+        /// Whether a player may move a Mech or MechWarrior from seat `current` (0 = none) to seat `wanted` (0 = none).
+        /// The host may do anything. A seated player (2-4) may take an unowned one for their own seat, or give back their own.
+        /// </summary>
+        public static bool MayGive(bool isHost, int mySeat, int current, int wanted)
+        {
+            if (wanted < 0 || wanted > LanceSplit.MaxPlayers) return false;
+            if (isHost) return true;
+            if (mySeat < 2 || mySeat > LanceSplit.MaxPlayers) return false;
+            return (current == 0 && wanted == mySeat) || (current == mySeat && wanted == 0);
+        }
+
+        /// <summary>Company tags for the save: one per item, "BattletechUCU_gear_m3_<guid>" or "..._p2_<pilot id>".</summary>
+        public List<string> Tags()
+        {
+            lock (_lock)
+                return _mechs.Select(kv => TagPrefix + "m" + kv.Value + "_" + kv.Key)
+                    .Concat(_pilots.Select(kv => TagPrefix + "p" + kv.Value + "_" + kv.Key))
+                    .OrderBy(t => t, StringComparer.Ordinal).ToList();
+        }
+
+        public static bool IsTag(string tag) => tag != null && tag.StartsWith(TagPrefix, StringComparison.Ordinal);
+
+        /// <summary>Replaces the book with the gear tags among a save's company tags (others are ignored).</summary>
+        public void ReadTags(IEnumerable<string> tags)
+        {
+            var items = new List<(bool, string, int)>();
+            foreach (string t in tags ?? Enumerable.Empty<string>())
+                if (IsTag(t) && TryItem(t.Substring(TagPrefix.Length), '_', out var item)) items.Add(item);
+            Replace(items);
+        }
+
+        /// <summary>The whole book as one host-to-guest message: "ccoop|gear|v1|m3=<guid>|p2=<pilot id>|...".</summary>
+        public string Encode()
+        {
+            lock (_lock)
+                return WirePrefix + string.Join("|", _mechs.Select(kv => "m" + kv.Value + "=" + kv.Key)
+                    .Concat(_pilots.Select(kv => "p" + kv.Value + "=" + kv.Key)).ToArray());
+        }
+
+        /// <summary>Reads Encode's message; null when the payload isn't one.</summary>
+        public static List<(bool pilot, string id, int seat)> Decode(string payload)
+        {
+            if (payload == null || !payload.StartsWith(WirePrefix, StringComparison.Ordinal)) return null;
+            var items = new List<(bool, string, int)>();
+            foreach (string part in payload.Substring(WirePrefix.Length).Split('|'))
+                if (TryItem(part, '=', out var item)) items.Add(item);
+            return items;
+        }
+
+        public void Replace(IEnumerable<(bool pilot, string id, int seat)> items)
+        {
+            lock (_lock)
+            {
+                _mechs.Clear();
+                _pilots.Clear();
+                foreach (var (pilot, id, seat) in items ?? Enumerable.Empty<(bool, string, int)>())
+                    if (!string.IsNullOrEmpty(id) && seat >= 1 && seat <= LanceSplit.MaxPlayers) Book(pilot)[id] = seat;
+            }
+        }
+
+        // "m3_<id>" (tag) or "m3=<id>" (wire): kind letter, seat digit, separator, id.
+        static bool TryItem(string text, char separator, out (bool pilot, string id, int seat) item)
+        {
+            item = default;
+            if (text == null || text.Length < 4 || (text[0] != 'm' && text[0] != 'p') || text[2] != separator) return false;
+            int seat = text[1] - '0';
+            if (seat < 1 || seat > LanceSplit.MaxPlayers) return false;
+            item = (text[0] == 'p', text.Substring(3), seat);
+            return true;
+        }
     }
 
     public sealed class MechClaims

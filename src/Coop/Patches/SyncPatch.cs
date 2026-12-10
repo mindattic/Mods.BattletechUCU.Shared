@@ -43,6 +43,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 To(session, CoopRules.EncodeHello(Version, CoopMenu.LocalId));
                 To(session, CoopRules.EncodeColours(CoopMenu.ChosenColours));
                 To(session, CoopRules.EncodePlan(LanceSplit.Plan));
+                To(session, LanceSplit.Gear.Encode());
             }
             catch (Exception e) { Log.Error("could not send the co-op hello", e); }
         }
@@ -58,6 +59,19 @@ namespace Mods.BattletechUCU.Coop.Patches
                 foreach (NetworkSession s in FixedLanceSplitPatch.Clients(host)) To(s, payload);
             }
             catch (Exception e) { Log.Error("could not send the lance plan", e); }
+        }
+
+        /// <summary>Host: a seat's Mechs or MechWarriors changed (SeatGear); tell every guest.</summary>
+        internal static void SendGear()
+        {
+            try
+            {
+                CampaignSessionHost host = CampaignSessionHost.Active;
+                if (host == null) return;
+                string payload = LanceSplit.Gear.Encode();
+                foreach (NetworkSession s in FixedLanceSplitPatch.Clients(host)) To(s, payload);
+            }
+            catch (Exception e) { Log.Error("could not send the seats' Mechs and MechWarriors", e); }
         }
 
         /// <summary>Host: colours changed; tell every guest.</summary>
@@ -114,6 +128,14 @@ namespace Mods.BattletechUCU.Coop.Patches
                 Seats.Book.Replace(seats);
                 CoopMenu.PlayersChanged();
                 Log.Info("players from the host: " + string.Join(", ", seats.OrderBy(kv => kv.Value).Select(kv => "Player " + kv.Value + " = " + kv.Key).ToArray()));
+                return true;
+            }
+            var gear = SeatGear.Decode(payload);
+            if (gear != null)
+            {
+                LanceSplit.Gear.Replace(gear);
+                CoopMenu.PlayersChanged();
+                Log.Info("seats' Mechs and MechWarriors from the host: " + gear.Count);
                 return true;
             }
             SlotOwner[] plan = CoopRules.DecodePlan(payload);

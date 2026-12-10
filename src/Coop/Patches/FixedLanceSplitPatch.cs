@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using BattleTech;
 using BattleTech.Network;
 using BattleTech.Network.Server;
 using BattleTech.Network.Server.Sessions;
@@ -47,6 +48,33 @@ namespace Mods.BattletechUCU.Coop.Patches
 
         internal static List<NetworkSession> Clients(CampaignSessionHost host) => ClientsRef(host) ?? new List<NetworkSession>();
 
+        /// <summary>
+        /// The lance follows the seats' gear (SeatGear): a slot whose Mech, or else MechWarrior, belongs to a seat goes to
+        /// that seat; other slots keep the plan. Each change goes through CoopMenu.SetPlanned (synced, saved, logged).
+        /// </summary>
+        static void FollowGear(CampaignSetupState setup)
+        {
+            if (setup.slots == null || LanceSplit.Gear.IsEmpty) return;
+            SimGameState sim = UnityGameInstance.BattleTechGame?.Simulation;
+            foreach (CampaignSetupSlot slot in setup.slots)
+            {
+                if (slot == null || slot.slot < 0 || slot.slot >= CoopRules.MinLanceSlots) continue;
+                string pilotId = PilotIdOf(sim, slot.pilotGuid);
+                int planned = (int)LanceSplit.Planned(slot.slot);
+                int want = LanceSplit.Gear.SlotSeat(slot.mechGuid, pilotId, planned);
+                if (want >= 1 && want != planned) CoopMenu.SetPlanned(slot.slot, LanceSplit.Seat(want));
+            }
+        }
+
+        /// <summary>The pilot ID (kept in saves) of the MechWarrior with this Pilot.GUID (which may not be), from the roster.</summary>
+        internal static string PilotIdOf(SimGameState sim, string pilotGuid)
+        {
+            if (sim == null || string.IsNullOrEmpty(pilotGuid)) return null;
+            foreach (Pilot p in sim.PilotRoster) if (p?.GUID == pilotGuid) return p.pilotDef?.Description?.Id;
+            Pilot commander = sim.Commander;
+            return commander?.GUID == pilotGuid ? commander.pilotDef?.Description?.Id : null;
+        }
+
         static void Prefix(CampaignSessionHost __instance)
         {
             if (!CoopCore.Settings.FixedLanceSplit || !CoopModes.OnForCurrentGame()) return; // co-op paused here: this mode's co-op mod isn't installed (CoopModes)
@@ -56,6 +84,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 if (setup == null || setup.launching) return; // owners are frozen once launch starts
 
                 if (ClientsRef(__instance) == null) return;
+                FollowGear(setup);
                 string[] seats = Seats.Current(__instance); // Players 2-4 by seat; the pretend ones when alone
 
                 // Every slot gets an owner, filled or not, so a Mech dropped into slot 3 later is already the guest's.

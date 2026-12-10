@@ -430,6 +430,31 @@ namespace Mods.BattletechUCU.Coop.Patches
             PlayersChanged();
         }
 
+        /// <summary>
+        /// Gives a bay Mech (pilot = false, id = MechDef.GUID) or a MechWarrior (pilot = true, id = pilot ID) to seat 1-4,
+        /// or to no seat (0). The host does it at once; a guest asks the host (ship request "gear"), which checks
+        /// SeatGear.MayGive: a player may only take an unowned one for their own seat or give back their own.
+        /// </summary>
+        internal static void GiveGear(bool pilot, string id, int seat, string label)
+        {
+            if (CampaignPermissions.IsClient)
+            {
+                GuestShip.Send("SEAT", "gear", pilot ? "p" : "m", seat.ToString(), id);
+                return;
+            }
+            if (!LanceSplit.Gear.Give(pilot, id, seat)) return;
+            Log.Info((pilot ? "MechWarrior " : "Mech ") + label + (seat == 0 ? " belongs to no seat now" : " belongs to Player " + seat));
+            AfterGear();
+        }
+
+        /// <summary>Host: the gear changed; tell the guests, put it in the save, redraw.</summary>
+        internal static void AfterGear()
+        {
+            CoopSync.SendGear();
+            PlanInSave.Store();
+            PlayersChanged();
+        }
+
         /// <summary>Host: replace the whole plan (SHARE EVENLY, ALL TO PLAYER 1, a seat to spectator). Same follow-up as SetPlanned.</summary>
         internal static void SetPlan(SlotOwner[] plan, string why)
         {

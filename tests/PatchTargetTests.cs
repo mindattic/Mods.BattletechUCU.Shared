@@ -125,6 +125,23 @@ public class PatchTargetTests
         Assert.That(setter.Body.Instructions.Any(i => i.Operand is MethodReference r && r.Name == "NoteCoopCombat"), Is.True);
     }
 
+    /// <summary>
+    /// Storage parts in a build in progress are checked out (owner, 2026-12-10: no PPC taken from under a player): UCU's
+    /// Mech Lab claims them with the host on every loadout change (ValidateLoadout -> CMP11SyncClaims -> SetClaim) and
+    /// rolls a drop back when another player holds the last one. The mod relies on that; this fails if UCU drops it.
+    /// The lance follows the seats' gear through CampaignSetupSlot.mechGuid / pilotGuid (FixedLanceSplitPatch.FollowGear).
+    /// </summary>
+    [Test]
+    public void UcuChecksOutStoragePartsOfABuildInProgress()
+    {
+        MethodDefinition validate = Game.GetType("BattleTech.UI.MechLabPanel").Methods.Single(m => m.Name == "ValidateLoadout");
+        Assert.That(validate.Body.Instructions.Any(i => i.Operand is MethodReference r && r.Name == "CMP11SyncClaims"), Is.True);
+        MethodDefinition sync = Game.GetType("BattleTech.UI.MechLabPanel").Methods.Single(m => m.Name == "CMP11SyncClaims");
+        Assert.That(sync.Body.Instructions.Any(i => i.Operand is MethodReference r && r.Name == "SetClaim"), Is.True);
+        TypeDefinition slot = Game.GetType("BattleTech.Network.CampaignSetupSlot");
+        Assert.That(slot.Properties.Select(p => p.Name), Is.SupersetOf(new[] { "slot", "mechGuid", "pilotGuid" }));
+    }
+
     [Test]
     public void EveryPatchTargetExistsOnce()
     {

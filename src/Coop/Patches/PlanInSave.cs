@@ -31,9 +31,22 @@ namespace Mods.BattletechUCU.Coop.Patches
                     sim.CompanyTags.Remove(old);
                 string tag = CoopRules.PlanTag(LanceSplit.Plan);
                 if (tag != null) sim.CompanyTags.Add(tag);
+                // The seats' Mechs and MechWarriors (SeatGear): one tag each, so the next occupant of a seat inherits them.
+                // Sold or scrapped Mechs and dismissed or lost MechWarriors are forgotten first.
+                var mechs = new System.Collections.Generic.HashSet<string>(sim.ActiveMechs.Values.Where(m => m != null).Select(m => m.GUID));
+                var pilots = new System.Collections.Generic.HashSet<string>(sim.PilotRoster.Concat(new[] { sim.Commander })
+                    .Where(p => p?.pilotDef?.Description?.Id != null).Select(p => p.pilotDef.Description.Id));
+                if (LanceSplit.Gear.Prune(mechs.Contains, pilots.Contains)) CoopSync.SendGear();
+                foreach (string old in sim.CompanyTags.Where(SeatGear.IsTag).ToList())
+                    sim.CompanyTags.Remove(old);
+                foreach (string gear in LanceSplit.Gear.Tags()) sim.CompanyTags.Add(gear);
             }
             catch (Exception e) { Log.Error("could not put the Mech plan in the save; it lasts until the game closes", e); }
         }
+
+        internal static string SeatGearText() =>
+            string.Join(", ", Enumerable.Range(1, LanceSplit.MaxPlayers).Select(n =>
+                "P" + n + " " + LanceSplit.Gear.Count(n, false) + " Mechs/" + LanceSplit.Gear.Count(n, true) + " MechWarriors").ToArray());
 
         /// <summary>Host, each frame: a save was loaded (Campaign or Career, ship or battle): take its plan, tell the guests.</summary>
         internal static void Tick(GameInstance game)
@@ -47,9 +60,12 @@ namespace Mods.BattletechUCU.Coop.Patches
                 var plan = CoopRules.ReadPlanTag(sim.CompanyTags);
                 if (plan != null) LanceSplit.SetPlan(plan);
                 else LanceSplit.UseDefaults(CoopCore.Settings.NewPlayersSpectate);
+                LanceSplit.Gear.ReadTags(sim.CompanyTags);
                 CoopMenu.PlayersChanged();
                 CoopSync.SendPlan();
-                Log.Info("save loaded: Mech plan " + (plan != null ? "from the save: " : "default: ") + CoopRules.PlanText());
+                CoopSync.SendGear();
+                Log.Info("save loaded: Mech plan " + (plan != null ? "from the save: " : "default: ") + CoopRules.PlanText()
+                         + " | seats hold " + SeatGearText());
             }
             catch (Exception e) { _loadedFor = game?.Simulation; Log.Error("could not read the Mech plan from the save; the current plan stays", e); }
         }

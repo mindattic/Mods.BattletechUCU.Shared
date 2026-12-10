@@ -164,6 +164,7 @@ public class ModRulesTests
         Assert.That(rules.text, Does.Contain("COOP > MECHS"));
         Assert.That(rules.text, Does.Contain(prefix));
         Assert.That(rules.text, Does.Contain("pauses and hides"), "a mode without its co-op mod pauses co-op, never breaks it");
+        Assert.That(rules.text, Does.Contain("whoever sits there next"), "a seat keeps its Mechs and MechWarriors for the next occupant");
         Assert.That(rules.text, Does.Not.Contain("'Mech"));
     }
 

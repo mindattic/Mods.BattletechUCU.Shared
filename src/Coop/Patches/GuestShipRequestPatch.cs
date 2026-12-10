@@ -148,6 +148,24 @@ namespace Mods.BattletechUCU.Coop.Patches
                 case "pilot-in":
                     return PilotCheckout.Request(playerId, op, f, out reason);
 
+                case "gear":
+                {
+                    // f: kind ("m" Mech / "p" MechWarrior), seat (0-4), id. The asker may only take unowned for their own seat or give back their own.
+                    if (f.Length < 3 || (f[0] != "m" && f[0] != "p") || !int.TryParse(f[1], out int seat) || string.IsNullOrEmpty(f[2])) { reason = "malformed request"; return false; }
+                    bool pilot = f[0] == "p";
+                    int current = LanceSplit.Gear.SeatOf(pilot, f[2]);
+                    int mine = Seats.Book.SeatOf(playerId);
+                    if (!SeatGear.MayGive(false, mine, current, seat))
+                    {
+                        reason = current != 0 && current != mine ? "Player " + current + " has that one. Ask the host to move it." : "Only the host can give it to another seat.";
+                        return false;
+                    }
+                    LanceSplit.Gear.Give(pilot, f[2], seat);
+                    Log.Info(who + (seat == 0 ? " gave back " : " took for Player " + seat + ": ") + (pilot ? "MechWarrior " : "Mech ") + f[2]);
+                    CoopMenu.AfterGear();
+                    return true;
+                }
+
                 case "repairall":
                 {
                     int n = RepairAll.Apply(sim);
