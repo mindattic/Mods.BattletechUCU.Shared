@@ -36,6 +36,7 @@ namespace Mods.BattletechUCU.Coop
         public static void Start(string modName, string modDirectory, string settingsJson, CoopMode mode)
         {
             Log.Open(Path.Combine(modDirectory, modName + ".log"));
+            ShopAmmo.Install();
             // This mode's rules, in the startup NEWS popup with every other loaded BattletechUCU mod's (ModNews).
             var rules = CoopRules.ModRules(mode == CoopMode.Career, ModVersion);
             ModNews.Add(mode == CoopMode.Career ? "CareerCoop" : "CampaignCoop", rules.title, rules.text);

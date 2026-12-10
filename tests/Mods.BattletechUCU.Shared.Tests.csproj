@@ -17,6 +17,7 @@
     <Compile Include="..\src\Coop\CoopRules.cs" Link="CoopRules.cs" />
     <Compile Include="..\src\Common\SettingsReader.cs" Link="SettingsReader.cs" />
     <Compile Include="..\src\Common\ModNewsText.cs" Link="ModNewsText.cs" />
+    <Compile Include="..\src\Common\ShopAmmoRules.cs" Link="ShopAmmoRules.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
