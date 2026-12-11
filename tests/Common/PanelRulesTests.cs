@@ -1,0 +1,59 @@
+using Mods.BattletechUCU.Shared;
+using NUnit.Framework;
+
+/// <summary>FloatingPanel's place (the battle log and the co-op party list): snapping, corners, flush edges.</summary>
+public class PanelRulesTests
+{
+    [Test]
+    public void APanelDroppedNearAnEdgeSnapsFlush()
+    {
+        Assert.That(PanelRules.Snap(0.01f, 0.5f, 0.2f, 0.1f), Is.EqualTo((0f, 0.5f)));      // left edge
+        Assert.That(PanelRules.Snap(0.79f, 0.5f, 0.2f, 0.1f), Is.EqualTo((1f, 0.5f)));      // right edge (0.79 + 0.2 > 0.96)
+        Assert.That(PanelRules.Snap(0.5f, 0.88f, 0.2f, 0.1f), Is.EqualTo((0.5f, 1f)));      // bottom edge
+        Assert.That(PanelRules.Snap(0.02f, 0.02f, 0.2f, 0.1f), Is.EqualTo((0f, 0f)));       // top-left corner
+    }
+
+    [Test]
+    public void AwayFromTheEdgesItStaysWhereDropped() =>
+        Assert.That(PanelRules.Snap(0.4f, 0.3f, 0.2f, 0.1f), Is.EqualTo((0.4f, 0.3f)));
+
+    [Test]
+    public void FlushRightStaysFlushWhateverTheSize()
+    {
+        Assert.That(PanelRules.Place(1f, 1920, 300), Is.EqualTo(1620));
+        Assert.That(PanelRules.Place(1f, 1920, 120), Is.EqualTo(1800)); // collapsed: still in the corner
+        Assert.That(PanelRules.Place(0f, 1920, 300), Is.EqualTo(0));
+        Assert.That(PanelRules.Place(0.5f, 1920, 300), Is.EqualTo(960));
+        Assert.That(PanelRules.Place(0.5f, 100, 300), Is.EqualTo(0));   // bigger than the screen: left edge
+    }
+
+    [Test]
+    public void TheCornerButtonGoesClockwise()
+    {
+        Assert.That(PanelRules.NextCorner(0f, 0f), Is.EqualTo((1f, 0f)));
+        Assert.That(PanelRules.NextCorner(1f, 0f), Is.EqualTo((1f, 1f)));
+        Assert.That(PanelRules.NextCorner(1f, 1f), Is.EqualTo((0f, 1f)));
+        Assert.That(PanelRules.NextCorner(0f, 1f), Is.EqualTo((0f, 0f)));
+    }
+
+    [Test]
+    public void NotInACornerItGoesToTheNearestFirst()
+    {
+        Assert.That(PanelRules.NextCorner(0.7f, 0.2f), Is.EqualTo((1f, 0f)));
+        Assert.That(PanelRules.NextCorner(0.01f, 0.5f), Is.EqualTo((0f, 1f)));
+    }
+
+    [Test]
+    public void TheCornerGlyphPointsWhereItGoesNext()
+    {
+        Assert.That(PanelRules.CornerGlyph(0f, 0f), Is.EqualTo("◥")); // next: top-right
+        Assert.That(PanelRules.CornerGlyph(1f, 1f), Is.EqualTo("◣")); // next: bottom-left
+    }
+
+    [Test]
+    public void TheCollapsedTabShowsTheTitle()
+    {
+        Assert.That(PanelRules.TabText("Party"), Is.EqualTo("PARTY  +"));
+        Assert.That(PanelRules.TabText("Battle Log"), Is.EqualTo("BATTLE LOG  +"));
+    }
+}

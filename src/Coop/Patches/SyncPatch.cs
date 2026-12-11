@@ -21,7 +21,7 @@ namespace Mods.BattletechUCU.Coop.Patches
     internal static class CoopSync
     {
         static readonly MethodInfo SendPayload = AccessTools.Method(typeof(CampaignSessionHost), "TrySendProtocolPayload");
-        internal static readonly string Version = "v" + CoopCore.ModVersion; // the UCU release it is built for: "v2.4.3-5B"
+        internal static readonly string Version = "v" + CoopCore.ModVersion; // the UCU release it is built for: "v2.4.5-5B"
         internal static readonly ConcurrentQueue<string> Notices = new ConcurrentQueue<string>();
 
         internal static void Send(NetworkSession session, string payload)
@@ -162,7 +162,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 string hostVersion = hello[0];
                 if (!string.IsNullOrEmpty(hello[1])) CoopMenu.KnownHostId = hello[1];
                 CoopMenu.PlayersChanged();
-                Log.Info("host runs Seamless Co-op " + hostVersion + ", this game " + Version);
+                Log.Info("host's co-op is " + hostVersion + ", this game " + Version);
                 string warning = CoopRules.VersionMismatchText(hostVersion, Version);
                 if (warning != null) Notices.Enqueue(warning);
                 return true;

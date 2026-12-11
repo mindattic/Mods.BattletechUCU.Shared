@@ -503,10 +503,16 @@ namespace Mods.BattletechUCU.Coop.Patches
                 if (a == null) continue;
                 string owner = MechOwnership.OwnerIdOf(combat, a);
                 int index = players.FindIndex(p => p.Id == owner);
+                int s = slot;
                 buttons.Add((CoopRules.PlanButton(slot, a.GetPilot()?.Callsign, ColourOf(owner, index < 0 ? 0 : index)), () =>
                 {
-                    string next = CoopRules.NextOwner(MechOwnership.OwnerIdOf(combat, a), ids);
-                    if (next != null) MechOwnership.Assign(combat, a, next);
+                    // Seats own the Mechs: change the plan (never to a spectator), then hand over now if it can (else BattleSeats does, between turns).
+                    int next = CoopRules.NextSeat((int)LanceSplit.Planned(s), players.Select(p => p.Seat));
+                    if (next != 0)
+                    {
+                        SetPlanned(s, LanceSplit.Seat(next));
+                        MechOwnership.Assign(combat, a, BattleSeats.IntendedOwner(combat, s));
+                    }
                     OpenAssign();
                 }));
             }

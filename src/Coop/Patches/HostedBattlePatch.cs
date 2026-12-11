@@ -17,8 +17,8 @@ namespace Mods.BattletechUCU.Coop.Patches
     ///
     /// So while hosting, the battle starts as a co-op battle even alone: UCU's BeginCoopContract needs only the host's
     /// session, gives every slot to the host (ResolveSlotOwners), and writes its co-op record once the lance is bound
-    /// (PumpCoopRecord). The Player 2 seat (AnyBattleSavePatch) is opened for it, exactly as for a loaded battle save:
-    /// whoever joins is sent the battle and takes Mechs 3-4 between two Mech turns.
+    /// (PumpCoopRecord). The battle's join seat (AnyBattleSavePatch) is opened for it, exactly as for a loaded battle
+    /// save: whoever joins is sent the battle and takes the Mechs planned for their seat between two Mech turns.
     /// Not while Impersonate Player is on: the solo test runs on a single-player battle.
     /// </summary>
     [HarmonyPatch(typeof(BattleTechServerInstance), nameof(BattleTechServerInstance.HasCoopUnitMapSource))]
@@ -42,7 +42,12 @@ namespace Mods.BattletechUCU.Coop.Patches
         }
     }
 
-    /// <summary>Opens the Player 2 seat for a co-op battle that starts with nobody connected.</summary>
+    /// <summary>
+    /// Opens the battle's join seat for every hosted co-op battle, with or without friends connected at launch. UCU's
+    /// contract roster is the host and whoever was connected at launch (RecordContractRoster), and its join gate refuses
+    /// anyone else until the contract ends ("The host is on a contract"). With the seat open, a friend invited after
+    /// launch (the second or third one too) gets in, up to four players, and takes their seat's Mechs.
+    /// </summary>
     [HarmonyPatch(typeof(BattleTechServerInstance), nameof(BattleTechServerInstance.BeginCoopContract))]
     internal static class HostedBattleSeatPatch
     {
@@ -53,14 +58,15 @@ namespace Mods.BattletechUCU.Coop.Patches
                 CampaignSessionHost host = CampaignSessionHost.Active;
                 Player2Seat.Player2 = null;
                 Player2Seat.ContractGuid = null;
-                if (host == null || contract == null || FixedLanceSplitPatch.ClientCount(host) > 0) return; // a guest at launch: UCU's normal co-op battle
+                if (host == null || contract == null) return;
                 Player2Seat.ContractGuid = contract.GUID;
-                Log.Info("Player 2 seat open for this battle: whoever joins takes Mechs 3-4 between two Mech turns");
+                int here = FixedLanceSplitPatch.ClientCount(host);
+                Log.Info("battle open to join: " + here + " friend(s) at launch; anyone joining later takes their seat's Mechs between two Mech turns (up to " + LanceSplit.MaxPlayers + " players)");
             }
             catch (Exception e)
             {
                 Player2Seat.ContractGuid = null;
-                Log.Error("could not open the Player 2 seat; a friend can join after this battle", e);
+                Log.Error("could not open the battle to joining players; friends not here at launch can join after this battle", e);
             }
         }
     }

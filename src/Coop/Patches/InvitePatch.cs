@@ -142,13 +142,32 @@ namespace Mods.BattletechUCU.Coop.Patches
     internal static class GuestWait
     {
         static readonly FieldInfo PendingHost = AccessTools.Field(typeof(SteamLobby), "_pendingHost");
+        static readonly FieldInfo BrowserOpened = AccessTools.Field(typeof(SteamLobby), "_browserOpened");
         internal static ulong Host;
         internal static DateTime Since;
         static DateTime _retryAt;
 
+        /// <summary>The Steam host this game last joined (kept after joining), for AutoRejoin.</summary>
+        internal static ulong LastHost;
+
         internal static void Started(ulong host)
         {
+            if (host != 0) LastHost = host;
             if (host != Host) { Host = host; Since = DateTime.UtcNow; Log.Info("joining Steam host " + host + "; will wait up to " + CoopCore.Settings.WaitForHostSeconds + "s for them to load a save"); }
+        }
+
+        /// <summary>
+        /// AutoRejoin: the connection to the host dropped. Queue UCU's own Steam join to the same host again, exactly as an
+        /// accepted invite does (SteamLobby._pendingHost; PumpJoin opens Join Campaign once the main menu is up and probes
+        /// the host), and keep retrying while the host's game comes back (WaitForHostSeconds, STOP WAITING cancels).
+        /// </summary>
+        internal static void Rejoin(ulong host)
+        {
+            Joined();
+            Started(host);
+            BrowserOpened?.SetValue(null, false); // UCU opens Join Campaign once per accepted invite: let it open again
+            PendingHost.SetValue(null, host);
+            Log.Info("connection to the host lost: rejoining Steam host " + host + " from the main menu");
         }
 
         internal static bool KeepWaiting(DateTime now) => Host != 0 && CoopRules.KeepWaitingForHost(Since, now, CoopCore.Settings.WaitForHostSeconds);
@@ -294,6 +313,30 @@ namespace Mods.BattletechUCU.Coop.Patches
                 Log.Error("could not go to the main menu to join the invite", e);
                 CoopHelp.Show("CO-OP", CoopRules.InviteIgnoredText(CampaignPermissions.IsClient));
             }
+        }
+    }
+
+    /// <summary>
+    /// Guest, AutoRejoin: UCU ends a dropped co-op game with a popup and the main menu (CampaignSessionClient.GoToMainMenu,
+    /// title "CONNECTION LOST" or "REJOIN FAILED"). The mod then joins the same Steam host again by itself, so a dropped
+    /// friend comes back without a new invite (CoopRules.ShouldAutoRejoin).
+    /// </summary>
+    [HarmonyPatch(typeof(CampaignSessionClient), "GoToMainMenu", new[] { typeof(string), typeof(string) })]
+    internal static class AutoRejoinPatch
+    {
+        static readonly AccessTools.FieldRef<CampaignSessionClient, bool> MainMenuTaken =
+            AccessTools.FieldRefAccess<CampaignSessionClient, bool>("mainMenuTaken");
+
+        static void Prefix(CampaignSessionClient __instance, string title, ref string body)
+        {
+            try
+            {
+                if (MainMenuTaken(__instance)) return; // UCU already handled this drop
+                if (!CoopRules.ShouldAutoRejoin(title, GuestWait.LastHost, CoopCore.Settings.AutoRejoin, CampaignSessionClient.LeaveRequested)) return;
+                GuestWait.Rejoin(GuestWait.LastHost);
+                body = (body ?? "") + "\n\n" + CoopRules.RejoiningText(CoopCore.Settings.WaitForHostSeconds); // UCU's own popup says it
+            }
+            catch (Exception e) { Log.Error("could not rejoin the host by itself; accept their invite again", e); }
         }
     }
 

@@ -29,7 +29,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             try
             {
                 if (game.Simulation != null || game.Combat != null) return;
-                MainMenu menu = UnityEngine.Object.FindObjectOfType<MainMenu>();
+                MainMenu menu = UnityEngine.Object.FindAnyObjectByType<MainMenu>();
                 if (menu == null || Unity.LoadingCurtainUp()) { _next = -1; return; }
                 if (_next < 0) { _next = Time.unscaledTime + 8f; Log.Info("DEVSHOT main menu up; starting in 8 s"); return; }
                 if (Time.unscaledTime < _next) return;

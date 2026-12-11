@@ -266,27 +266,6 @@ namespace Mods.BattletechUCU.Coop
         }
 
         /// <summary>
-        /// A co-op battle save's launch owners (one per deployed Mech, by player id) rewritten by role: the 1st and 2nd
-        /// to the host, the rest to the guest. Only when the roster has exactly one guest. Returns whether it rewrote.
-        /// </summary>
-        public static bool RewriteOwnersByRole(List<string> launchOwners, IList<string> roster, string hostId)
-        {
-            if (launchOwners == null || roster == null || string.IsNullOrEmpty(hostId)) return false;
-            string guest = null;
-            int guests = 0;
-            foreach (string id in roster)
-            {
-                if (string.IsNullOrEmpty(id) || string.Equals(id, hostId, StringComparison.Ordinal)) continue;
-                guest = id;
-                guests++;
-            }
-            if (guests != 1) return false;
-            for (int i = 0; i < launchOwners.Count; i++)
-                launchOwners[i] = LanceSplit.OwnerOf(i, slotHasMech: true, guestConnected: true) == SlotOwner.Guest ? guest : hostId;
-            return true;
-        }
-
-        /// <summary>
         /// "Campaign Coop: " or "Career Coop: " + the name, exactly once: every co-op prefix already at the start (repeated,
         /// either mode, the old "COOP: ", any case) is trimmed off first, so "Campaign Coop: Campaign Coop: asdf" saves as
         /// "Campaign Coop: asdf" and a Campaign save resaved in Career mode can't carry both.
@@ -368,17 +347,7 @@ namespace Mods.BattletechUCU.Coop
         }
 
         /// <summary>
-        /// Whether a player connecting during a loaded co-op battle becomes Player 2. Never the host or a banned
-        /// player; only one Player 2 at a time (another may take the seat once nobody else is connected).
-        /// </summary>
-        public static bool CanTakePlayer2Seat(string playerId, string hostId, string currentPlayer2, int connectedGuests, bool banned)
-        {
-            if (string.IsNullOrEmpty(playerId) || banned || string.Equals(playerId, hostId, StringComparison.Ordinal)) return false;
-            return string.IsNullOrEmpty(currentPlayer2) || string.Equals(currentPlayer2, playerId, StringComparison.Ordinal) || connectedGuests == 0;
-        }
-
-        /// <summary>
-        /// Whether a player connecting during a loaded co-op battle may join it: never the host or a banned player;
+        /// Whether a player connecting during a hosted or loaded co-op battle may join it: never the host or a banned player;
         /// someone already in the battle always may (a rejoin); anyone else while there are fewer than three others.
         /// </summary>
         public static bool CanJoinBattle(string playerId, string hostId, bool banned, bool alreadyInBattle, int connectedGuests)
@@ -398,15 +367,9 @@ namespace Mods.BattletechUCU.Coop
             return owner != 0 && owner != actingPlayer;
         }
 
-        public static int NextPlayer(int actingPlayer) => NextPlayer(actingPlayer, 2);
-
         /// <summary>The next of `players` pretend players (1, 2, ... players, then 1 again).</summary>
         public static int NextPlayer(int actingPlayer, int players) =>
             players < 2 ? 1 : actingPlayer < 1 || actingPlayer >= players ? 1 : actingPlayer + 1;
-
-        /// <summary>The other player of a co-op battle: the host's Mech goes to the guest and the other way round.</summary>
-        public static string OtherOwner(string current, string hostId, string guestId) =>
-            string.Equals(current, hostId, StringComparison.Ordinal) ? guestId : hostId;
 
         /// <summary>Solo test: the pretend player (1 or 2) of a Mech, after any hand-overs; 0 = not yours.</summary>
         public static int PretendPlayerOf(int teamIndex, IDictionary<int, int> handedOver)
@@ -653,6 +616,53 @@ namespace Mods.BattletechUCU.Coop
         public static bool ShouldResendCampaign(bool hosting, bool friendConnected, bool hadCampaign, bool sameCampaign, bool uiReady, bool shipMoving) =>
             hosting && friendConnected && hadCampaign && !sameCampaign && uiReady && !shipMoving;
 
+        /// <summary>
+        /// The host presses LOAD in the Esc menu (ship or battle). UCU asks "END THE SESSION?" and closes it before the load
+        /// screen opens, which drops the whole party. The party follows the host through loads instead: open the load
+        /// screen and keep the session (the friends load the host's save with them). Only for the host, with co-op on for
+        /// this game and FollowHostAcrossSaves.
+        /// </summary>
+        public static bool HostLoadKeepsParty(string button, bool hosting, bool isGuest, bool coopOn, bool followHost) =>
+            button == "Load_Campaign" && hosting && !isGuest && coopOn && followHost;
+
+        /// <summary>
+        /// Guest: UCU sent this game to the main menu with a popup (CampaignSessionClient.GoToMainMenu). Rejoin the same
+        /// Steam host by itself when the connection dropped ("CONNECTION LOST": the link failed, or the host's game closed
+        /// or restarted) or a mid-battle rejoin failed; never after being removed, after the host closed the campaign on
+        /// purpose, or when this game couldn't load the campaign (rejoining would fail the same way).
+        /// </summary>
+        public static bool ShouldAutoRejoin(string title, ulong knownSteamHost, bool enabled, bool leaving) =>
+            enabled && !leaving && knownSteamHost != 0 && (title == "CONNECTION LOST" || title == "REJOIN FAILED");
+
+        /// <summary>
+        /// GuestCanSave: UCU refused a save only because the game is networked (GameInstance.CanSave: IsMultiplayer and not
+        /// the campaign host). A Campaign or Career game loaded on this PC may always be saved into this PC's own save folder,
+        /// with the game's own rules for when (start of a Mech's turn, no events): as the guest, while joining, after the
+        /// connection dropped, or while hosting in a state UCU doesn't count as "campaign host". Multiplayer skirmish (no
+        /// campaign loaded) stays unsaveable, as in UCU.
+        /// </summary>
+        public static bool MaySaveLocally(bool enabled, bool isMultiplayer, bool campaignLoaded, bool alreadySaving) =>
+            enabled && isMultiplayer && campaignLoaded && !alreadySaving;
+
+        /// <summary>
+        /// COOP > PLAYERS > INVITE, CONNECTION: how friends reach this game. With Steam on, Invite to Game connects through
+        /// Steam's relay (the host also listens on Steam P2P), so no port forwarding or VPN is needed; joining by IP address
+        /// is the only way that needs them. Without Steam, Invite to Game can't work.
+        /// </summary>
+        public static string ConnectionText(bool steamRelay) =>
+            steamRelay
+                ? "Steam relay: friends who accept your invite connect through Steam. No port forwarding or VPN needed"
+                : "Steam is off: start the game from Steam (without -netTransport lidgren) so invites work";
+
+        /// <summary>The players list keeps a place of its own on each kind of screen (their layouts differ).</summary>
+        public static string OverlayScreenKey(bool inBattle, bool onShip) => inBattle ? "Battle" : onShip ? "Ship" : "Menu";
+
+        /// <summary>The note shown while the guest rejoins by itself.</summary>
+        public static string RejoiningText(int waitSeconds) =>
+            "Your game rejoins the host by itself" +
+            (waitSeconds > 0 ? ", trying for up to " + (waitSeconds >= 120 ? waitSeconds / 60 + " minutes" : waitSeconds + " seconds") : "") +
+            ". Press Continue and stay on Join Campaign; leave it to stop.";
+
         /// <summary>The COOP menu's tab line under its summary.</summary>
         public static string MenuTabsText(bool host) =>
             host ? "PLAYERS: invite, colours.  MECHS: who has which Mech.  CHEATS: repair all, win the mission.  OPTIONS: try co-op alone."
@@ -727,13 +737,18 @@ namespace Mods.BattletechUCU.Coop
         /// <summary>Text that doesn't fit scrolls, never wraps or is cut (owner's rule, 2026-12-10): see <see cref="TextScroll.At"/>.</summary>
         public static (float Offset, bool Visible) Marquee(float overflow, float speed, double time) => TextScroll.At(overflow, speed, time);
 
-        /// <summary>Clicking a Mech in the menu: who gets it next, cycling through the players in order (host first). Null if nobody else.</summary>
-        public static string NextOwner(string current, IList<string> playerIds)
+        /// <summary>
+        /// Clicking a Mech in battle (the popup menu's ASSIGN MECHS): the next seated player's seat (1-4) after the Mech's
+        /// planned seat, so the plan changes and BattleSeats hands the Mech over. Players with no seat (0) are spectators
+        /// and are never chosen. 0 if no other seat is filled.
+        /// </summary>
+        public static int NextSeat(int plannedSeat, IEnumerable<int> filledSeats)
         {
-            if (playerIds == null || playerIds.Count == 0) return null;
-            int i = current == null ? -1 : playerIds.IndexOf(current);
-            string next = playerIds[(i + 1) % playerIds.Count];
-            return next == current ? null : next;
+            List<int> seats = (filledSeats ?? Enumerable.Empty<int>()).Where(s => s >= 1 && s <= LanceSplit.MaxPlayers).Distinct().OrderBy(s => s).ToList();
+            if (!seats.Contains(1)) seats.Insert(0, 1); // the host always has seat 1
+            int i = seats.IndexOf(plannedSeat);
+            int next = seats[(i + 1) % seats.Count];
+            return next == plannedSeat ? 0 : next;
         }
 
         /// <summary>
@@ -832,7 +847,7 @@ namespace Mods.BattletechUCU.Coop
         /// <summary>
         /// In battle (host, once a second): who a lance Mech should belong to under the plan, or null to leave it.
         /// The planned seat's player if they're connected, else the host. A Mech whose owner has disconnected is left
-        /// alone: UCU and the rejoin wait (KeepWaitingForGuest) decide those, and give it back when they return.
+        /// alone: UCU and its rejoin wait decide those, and give it back when they return.
         /// </summary>
         public static string BattleOwnerFor(string occupantOfPlannedSeat, bool occupantConnected, string hostId, string current, bool currentConnected)
         {
@@ -1210,7 +1225,6 @@ namespace Mods.BattletechUCU.Coop
         /// </summary>
         public const int GuestShipGrant = 0x1 | 0x2 | 0x4 | 0x8 | 0x10 | 0x20 | 0x40 | 0x100;
 
-        /// <summary>Whether a guest's current grant (UCU's flags) lacks anything of the full ship grant.</summary>
         /// <summary>A negotiated share at the top of its slider (the game stores them as 0..1).</summary>
         public const float MaxShare = 1f;
 
@@ -1237,6 +1251,7 @@ namespace Mods.BattletechUCU.Coop
             return pilotId.Length > 0;
         }
 
+        /// <summary>Whether a guest's current grant (UCU's flags) lacks anything of the full ship grant.</summary>
         public static bool NeedsGuestGrant(int current) => (current & GuestShipGrant) != GuestShipGrant;
 
         /// <summary>The request kind the guest sends for ship actions UCU keeps for the host (expenditure, alliances, heraldry).</summary>

@@ -37,12 +37,4 @@ public class LanceSplitTests
     [Test]
     public void NegativeSlotIsNobodys() =>
         Assert.That(LanceSplit.OwnerOf(-1, slotHasMech: true, guestConnected: true), Is.EqualTo(SlotOwner.None));
-    [TestCase(0, 600, true)]
-    [TestCase(179, 600, true)]
-    [TestCase(599.9, 600, true)]
-    [TestCase(600, 600, false)]
-    [TestCase(100000, 0, true)]
-    [TestCase(100000, -1, true)]
-    public void GuestWait(double waited, int limit, bool keepWaiting) =>
-        Assert.That(LanceSplit.KeepWaitingForGuest(waited, limit), Is.EqualTo(keepWaiting));
 }

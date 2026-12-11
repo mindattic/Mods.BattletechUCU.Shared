@@ -91,6 +91,12 @@ namespace Mods.BattletechUCU.Coop.Patches
 
         internal static bool Host => !CampaignPermissions.IsClient;
 
+        /// <summary>UCU joins and hosts over Steam's relay (SteamSocketEndpoint.Selected: Steam running, no -netTransport lidgren).</summary>
+        static bool SteamRelayOn()
+        {
+            try { return SteamSocketEndpoint.Selected; } catch { return false; }
+        }
+
         internal static string Me => CyclePlayers.ActingId;
 
         /// <summary>
@@ -204,6 +210,8 @@ namespace Mods.BattletechUCU.Coop.Patches
                 invite.Row(!InGame ? "At the main menu, invite from Steam: they join once your save loads"
                     : players.Count >= LanceSplit.MaxPlayers ? "The party is full (four players)" : "Invite a Steam friend into your party")
                     .Controls.Add(Button("INVITE FRIEND", CoopMenu.InviteFriend, canInvite, true));
+                invite.Section("CONNECTION");
+                invite.Row(CoopRules.ConnectionText(SteamRelayOn()));
 
                 // UCU 2.4.4-5B moved its block list into a window opened from the MULTIPLAYER panel, which COOP replaces.
                 if (CoopMenu.BlockedPlayersOpen != null)

@@ -65,10 +65,10 @@ public class CoopMenuRowsTests
         Assert.That(CoopRules.LanceButton(3, null), Is.EqualTo("4"));
     }
 
-    [Test] public void AClickedMechGoesToTheNextPlayer() => Assert.That(CoopRules.NextOwner("H", new[] { "H", "F" }), Is.EqualTo("F"));
-    [Test] public void AndBack() => Assert.That(CoopRules.NextOwner("F", new[] { "H", "F" }), Is.EqualTo("H"));
-    [Test] public void ThreePlayersCycle() => Assert.That(CoopRules.NextOwner("B", new[] { "A", "B", "C" }), Is.EqualTo("C"));
-    [Test] public void AnUnownedMechGoesToTheHost() => Assert.That(CoopRules.NextOwner(null, new[] { "H", "F" }), Is.EqualTo("H"));
-    [Test] public void AloneNothingChanges() => Assert.That(CoopRules.NextOwner("H", new[] { "H" }), Is.Null);
-    [Test] public void NoPlayersNothingChanges() => Assert.That(CoopRules.NextOwner("H", new string[0]), Is.Null);
+    [Test] public void AClickedMechGoesToTheNextSeat() => Assert.That(CoopRules.NextSeat(1, new[] { 1, 2 }), Is.EqualTo(2));
+    [Test] public void AClickedMechCyclesBackToTheHost() => Assert.That(CoopRules.NextSeat(3, new[] { 1, 2, 3 }), Is.EqualTo(1));
+    [Test] public void SpectatorsNeverGetAMech() => Assert.That(CoopRules.NextSeat(1, new[] { 1, 0, 0 }), Is.EqualTo(0));
+    [Test] public void SkipsEmptySeats() => Assert.That(CoopRules.NextSeat(2, new[] { 1, 2, 4 }), Is.EqualTo(4));
+    [Test] public void AloneNothingChanges() => Assert.That(CoopRules.NextSeat(1, new[] { 1 }), Is.EqualTo(0));
+    [Test] public void NoPlayersNothingChanges() => Assert.That(CoopRules.NextSeat(1, null), Is.EqualTo(0));
 }

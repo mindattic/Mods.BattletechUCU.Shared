@@ -222,6 +222,10 @@ namespace Mods.BattletechUCU.Coop
         /// <summary>Guest: after accepting an invite, how many seconds to keep trying to reach a host who hasn't loaded a save yet.</summary>
         public int WaitForHostSeconds = 300;
 
+        /// <summary>Guest: when the connection to a Steam host drops (not when you leave, are removed, or the host closes the
+        /// campaign), rejoin the same host by itself from the main menu, trying for up to WaitForHostSeconds.</summary>
+        public bool AutoRejoin = true;
+
         /// <summary>A contract you launch while hosting with nobody connected starts as a co-op battle, so a friend can
         /// still join mid-battle and take Mechs 3-4 (UCU would refuse them until the battle ends).</summary>
         public bool HostedBattlesAreCoop = true;

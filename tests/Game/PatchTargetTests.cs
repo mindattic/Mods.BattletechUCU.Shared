@@ -107,6 +107,10 @@ public class PatchTargetTests
             "GuestBreakAlliancePatch", "GuestAllianceButtonsPatch", "GuestHeraldryPatch", "GuestSaveAndQuitPatch", "GuestLoadPatch",
             // v2.4.4-5B: skip intros (UCU's SkipIntro.Enabled, on by default)
             "SkipIntroEnabledPatch",
+            // v2.4.5-5B: the host's Esc > Load keeps the party (UCU ended the session first)
+            "HostLoadKeepsPartyPatch",
+            // v2.4.5-5B: a dropped guest rejoins the same Steam host by itself
+            "AutoRejoinPatch",
         }.OrderBy(n => n, StringComparer.Ordinal)));
     }
 
@@ -140,6 +144,23 @@ public class PatchTargetTests
         Assert.That(sync.Body.Instructions.Any(i => i.Operand is MethodReference r && r.Name == "SetClaim"), Is.True);
         TypeDefinition slot = Game.GetType("BattleTech.Network.CampaignSetupSlot");
         Assert.That(slot.Properties.Select(p => p.Name), Is.SupersetOf(new[] { "slot", "mechGuid", "pilotGuid" }));
+    }
+
+    /// <summary>
+    /// The guest watches the host's conversations (GuestConversationClickPatch): UCU plays the host's choice on the
+    /// guest by clicking the answer itself (DriveReplay sets applyingTape around SGDialogOption.OnClick, which asks
+    /// InterceptOptionClick). The patch must let that click through, so it reads both static flags by name.
+    /// </summary>
+    [Test]
+    public void UcuReplaysTheHostsConversationChoiceThroughTheClick()
+    {
+        TypeDefinition story = Game.GetType("BattleTech.Network.Client.CampaignStoryClient");
+        foreach (string flag in new[] { "replaying", "applyingTape" })
+            Assert.That(story.Fields.Any(f => f.Name == flag && f.IsStatic && f.FieldType.FullName == "System.Boolean"), Is.True, flag);
+        MethodDefinition drive = story.Methods.Single(m => m.Name == "DriveReplay");
+        Assert.That(drive.Body.Instructions.Any(i => i.Operand is MethodReference r && r.Name == "OnClick" && r.DeclaringType.Name == "SGDialogOption"), Is.True);
+        MethodDefinition click = Game.GetType("BattleTech.UI.SGDialogOption").Methods.Single(m => m.Name == "OnClick");
+        Assert.That(click.Body.Instructions.Any(i => i.Operand is MethodReference r && r.Name == "InterceptOptionClick"), Is.True);
     }
 
     [Test]

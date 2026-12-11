@@ -18,6 +18,8 @@
     <Compile Include="..\src\Common\SettingsReader.cs" Link="SettingsReader.cs" />
     <Compile Include="..\src\Common\ModNewsText.cs" Link="ModNewsText.cs" />
     <Compile Include="..\src\Common\ShopAmmoRules.cs" Link="ShopAmmoRules.cs" />
+    <Compile Include="..\src\Common\TextScroll.cs" Link="TextScroll.cs" />
+    <Compile Include="..\src\Common\PanelRules.cs" Link="PanelRules.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

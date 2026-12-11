@@ -44,4 +44,35 @@ namespace Mods.BattletechUCU.Coop.Patches
             }
         }
     }
+
+    /// <summary>
+    /// The host's Esc > LOAD keeps the party. UCU's options menu asks "END THE SESSION?" and closes the co-op session
+    /// before opening the load screen, so every friend was dropped and had to be invited again. Loading never needs that:
+    /// the session survives a load (LoadTransitioning never closes it; a battle save reuses the open session in
+    /// TryResumeFromSave), AutoHost.KeepTeamOnLoad sends the friends the new campaign and FollowHostToOtherCampaignPatch
+    /// loads it on their side. So the load screen opens straight away, as with nobody connected (CoopRules.HostLoadKeepsParty).
+    /// QUIT and MAIN MENU still end the session as UCU asks.
+    /// </summary>
+    [HarmonyPatch(typeof(BattleTech.UI.SimGameOptionsMenu), nameof(BattleTech.UI.SimGameOptionsMenu.ReceiveButtonPress))]
+    internal static class HostLoadKeepsPartyPatch
+    {
+        static readonly MethodInfo LoadButtonPress = AccessTools.Method(typeof(BattleTech.UI.SimGameOptionsMenu), "LoadButtonPress");
+
+        static bool Prefix(BattleTech.UI.SimGameOptionsMenu __instance, string button)
+        {
+            try
+            {
+                if (LoadButtonPress == null || !CoopRules.HostLoadKeepsParty(button, BattleTech.Network.Server.CampaignSessionHost.Active != null,
+                        CampaignPermissions.IsClient, CoopModes.OnForCurrentGame(), CoopCore.Settings.FollowHostAcrossSaves)) return true;
+                Log.Info("load: the party stays connected and follows the save you load");
+                LoadButtonPress.Invoke(__instance, null);
+                return false;
+            }
+            catch (Exception e)
+            {
+                Log.Error("could not keep the party through the load; UCU asks to end the session", e);
+                return true;
+            }
+        }
+    }
 }

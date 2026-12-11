@@ -20,13 +20,13 @@ public class BattleSaveTests
     [TestCase(2, new[] { 2, 3 })]
     [TestCase(6, new[] { 2, 3, 4, 5 })]
     public void Player2TakesThirdMechOn(int slots, int[] expected) => Assert.That(CoopRules.GuestSlots(slots), Is.EqualTo(expected));
-    [TestCase("friend", "host", null, 0, false, true)]     // first to join takes the seat
-    [TestCase("friend", "host", "friend", 1, false, true)] // the same player again (reconnect)
-    [TestCase("other", "host", "friend", 1, false, false)] // seat taken by someone connected
-    [TestCase("other", "host", "friend", 0, false, true)]  // seat holder left: someone else may take it
-    [TestCase("host", "host", null, 0, false, false)]      // never the host
-    [TestCase("friend", "host", null, 0, true, false)]     // never a banned player
-    [TestCase("", "host", null, 0, false, false)]
-    public void WhoBecomesPlayer2(string player, string host, string current, int connected, bool banned, bool expected) =>
-        Assert.That(CoopRules.CanTakePlayer2Seat(player, host, current, connected, banned), Is.EqualTo(expected));
+    [TestCase("friend", "host", false, false, 0, true)]  // first to join
+    [TestCase("friend", "host", false, false, 2, true)]  // a third player joins a battle that started with one friend
+    [TestCase("fourth", "host", false, false, 3, false)] // four players already
+    [TestCase("friend", "host", false, true, 3, true)]   // someone already in the battle rejoins
+    [TestCase("host", "host", false, false, 0, false)]   // never the host
+    [TestCase("friend", "host", true, false, 0, false)]  // never a banned player
+    [TestCase("", "host", false, false, 0, false)]
+    public void WhoMayJoinABattle(string player, string host, bool banned, bool already, int connected, bool expected) =>
+        Assert.That(CoopRules.CanJoinBattle(player, host, banned, already, connected), Is.EqualTo(expected));
 }

@@ -129,15 +129,5 @@ namespace Mods.BattletechUCU.Coop
             if (!guestConnected) return SlotOwner.Host;
             return Planned(slotIndex);
         }
-
-        /// <summary>
-        /// Ticket E3.4: whether a loaded co-op battle should still hold the guest's units for them.
-        /// UCU gives an absent player's units to the host after its own timeout; this waits as long as the setting says.
-        /// </summary>
-        public static bool KeepWaitingForGuest(double secondsWaited, int waitLimitSeconds)
-        {
-            if (waitLimitSeconds <= 0) return true; // 0 or less: wait for the guest without limit
-            return secondsWaited < waitLimitSeconds;
-        }
     }
 }

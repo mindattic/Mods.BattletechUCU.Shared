@@ -92,7 +92,7 @@ public class LancePlanTests
     {
         LanceSplit.TogglePlanned(2);
         var owners = new List<string> { "H", "H", "G", "G" };
-        Assert.That(CoopRules.RewriteOwnersByRole(owners, new[] { "H", "G" }, "H"), Is.True);
+        Assert.That(CoopRules.RewriteOwnersBySeat(owners, new[] { "H", "G" }, "H", id => id == "G" ? 2 : 0), Is.True);
         Assert.That(owners, Is.EqualTo(new[] { "H", "H", "H", "G" }));
     }
 

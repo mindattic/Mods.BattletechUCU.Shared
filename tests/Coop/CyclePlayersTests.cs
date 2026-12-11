@@ -36,8 +36,8 @@ public class CyclePlayersTests
     [Test]
     public void SwitchTogglesBetweenOneAndTwo()
     {
-        Assert.That(CoopRules.NextPlayer(1), Is.EqualTo(2));
-        Assert.That(CoopRules.NextPlayer(2), Is.EqualTo(1));
-        Assert.That(CoopRules.NextPlayer(CoopRules.NextPlayer(1)), Is.EqualTo(1));
+        Assert.That(CoopRules.NextPlayer(1, 2), Is.EqualTo(2));
+        Assert.That(CoopRules.NextPlayer(2, 2), Is.EqualTo(1));
+        Assert.That(CoopRules.NextPlayer(CoopRules.NextPlayer(1, 2), 2), Is.EqualTo(1));
     }
 }

@@ -20,6 +20,7 @@ namespace Mods.BattletechUCU.Coop.Patches
     internal static class GuestConversationClickPatch
     {
         static readonly FieldInfo Replaying = AccessTools.Field(AccessTools.TypeByName("BattleTech.Network.Client.CampaignStoryClient"), "replaying");
+        static readonly FieldInfo ApplyingTape = AccessTools.Field(AccessTools.TypeByName("BattleTech.Network.Client.CampaignStoryClient"), "applyingTape");
         static readonly MethodInfo Toast = AccessTools.Method(AccessTools.TypeByName("BattleTech.Network.Client.CampaignStoryClient"), "Toast");
         static DateTime _toldAt = DateTime.MinValue;
 
@@ -31,6 +32,9 @@ namespace Mods.BattletechUCU.Coop.Patches
             {
                 if (!CoopCore.Settings.GuestWatchesConversations || !CampaignPermissions.IsClient) return true;
                 if (Replaying == null || !(bool)Replaying.GetValue(null)) return true; // not the host's conversation
+                // UCU plays the host's choice on this screen by clicking that answer itself (CampaignStoryClient.DriveReplay,
+                // applyingTape set): that click must go through, or the friend's conversation stops at the first choice.
+                if (ApplyingTape == null || (bool)ApplyingTape.GetValue(null)) return true;
                 __result = true; // the click is taken: nothing happens on the friend's screen
                 DateTime now = DateTime.UtcNow;
                 if ((now - _toldAt).TotalSeconds > 4)
