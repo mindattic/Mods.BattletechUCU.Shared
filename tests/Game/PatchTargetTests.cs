@@ -74,6 +74,21 @@ public class PatchTargetTests
 
     static string Plain(TypeReference t) => (t is ByReferenceType b ? b.ElementType : t).FullName;
 
+    /// <summary>The UCU methods a patch can mean: those with its name, narrowed to the overload when the attribute names its
+    /// argument types ([HarmonyPatch(typeof(T), "Name", new[] { typeof(string), typeof(string) })]).</summary>
+    static List<MethodDefinition> Targets(TypeDefinition patch, TypeDefinition type, string method)
+    {
+        var found = type.Methods.Where(m => m.Name == method).ToList();
+        CustomAttribute a = patch.CustomAttributes.FirstOrDefault(c => c.AttributeType.Name == "HarmonyPatch");
+        var args = a?.ConstructorArguments.FirstOrDefault(c => c.Type is ArrayType at && at.ElementType.Name == "Type");
+        if (args?.Value is CustomAttributeArgument[] list)
+        {
+            string[] wanted = list.Select(x => ((TypeReference)x.Value).FullName).ToArray();
+            found = found.Where(m => m.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(wanted)).ToList();
+        }
+        return found;
+    }
+
     [Test]
     public void TheModHasTheExpectedPatches()
     {
@@ -111,6 +126,8 @@ public class PatchTargetTests
             "HostLoadKeepsPartyPatch",
             // v2.4.5-5B: a dropped guest rejoins the same Steam host by itself
             "AutoRejoinPatch",
+            // a hosted skirmish is co-op only with SkirmishCoop
+            "SkirmishGatePatch",
         }.OrderBy(n => n, StringComparer.Ordinal)));
     }
 
@@ -170,7 +187,7 @@ public class PatchTargetTests
         foreach (var (patch, type, method) in Patches())
         {
             if (type == null) { problems.Add(patch.Name + ": target type not in UCU"); continue; }
-            int n = type.Methods.Count(m => m.Name == method);
+            int n = Targets(patch, type, method).Count;
             if (n != 1) problems.Add(patch.Name + ": " + type.Name + "." + method + " has " + n + " overloads in UCU (expected 1)");
         }
         Assert.That(problems, Is.Empty);
@@ -183,7 +200,8 @@ public class PatchTargetTests
         int checkedParams = 0;
         foreach (var (patch, type, methodName) in Patches())
         {
-            MethodDefinition target = type?.Methods.SingleOrDefault(m => m.Name == methodName);
+            var targets = type == null ? new List<MethodDefinition>() : Targets(patch, type, methodName);
+            MethodDefinition target = targets.Count == 1 ? targets[0] : null;
             if (target == null) continue; // reported by EveryPatchTargetExistsOnce
             foreach (MethodDefinition hook in patch.Methods.Where(m => m.Name == "Prefix" || m.Name == "Postfix"))
             {
