@@ -48,7 +48,9 @@ namespace Mods.BattletechUCU.Coop.Patches
 
         internal static bool IsOpen(CampaignSessionHost host)
         {
-            if (!CoopCore.Settings.BattleSavesAreCoop || host == null || !host.ContractRunning || ContractGuid == null) return false;
+            // BattleSavesAreCoop is not checked here: a battle save only sets ContractGuid with it on, and a battle the host
+            // launched (HostedBattleSeatPatch) must stay open to joining whatever that setting says.
+            if (host == null || !host.ContractRunning || ContractGuid == null) return false;
             GameInstance game = Game;
             return game?.NetworkGameInstance != null && game.NetworkGameInstance.IsCoopCombat
                    && string.Equals(game.Combat?.ActiveContract?.GUID, ContractGuid, StringComparison.Ordinal);
