@@ -114,10 +114,11 @@ namespace Mods.BattletechUCU.Coop.Patches
         /// <summary>
         /// Host: whether `me` (a player id; the host's own id, or a pretend player's) is kept off a Mech (pilot = false)
         /// or MechWarrior because it belongs to another seat. Returns the refusal text, or null if `me` may change it.
+        /// Never while co-op is paused (this mode's co-op mod isn't installed): the seats and COOP > MECHS are hidden then.
         /// </summary>
         internal static string SeatRefusal(CampaignSessionHost host, bool pilot, string id, string me)
         {
-            if (host == null || string.IsNullOrEmpty(id)) return null;
+            if (host == null || string.IsNullOrEmpty(id) || !CoopModes.OnForCurrentGame()) return null; // co-op paused here: seats step aside
             int owner = LanceSplit.Gear.SeatOf(pilot, id);
             if (owner == 0) return null;
             bool meIsHost = string.IsNullOrEmpty(me) || string.Equals(me, MechClaimStore.HostId(host), StringComparison.Ordinal) || me == CoopMenu.LocalId;

@@ -91,7 +91,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 blockerName = "Player " + owner;
                 return seat;
             }
-            if (LanceSplit.Gear.SeatOf(false, mechGuid) != 0) return null; // me is its seat's player (or the host of an empty seat)
+            if (LanceSplit.Gear.SeatOf(false, mechGuid) != 0 && CoopModes.OnForCurrentGame()) return null; // me is its seat's player (or the host of an empty seat)
             string claimant = Blocker(host, mechGuid, me);
             if (claimant == null) return null;
             blockerName = CoopMenu.NameOf(claimant);
