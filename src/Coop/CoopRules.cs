@@ -1102,6 +1102,63 @@ namespace Mods.BattletechUCU.Coop
             : "The host has Campaign Co-op " + hostVersion + " and you have " + (string.IsNullOrEmpty(myVersion) ? "another version" : myVersion) +
               ". Install the same version on both PCs, or battles may not stay in step.";
 
+        /// <summary>One installed BattletechUCU mod: its short name ("ISMechs"), version, and imported Mechs (count and a fingerprint of their files; 0 and "" for none).</summary>
+        public sealed class ModEntry
+        {
+            public string Name = "", Version = "", Hash = "";
+            public int Mechs;
+        }
+
+        /// <summary>The host's installed mods, sent to a guest who connects: "ccoop|mods|v1|Name:version:mechs:hash;...".</summary>
+        public static string EncodeModSet(IEnumerable<ModEntry> mods) =>
+            SyncPrefix + "mods|v1|" + string.Join(";", mods.OrderBy(m => m.Name, StringComparer.Ordinal)
+                .Select(m => Clean(m.Name) + ":" + Clean(m.Version) + ":" + m.Mechs + ":" + Clean(m.Hash)).ToArray());
+
+        static string Clean(string s) => (s ?? "").Replace(":", "").Replace(";", "").Replace("|", "");
+
+        /// <summary>The mods in a mods message, or null if it isn't one. Bad entries are skipped.</summary>
+        public static List<ModEntry> DecodeModSet(string payload)
+        {
+            const string head = SyncPrefix + "mods|v1|";
+            if (payload == null || !payload.StartsWith(head, StringComparison.Ordinal)) return null;
+            var list = new List<ModEntry>();
+            foreach (string item in payload.Substring(head.Length).Split(';'))
+            {
+                string[] f = item.Split(':');
+                if (f.Length != 4 || f[0].Length == 0 || !int.TryParse(f[2], out int mechs)) continue;
+                list.Add(new ModEntry { Name = f[0], Version = f[1], Mechs = mechs, Hash = f[3] });
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// The guest's warning when its BattletechUCU mods or imported Mechs differ from the host's (null when they match):
+        /// one line per difference, then what to do. A Mech, weapon or part the guest doesn't have can hang the guest's game.
+        /// </summary>
+        public static string ModSetMismatchText(IList<ModEntry> host, IList<ModEntry> mine)
+        {
+            if (host == null || mine == null) return null;
+            var lines = new List<string>();
+            var have = mine.ToDictionary(m => m.Name, StringComparer.Ordinal);
+            var theirs = host.ToDictionary(m => m.Name, StringComparer.Ordinal);
+            foreach (ModEntry h in host.OrderBy(m => m.Name, StringComparer.Ordinal))
+            {
+                if (!have.TryGetValue(h.Name, out ModEntry m)) { lines.Add("- " + h.Name + ": the host has it, you don't."); continue; }
+                if (h.Version != m.Version) lines.Add("- " + h.Name + ": the host has " + h.Version + ", you have " + m.Version + ".");
+                if (h.Mechs != m.Mechs || h.Hash != m.Hash)
+                    lines.Add("- " + h.Name + ": the host has " + MechCount(h.Mechs) + " imported, you have " + MechCount(m.Mechs) +
+                              (h.Mechs == m.Mechs ? " (different files)." : "."));
+            }
+            foreach (ModEntry m in mine.OrderBy(x => x.Name, StringComparer.Ordinal))
+                if (!theirs.ContainsKey(m.Name)) lines.Add("- " + m.Name + ": you have it, the host doesn't.");
+            if (lines.Count == 0) return null;
+            return "Your mods don't match the host's. Your game can hang when it loads one of the host's Mechs, weapons or parts that you don't have:\n" +
+                   string.Join("\n", lines.ToArray()) +
+                   "\n\nInstall the same mods as the host. For imported Mechs, copy the host's ISMechs\\imported and ClanMechs\\imported folders into the same folders on your PC, then restart the game.";
+        }
+
+        static string MechCount(int n) => n == 0 ? "no Mechs" : n == 1 ? "1 Mech" : n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " Mechs";
+
         /// <summary>Told to a friend who accepts an invite from inside a campaign (UCU ignores it there).</summary>
         /// <summary>The popup when a Steam invite is accepted while in a game: JOIN goes to the main menu and joins by itself.</summary>
         public const string JoinInviteTitle = "JOIN YOUR FRIEND?";

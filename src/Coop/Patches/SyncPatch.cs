@@ -41,6 +41,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 Seats.Current(host);
                 if (host != null) Seats.Broadcast(host, force: true);
                 To(session, CoopRules.EncodeHello(Version, CoopMenu.LocalId));
+                To(session, CoopRules.EncodeModSet(ModSet.Mine));
                 To(session, CoopRules.EncodeColours(CoopMenu.ChosenColours));
                 To(session, CoopRules.EncodePlan(LanceSplit.Plan));
                 To(session, LanceSplit.Gear.Encode());
@@ -145,6 +146,14 @@ namespace Mods.BattletechUCU.Coop.Patches
                 LanceSplit.SetPlan(plan);
                 CoopMenu.PlayersChanged();
                 Log.Info("lance plan from the host: " + CoopRules.PlanText());
+                return true;
+            }
+            List<CoopRules.ModEntry> hostMods = CoopRules.DecodeModSet(payload);
+            if (hostMods != null)
+            {
+                string mismatch = CoopRules.ModSetMismatchText(hostMods, ModSet.Mine);
+                Log.Info("host's mods: " + hostMods.Count + (mismatch == null ? ", the same as this game's" : ", different: " + mismatch.Replace("\n", " ")));
+                if (mismatch != null) Notices.Enqueue(mismatch);
                 return true;
             }
             string[] hello = CoopRules.DecodeHello(payload);
