@@ -407,6 +407,33 @@ namespace Mods.BattletechUCU.Coop.Patches
         internal static readonly MethodInfo BlockedPlayersOpen =
             AccessTools.Method(AccessTools.TypeByName("BattleTech.UI.MultiplayerSettingsModule"), "Open", Type.EmptyTypes);
 
+        /// <summary>
+        /// Host, COOP > PLAYERS: kick a friend out of the party (they may come back on a new invite), or ban them (UCU's
+        /// ban: they can't rejoin this campaign; unban in UCU's list). UCU's own CampaignJoinGate.Kick / Ban, which its
+        /// MULTIPLAYER panel calls and this mod hides. A kicked or banned friend doesn't rejoin by themselves (AutoRejoin
+        /// skips a kick); their seat waits, AWAY, like anyone who left.
+        /// </summary>
+        internal static bool Kick(string id, bool ban)
+        {
+            try
+            {
+                CampaignSessionHost host = CampaignSessionHost.Active;
+                if (host == null || CampaignPermissions.IsClient || string.IsNullOrEmpty(id) || id == LocalId || SimulatedGuest.IsSimulated(id)) return false;
+                var gate = Player2Seat.ServerRef(host)?.JoinGate;
+                if (gate == null) { Log.Info("kick: no join gate; nothing done"); return false; }
+                string name = NameOf(id);
+                bool done = ban ? gate.Ban(id) : gate.Kick(id);
+                Log.Info((ban ? "banned " : "kicked ") + name + " (" + id + "): " + (done ? "done" : "UCU refused (not connected, or the host)"));
+                PlayersChanged();
+                return done;
+            }
+            catch (Exception e)
+            {
+                Log.Error("could not " + (ban ? "ban" : "kick") + " a player", e);
+                return false;
+            }
+        }
+
         internal static bool OpenBlockedPlayers()
         {
             try

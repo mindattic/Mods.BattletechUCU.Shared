@@ -181,6 +181,19 @@ namespace Mods.BattletechUCU.Coop.Patches
                             i => Seats.Move(id, targets[i]), true));
                     }
                 }
+                // Host: kick or ban a friend who is here (each asks first).
+                var guests = players.Where(p => !p.Host && !SimulatedGuest.IsSimulated(p.Id)).ToList();
+                if (Host && InSession && guests.Count > 0)
+                {
+                    seats.Section("KICK OR BAN", "kick: out of the party, may come back on a new invite; ban: kept out of this campaign");
+                    foreach (var g in guests)
+                    {
+                        string id = g.Id;
+                        Item row = seats.Row(g.Name, g.Seat >= 1 ? "Player " + g.Seat : "no seat", g.Seat >= 1 ? CoopRules.DefaultColour(g.Seat - 1) : -1);
+                        row.Controls.Add(Button("KICK", () => CoopMenu.Kick(id, ban: false), confirmId: "kick " + id));
+                        row.Controls.Add(Button("BAN", () => CoopMenu.Kick(id, ban: true), confirmId: "ban " + id));
+                    }
+                }
                 var unseated = players.Where(p => p.Seat == 0).ToList();
                 if (unseated.Count > 0) seats.Note("Watching without a seat: " + string.Join(", ", unseated.Select(p => p.Name).ToArray()) + " (all four seats are taken).");
             }

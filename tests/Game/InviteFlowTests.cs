@@ -221,6 +221,9 @@ public class InviteFlowTests
         Method(Lobby, "get_Enabled");
         // COOP > PLAYERS > BLOCKED PLAYERS (UCU 2.4.4-5B: the block list's own window)
         Method("BattleTech.UI.MultiplayerSettingsModule", "Open");
+        // COOP > PLAYERS > KICK / BAN (UCU's MULTIPLAYER panel calls the same, CampaignMultiplayerPanel.OnRowAction)
+        Method("BattleTech.Network.Server.CampaignJoinGate", "Kick");
+        Method("BattleTech.Network.Server.CampaignJoinGate", "Ban");
         // Join Campaign probe (guest retry)
         Field(Browser, "_probeSteamTarget", "System.String");
         Field(Browser, "_probePort", "System.Int32");
