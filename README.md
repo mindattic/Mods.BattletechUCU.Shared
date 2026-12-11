@@ -1,6 +1,6 @@
 # Mods.BattletechUCU.Shared
 
-Site: https://mindattic.github.io/Mods.BattletechUCU.Shared/ (the mods, a loadout picker, install, co-op rules, updates, mod packs, the Armory plan). Launcher and mod-pack findings: [docs/launcher-and-modpacks.md](docs/launcher-and-modpacks.md).
+Site: https://mindattic.github.io/Mods.BattletechUCU.Shared/ (the mods, a loadout picker, install, co-op rules, updates, mod packs, the Weapons plan). Launcher and mod-pack findings: [docs/launcher-and-modpacks.md](docs/launcher-and-modpacks.md).
 
 The code every **BattletechUCU** mod for [BATTLETECH UCU](https://github.com/BATTLETECH-Unofficial-Community-Update/BattleTech-UCU) shares, the one build they all use, and the nightly job that keeps them all on UCU's newest release.
 
@@ -10,7 +10,7 @@ The code every **BattletechUCU** mod for [BATTLETECH UCU](https://github.com/BAT
 | [CareerCoop](https://github.com/mindattic/Mods.BattletechUCU.CareerCoop) | Career co-op for up to four players | Common, Coop |
 | [BattleLog](https://github.com/mindattic/Mods.BattletechUCU.BattleLog) | Every shot, hit chance, location, damage and move at the lower left | Common |
 | [SkirmishCoop](https://github.com/mindattic/Mods.BattletechUCU.SkirmishCoop) | Skirmish for the co-op party, everyone against the AI (team battles planned) | Common |
-| [Armory](https://github.com/mindattic/Mods.BattletechUCU.Armory) | 64 new weapons (tabletop BattleTech and MechWarrior 5) in the stores | Common |
+| [Weapons](https://github.com/mindattic/Mods.BattletechUCU.Weapons) | 64 new weapons (tabletop BattleTech and MechWarrior 5) in the stores | Common |
 | [BattleMechs](https://github.com/mindattic/Mods.BattletechUCU.BattleMechs) | Inner Sphere and Clan Mechs from the big Mech packs, imported on your PC by [MechImport](https://github.com/mindattic/Mods.BattletechUCU.Mechs); each says its era and first year | Common |
 
 Players don't install Shared: it is compiled into each mod (with ShopAmmo, so every shop that sells a weapon sells its ammo, and the co-op check that every player has the same mods), so every mod works alone or with any of the others. Together CampaignCoop, CareerCoop and SkirmishCoop replace the game's multiplayer mode by mode: pick any of them. CampaignCoop and CareerCoop replace SeamlessCoop (retired); with both installed they share one co-op core.

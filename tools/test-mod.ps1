@@ -1,6 +1,6 @@
 # Runs the tests for one built BattletechUCU mod. A mod with a tests\ folder runs its own tests; the co-op mods
 # (CampaignCoop, CareerCoop) have none, because their code is Shared's: Shared's tests run with MOD_REPO set to the mod.
-# A mod with neither (Armory, SkirmishCoop) gets its package checked: version, name and the dist zip's contents.
+# A mod with neither (Weapons, SkirmishCoop) gets its package checked: version, name and the dist zip's contents.
 #   tools\test-mod.ps1 -ModDir <mod repo> [-GameDir <BATTLETECH-UCU folder>]
 param(
     [Parameter(Mandatory)][string]$ModDir,
@@ -23,7 +23,7 @@ if (Test-Path (Join-Path $ModDir 'tests')) {
     dotnet test (Join-Path $PSScriptRoot '..\tests') -nologo
     $code = $LASTEXITCODE
 } else {
-    # A mod with neither (Armory, SkirmishCoop for now): its package is checked. The co-op tests don't apply to it.
+    # A mod with neither (Weapons, SkirmishCoop for now): its package is checked. The co-op tests don't apply to it.
     $name = $csproj.BaseName
     $short = $name.Substring($name.LastIndexOf('.') + 1)
     $problems = @()

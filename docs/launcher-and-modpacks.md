@@ -52,5 +52,5 @@ Research of 2026-12-10, against UCU 2.4.4-5B on the owner's PC plus UCU's public
    - add `HarmonyAfter` / `HarmonyPriority`;
    - add per-pack adapters that apply only when the pack's assembly is loaded. This is the same runtime type-name link the mods already use.
 5. **Co-op handshake:** compare the pack and the mod list, not just our version, and say so in COOP when they differ.
-6. **Armory:** packs replace the item schema (CustomComponents / MechEngineer), so Armory would need per-pack data, or vanilla UCU only.
+6. **Weapons:** packs replace the item schema (CustomComponents / MechEngineer), so Weapons would need per-pack data, or vanilla UCU only.
 7. **RogueTech:** not a target while UCU rates it incompatible.

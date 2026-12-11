@@ -11,8 +11,8 @@ namespace Mods.BattletechUCU.Shared
     /// </summary>
     public static class ModNewsText
     {
-        /// <summary>The order sections appear in: the co-op modes first, then the battle log, then the Armory; others after, by name.</summary>
-        public static readonly string[] Order = { "CampaignCoop", "CareerCoop", "SkirmishCoop", "BattleLog", "Armory", "BattleMechs" };
+        /// <summary>The order sections appear in: the co-op modes first, then the battle log, then the Weapons mod; others after, by name.</summary>
+        public static readonly string[] Order = { "CampaignCoop", "CareerCoop", "SkirmishCoop", "BattleLog", "Weapons", "BattleMechs" };
 
         public static List<string[]> Sorted(IEnumerable<string[]> sections) =>
             (sections ?? Enumerable.Empty<string[]>())

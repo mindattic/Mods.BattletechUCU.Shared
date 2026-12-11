@@ -20,7 +20,7 @@
     <span class="brand-sub">// Mods</span>
   </a>
   <nav class="links" aria-label="Sections">
-    <a href="#mods">Mods</a><a href="#loadout">Loadout</a><a href="#install">Install</a><a href="#rules">Co-op rules</a><a href="#updates">Updates</a><a href="#packs">Mod packs</a><a href="#armory">Armory</a>
+    <a href="#mods">Mods</a><a href="#loadout">Loadout</a><a href="#install">Install</a><a href="#rules">Co-op rules</a><a href="#updates">Updates</a><a href="#packs">Mod packs</a><a href="#armory">Weapons</a>
   </nav>
 </header>
 
@@ -101,7 +101,7 @@
 </section>
 
 <section id="armory">
-  <h2>Armory: MechWarrior 5's weapons</h2>
+  <h2>Weapons: MechWarrior 5's weapons</h2>
   <p>Every MechWarrior 5 weapon BATTLETECH lacks, made from the game's own models and effects, in shops, salvage and enemy Mechs in Campaign and Career.</p>
   <div class="figs">
     <div><strong>99</strong><span>new weapons</span></div>
@@ -117,7 +117,7 @@
       <tr><td>3</td><td class="num">27</td><td class="num">10</td><td>Data plus code: Streak, ATM, rifles, chemical lasers, hand-held melee</td></tr>
     </tbody>
   </table></div>
-  <p style="margin-top:12px"><a href="https://github.com/mindattic/Mods.BattletechUCU.Armory/blob/main/docs/plan.md">The plan</a> · <a href="https://github.com/mindattic/Mods.BattletechUCU.Armory/blob/main/docs/weapons.html">The weapons survey</a></p>
+  <p style="margin-top:12px"><a href="https://github.com/mindattic/Mods.BattletechUCU.Weapons/blob/main/docs/plan.md">The plan</a> · <a href="https://github.com/mindattic/Mods.BattletechUCU.Weapons/blob/main/docs/weapons.html">The weapons survey</a></p>
 </section>
 </main>
 
@@ -132,11 +132,11 @@
     { id: "SkirmishCoop", name: "SkirmishCoop", status: "ok", tags: ["Skirmish"], text: "Skirmish for the co-op party: with friends connected, the host's skirmish is a co-op battle against the AI. Team battles are planned." },
     { id: "BattleLog", name: "BattleLog", status: "ok", tags: ["Every battle"], text: "Every shot, hit chance, location, damage and move, one line each, in a window at the lower left. Names each player's Mechs with co-op." },
     { id: "BattleMechs", name: "BattleMechs", status: "ok", tags: ["Campaign", "Career", "Skirmish"], text: "Thousands of Inner Sphere and Clan Mechs from the big Mech packs as random enemies, salvage and store stock, converted to the plain game on your PC by MechImport. Each says it is imported, with its era and the year it was first built. Ships no one else's Mechs." },
-    { id: "Armory", name: "Armory", status: "ok", tags: ["Campaign", "Career"], text: "64 new weapons: 49 from tabletop BattleTech (Clan lasers, PPCs and autocannons, Light and Heavy PPCs, rotary ACs, hot-loaded LRMs and more) and 15 from MechWarrior 5 (burst-fire ACs, short-burst lasers, Stream SRMs), sold in the game's high-tech stores. 99 planned." }
+    { id: "Weapons", name: "Weapons", status: "ok", tags: ["Campaign", "Career"], text: "64 new weapons: 49 from tabletop BattleTech (Clan lasers, PPCs and autocannons, Light and Heavy PPCs, rotary ACs, hot-loaded LRMs and more) and 15 from MechWarrior 5 (burst-fire ACs, short-burst lasers, Stream SRMs), sold in the game's high-tech stores. 99 planned." }
   ];
   const MODES = [
-    { name: "Campaign", gets: s => [s.CampaignCoop && "co-op for up to four", s.Armory && "new weapons", s.BattleMechs && "imported Mechs", s.BattleLog && "battle log"] , none: "UCU's own Campaign and MULTIPLAYER" },
-    { name: "Career", gets: s => [s.CareerCoop && "co-op for up to four", s.Armory && "new weapons", s.BattleMechs && "imported Mechs", s.BattleLog && "battle log"], none: "UCU's own Career and MULTIPLAYER" },
+    { name: "Campaign", gets: s => [s.CampaignCoop && "co-op for up to four", s.Weapons && "new weapons", s.BattleMechs && "imported Mechs", s.BattleLog && "battle log"] , none: "UCU's own Campaign and MULTIPLAYER" },
+    { name: "Career", gets: s => [s.CareerCoop && "co-op for up to four", s.Weapons && "new weapons", s.BattleMechs && "imported Mechs", s.BattleLog && "battle log"], none: "UCU's own Career and MULTIPLAYER" },
     { name: "Skirmish", gets: s => [s.SkirmishCoop && "party play on any team", s.BattleLog && "battle log"], none: "UCU's own Skirmish" },
     { name: "Main menu", gets: s => [(s.CampaignCoop || s.CareerCoop) && "COOP in place of MULTIPLAYER for its mode"], none: "unchanged" }
   ];
@@ -151,7 +151,7 @@
       <a class="dl" href="${repo(m.id)}">Source and download</a>
     </article>`).join("");
 
-  const state = { CampaignCoop: true, CareerCoop: true, SkirmishCoop: false, BattleLog: true, Armory: false, BattleMechs: false };
+  const state = { CampaignCoop: true, CareerCoop: true, SkirmishCoop: false, BattleLog: true, Weapons: false, BattleMechs: false };
   try { Object.assign(state, JSON.parse(localStorage.getItem("battletechucu.loadout") || "{}")); } catch (e) { }
   const toggles = document.getElementById("toggles"), modes = document.getElementById("modes");
   const draw = () => {

@@ -3,7 +3,7 @@ You are porting the BattletechUCU mods for BATTLETECH UCU to UCU release {{VERSI
 Where you are:
 - {{WORKROOT}} holds a git worktree of every repo, side by side, each on branch {{BRANCH}} made from origin/main:
 {{REPOS}}
-- Shared ({{SHARED}}) holds the co-op code (src\Coop), the common code (src\Common), the one build (build\Mod.targets), the co-op tests (tests\) and the UCU watch (tools\). CampaignCoop and CareerCoop are thin: an entry point, mod.json and their dist zip. BattleLog and Armory have their own src\ (BattleLog has its own tests\).
+- Shared ({{SHARED}}) holds the co-op code (src\Coop), the common code (src\Common), the one build (build\Mod.targets), the co-op tests (tests\) and the UCU watch (tools\). CampaignCoop and CareerCoop are thin: an entry point, mod.json and their dist zip. BattleLog and Weapons have their own src\ (BattleLog has its own tests\).
 - Work only in these worktrees. Never check out, commit to, or push main, and never touch any other folder's git checkout.
 - UCU {{VERSION}} is already installed at {{GAMEDIR}}. The game is not running.
 - Read each repo's CLAUDE.md and Shared's NOTES.md first and follow every rule in them (versioning, dist zip, no decompiled code or game DLLs in git, patches never stop the game, decisions in CoopRules.cs, co-op combat deterministic). Do not touch Skirmish.

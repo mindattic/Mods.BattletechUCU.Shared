@@ -1,6 +1,6 @@
 # Keeps every BattletechUCU mod on UCU's newest release and installed in the game, with no one at the keyboard.
 # Runs nightly (00:30) as the Scheduler job \MindAttic\Scheduler\BattletechUCU\UcuWatch (tools\install-ucu-watch.ps1).
-# The mods are Shared plus every repo in tools\mods.json (CampaignCoop, CareerCoop, BattleLog, Armory).
+# The mods are Shared plus every repo in tools\mods.json (CampaignCoop, CareerCoop, BattleLog, Weapons).
 #
 # Versions compared:
 #   latest    : UCU's newest GitHub release (pre-releases, e.g. the 3.0 previews, are ignored)
