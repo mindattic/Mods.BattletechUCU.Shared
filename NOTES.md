@@ -4,7 +4,7 @@ Since 2026-12-10 this code is BattletechUCU Shared's `src\Coop` (patches in `src
 
 Read from UCU's `Assembly-CSharp.dll` (the copy ModTek keeps in `BATTLETECH-UCU\Mods\.modtek\AssembliesShimmed`), decompiled with ilspycmd 8.2. Only names and behaviour are recorded here; no decompiled code is committed.
 
-Checked against: UCU 2.4.5-5B (2026-12-10; see "UCU 2.4.4-5B" and "UCU 2.4.5-5B" below for what changed). `TARGET_VERSION.txt` holds that version. Re-check this file after every UCU update.
+Checked against: UCU 2.4.6-5B (2026-12-11; see "UCU 2.4.4-5B", "UCU 2.4.5-5B" and "UCU 2.4.6-5B" below for what changed). `TARGET_VERSION.txt` holds that version. Re-check this file after every UCU update.
 
 ## Co-op session (host side): `BattleTech.Network.Server.CampaignSessionHost`
 - `static CampaignSessionHost Active`: the open session on the host, or null.
@@ -126,3 +126,6 @@ Checked against: UCU 2.4.5-5B (2026-12-10; see "UCU 2.4.4-5B" and "UCU 2.4.5-5B"
 - `CampaignStoryMirror.HandleChoose(host, session, id, args)` and `OnStart(manager, convoDef, header, sub, speaker, isGroup, exit, exitSub)` are unchanged; `HandleChoose` returns void.
 - `CampaignJoinGate.Accept(playerId)` only sets `Approved` on the pending request: calling it twice (AutoAcceptJoinPatch and Player2SeatAcceptPatch) is harmless.
 - `CampaignSessionClient.FinishSet` calls `StartResyncReload` itself only while `ResyncPending`; the mod's FollowHostToOtherCampaignPatch still handles another campaign.
+
+## UCU 2.4.6-5B
+- A launcher and graphics release (Mac launcher steps, official mods in the launcher's Mods tab, DLAA on DirectX 12). Compared with 2.4.5-5B by every member signature and method body of Assembly-CSharp.dll: `BattleTech.Core.ShaderFallbackCensus` gained a `RepeatSeconds` constant, and only one `BattleTech.Main` coroutine and `BattleTech.Rendering.UcuDlss.Render` changed. No type, member or method the mods patch or read changed; no code change was needed.
