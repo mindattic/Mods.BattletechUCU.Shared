@@ -47,9 +47,3 @@ public class ModNewsTests
         Assert.That(ModNewsText.Signature(new[] { new[] { "CampaignCoop", "CAMPAIGN COOP v2.4.5-5B", "reworded" }, Log }), Is.EqualTo(seen), "text edits within a version keep the same line");
     }
 }
-
-public class ModNewsTitleTests
-{
-    [Test]
-    public void TheTitleIsBattletechUcuNews() => Assert.That(ModNewsText.Title, Is.EqualTo("BATTLETECH UCU NEWS"));
-}

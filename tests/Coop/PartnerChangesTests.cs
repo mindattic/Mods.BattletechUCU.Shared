@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 /// <summary>v6: popups the same size, partner-change notices.</summary>
 /// <summary>Merged from v6: notices of what another player changed on the ship, crew chats for the guests.</summary>
-public class V6Tests
+public class PartnerChangesTests
 {
     static CoopRules.ShipState State() => new CoopRules.ShipState();
 
