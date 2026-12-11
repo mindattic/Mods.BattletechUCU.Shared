@@ -190,22 +190,17 @@ namespace Mods.BattletechUCU.Coop.Patches
             Corners(r, 14 * Scale, 2 * Scale);
         }
 
-        /// <summary>
-        /// One line of text in r. If it doesn't fit it is never cut or wrapped: it scrolls (CoopRules.Marquee): rests
-        /// left-aligned, scrolls until the last letter shows, waits, blinks three times, pops back and starts over.
-        /// </summary>
+        /// <summary>One line of text in r. Too wide, it shrinks to fit (then ends in "…"); it never scrolls or blinks (TextScroll).</summary>
         internal static void Fit(Rect r, string text, GUIStyle style)
         {
             if (string.IsNullOrEmpty(text)) return;
             if (style.wordWrap) style = new GUIStyle(style) { wordWrap = false };
             float need = style.CalcSize(new GUIContent(text)).x;
             if (need <= r.width) { GUI.Label(r, text, style); return; }
-            var (offset, visible) = CoopRules.Marquee(need - r.width, CoopRules.MarqueeSpeed * Scale, Time.unscaledTime);
-            if (!visible) return;
-            var left = new GUIStyle(style) { alignment = LeftOf(style.alignment), clipping = TextClipping.Overflow };
-            GUI.BeginGroup(r);
-            try { GUI.Label(new Rect(-offset, 0, need + 2, r.height), text, left); }
-            finally { GUI.EndGroup(); }
+            // Too wide: shrink the font (TextScroll.FitScale), then cut with "…" if it still doesn't fit. Never scrolls.
+            int size = style.fontSize > 0 ? style.fontSize : style.font != null ? style.font.fontSize : 14;
+            var small = new GUIStyle(style) { fontSize = Mathf.Max(1, Mathf.FloorToInt(size * TextScroll.FitScale(need, r.width))), clipping = TextClipping.Clip };
+            GUI.Label(r, TextScroll.Cut(text, r.width, t => small.CalcSize(new GUIContent(t)).x), small);
         }
 
         static TextAnchor LeftOf(TextAnchor a) =>

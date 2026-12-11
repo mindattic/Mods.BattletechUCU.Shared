@@ -43,7 +43,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             return p > Count ? 1 : p;
         }
 
-        internal static string NameOf(int player) => player >= 2 ? SimulatedGuest.HandleOf(player) : "Player 1";
+        internal static string NameOf(int player) => player >= 2 ? SimulatedGuest.HandleOf(player) : "P1";
 
         /// <summary>The player id a pretend player number stands for: you for 1, the pretend id for 2-4.</summary>
         internal static string IdOf(int player) => player >= 2 ? SimulatedGuest.IdOf(player) : CoopMenu.LocalId;

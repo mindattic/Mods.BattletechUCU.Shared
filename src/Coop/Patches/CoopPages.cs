@@ -260,7 +260,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             }
 
             var seatNames = Enumerable.Range(1, LanceSplit.MaxPlayers).Select(n => SeatAt(n, players)).ToList();
-            string[] buttons = seatNames.Select(i => i.Id == null && i.Seat > 1 ? "P" + i.Seat + " OPEN" : "P" + i.Seat + " " + SeatName(i).ToUpperInvariant()).ToArray();
+            string[] buttons = seatNames.Select(i => i.Host || i.Pretend || i.Id == null || string.IsNullOrEmpty(i.Name) ? "P" + i.Seat : "P" + i.Seat + " " + i.Name.ToUpperInvariant()).ToArray(); // the host is always P1
 
             if (InGame)
             {

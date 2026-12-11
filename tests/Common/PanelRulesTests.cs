@@ -57,3 +57,19 @@ public class PanelRulesTests
         Assert.That(PanelRules.TabText("Battle Log"), Is.EqualTo("BATTLE LOG  +"));
     }
 }
+
+/// <summary>Text too wide shrinks to fit, then ends in "…"; it never scrolls (owner, 2026-12-11).</summary>
+public class TextFitTests
+{
+    [Test]
+    public void ShrinksThenCuts()
+    {
+        Assert.That(Mods.BattletechUCU.Shared.TextScroll.FitScale(80, 100), Is.EqualTo(1f), "fits as it is");
+        Assert.That(Mods.BattletechUCU.Shared.TextScroll.FitScale(125, 100), Is.EqualTo(0.8f).Within(0.001f));
+        Assert.That(Mods.BattletechUCU.Shared.TextScroll.FitScale(1000, 100), Is.EqualTo(Mods.BattletechUCU.Shared.TextScroll.MinShrink));
+        System.Func<string, float> w = t => t.Length * 10f;
+        Assert.That(Mods.BattletechUCU.Shared.TextScroll.Cut("P2", 100, w), Is.EqualTo("P2"));
+        Assert.That(Mods.BattletechUCU.Shared.TextScroll.Cut("ATLAS AS7-D", 60, w), Is.EqualTo("ATLAS\u2026"));
+        Assert.That(Mods.BattletechUCU.Shared.TextScroll.Cut("<b>PLAYER 1</b>", 30, w), Is.EqualTo("<b>PLAYER 1</b>"), "rich text is never cut");
+    }
+}

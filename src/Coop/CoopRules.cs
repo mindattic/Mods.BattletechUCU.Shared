@@ -659,7 +659,7 @@ namespace Mods.BattletechUCU.Coop
 
         /// <summary>OPTIONS on the ship while impersonating: who your Mech Bay clicks count as.</summary>
         public static string ActingAsText(int actingPlayer) =>
-            "ACTING AS: " + (actingPlayer >= 2 ? "Player " + actingPlayer + " (impersonated)" : "Player 1 (you)") +
+            "ACTING AS: " + (actingPlayer >= 2 ? "P" + actingPlayer : "P1 (you, the host)") +
             ". Your refits, repairs and training count as this player's, so you can try one player per Mech alone: work on a Mech, switch, and try to change it.";
 
         /// <summary>The CHEATS tab on the ship.</summary>

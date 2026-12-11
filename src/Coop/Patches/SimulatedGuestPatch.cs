@@ -20,7 +20,7 @@ namespace Mods.BattletechUCU.Coop.Patches
     internal static class SimulatedGuest
     {
         internal const string PlayerId = "SIMULATED-PLAYER-2";
-        internal const string Handle = "Player 2 (impersonated)";
+        internal const string Handle = "P2";
         const string Prefix = "SIMULATED-PLAYER-";
 
         internal static bool Active(int realClients) => CoopCore.Settings.ImpersonatePlayer && realClients == 0;
@@ -30,7 +30,7 @@ namespace Mods.BattletechUCU.Coop.Patches
 
         /// <summary>The pretend player in seat n (2-4).</summary>
         internal static string IdOf(int player) => Prefix + player;
-        internal static string HandleOf(int player) => "Player " + player + " (impersonated)";
+        internal static string HandleOf(int player) => "P" + player; // owner, 2026-12-11: the pretend players are just P2, P3, P4
 
         /// <summary>Every pretend player's id, Player 2 first.</summary>
         internal static List<string> Ids => Enumerable.Range(2, Count).Select(IdOf).ToList();

@@ -769,16 +769,17 @@ namespace Mods.BattletechUCU.Coop.Patches
         // ---------------------------------------------------------------- scrolling text
 
         /// <summary>
-        /// Text that doesn't fit is never cut or wrapped (owner's rule): inside a mask it rests left-aligned, scrolls
-        /// until its last letter shows, waits a second, blinks three times and starts over (CoopRules.Marquee). Text that
-        /// fits keeps its own alignment.
+        /// Text that doesn't fit shrinks to fit (TextScroll.FitScale), then ends in "…" if it still doesn't; it never
+        /// scrolls or blinks (owner, 2026-12-11). Text that fits keeps its own size. (The class keeps its old name.)
         /// </summary>
         internal sealed class Marquee : MonoBehaviour
         {
             TMP_Text _text;
             RectTransform _mask;
             TextAlignmentOptions _align;
-            float _left, _right;   // the text's own horizontal offsets, kept while it scrolls
+            float _left, _right;   // the text's own horizontal offsets
+            float _size, _lastRoom = -1;
+            string _lastText;
 
             /// <summary>Puts t in a mask of its own size and keeps it readable.</summary>
             internal static void Wrap(TMP_Text t)
@@ -820,26 +821,29 @@ namespace Mods.BattletechUCU.Coop.Patches
                 q._align = t.alignment;
                 q._left = t.rectTransform.offsetMin.x;
                 q._right = t.rectTransform.offsetMax.x;
+                q._size = t.fontSize;
+                q._lastText = null;
             }
 
             void LateUpdate()
             {
                 if (_text == null || _mask == null) return;
-                float room = _mask.rect.width, need = _text.preferredWidth;
+                float room = _mask.rect.width;
+                string text = _text.text;
+                if (text == _lastText && Mathf.Abs(room - _lastRoom) < 0.5f) return; // only when the text or its space changes
+                _lastText = text;
+                _lastRoom = room;
+                if (_size <= 0) _size = _text.fontSize;
                 RectTransform r = _text.rectTransform;
-                if (need <= room + 0.5f)
-                {
-                    if (_text.alignment != _align) _text.alignment = _align;
-                    r.offsetMin = new Vector2(_left, r.offsetMin.y);
-                    r.offsetMax = new Vector2(_right, r.offsetMax.y);
-                    if (_text.alpha < 1) _text.alpha = 1;
-                    return;
-                }
-                var (offset, visible) = CoopRules.Marquee(need - room, CoopRules.MarqueeSpeed, Time.unscaledTime);
-                _text.alignment = LeftOf(_align);
-                r.offsetMin = new Vector2(_left - offset, r.offsetMin.y);
-                r.offsetMax = new Vector2(_right - offset + (need - room), r.offsetMax.y);
-                _text.alpha = visible ? 1 : 0;
+                r.offsetMin = new Vector2(_left, r.offsetMin.y);
+                r.offsetMax = new Vector2(_right, r.offsetMax.y);
+                if (_text.alignment != _align) _text.alignment = _align;
+                _text.alpha = 1;
+                _text.fontSize = _size;
+                float need = _text.GetPreferredValues(text, float.PositiveInfinity, float.PositiveInfinity).x;
+                float scale = TextScroll.FitScale(need, room - 1);
+                _text.fontSize = _size * scale;
+                _text.overflowMode = need * scale > room ? TextOverflowModes.Ellipsis : TextOverflowModes.Overflow;
             }
 
             static TextAlignmentOptions LeftOf(TextAlignmentOptions a)

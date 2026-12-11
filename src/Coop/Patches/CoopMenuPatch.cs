@@ -635,6 +635,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             if (sim == null || game.Combat != null || CampaignSessionHost.Active != null || CampaignPermissions.IsClient) return CampaignSessionHost.Active != null;
             if (!CoopModes.On(sim.IsCareerMode())) return false; // that mode's co-op mod (CampaignCoop / CareerCoop) isn't installed
             if (sim.TravelState == SimGameTravelStatus.TRANSITION_ANIMATING || sim.IsTransitionAnimating()) return false;
+            if (!ProfileReady(why)) return false;
             try
             {
                 // As CampaignMultiplayerPanel.OpenSession: a local-only (Steam/direct) server, up to MaxPlayers (4), join requests gated.
@@ -654,6 +655,34 @@ namespace Mods.BattletechUCU.Coop.Patches
                 Log.Error("could not start hosting (" + why + ")", e);
                 return false;
             }
+        }
+
+        static readonly Type CampaignProfileType = AccessTools.TypeByName("BattleTech.UI.CampaignProfile");
+        static bool _askedForCallsign;
+
+        /// <summary>
+        /// UCU's server needs a multiplayer profile (a callsign), which UCU only asks for when its MULTIPLAYER panel opens,
+        /// and COOP replaces that panel: with no profile yet, hosting failed (found by the unattended self test,
+        /// 2026-12-11). So ask the way UCU does (CampaignProfile.Ensure: its CHOOSE A CALLSIGN popup), once, and host as
+        /// soon as it is chosen. The unattended self test takes UCU's default callsign instead of waiting for a click.
+        /// </summary>
+        static bool ProfileReady(string why)
+        {
+            if (CampaignProfileType == null) return true; // an older UCU: let it try
+            if ((bool)AccessTools.Property(CampaignProfileType, "Ready").GetValue(null, null)) return true;
+            if (AutoTest.Running)
+            {
+                string callsign = AccessTools.Method(CampaignProfileType, "DefaultCallsign")?.Invoke(null, null) as string;
+                ProfileManager.Instance.CreateLocalProfile(string.IsNullOrEmpty(callsign) ? "Commander" : callsign);
+                Log.Info("no multiplayer profile: made one with UCU's default callsign for the unattended self test");
+                return (bool)AccessTools.Property(CampaignProfileType, "Ready").GetValue(null, null);
+            }
+            if (_askedForCallsign) return false;
+            _askedForCallsign = true;
+            Log.Info("no multiplayer profile yet: asking for a callsign (UCU's own popup), then hosting");
+            Action after = () => { _askedForCallsign = false; TryHost(why + ", callsign chosen"); };
+            AccessTools.Method(CampaignProfileType, "Ensure").Invoke(null, new object[] { after });
+            return false;
         }
 
         // BattleTech.UI.GameBrowser is a Unity type: its static calls go by name.

@@ -26,7 +26,7 @@ public class RepairAllAndActingTests
     [Test]
     public void ActingAsNamesThePlayer()
     {
-        Assert.That(CoopRules.ActingAsText(1), Does.Contain("Player 1"));
-        Assert.That(CoopRules.ActingAsText(2), Does.Contain("Player 2 (impersonated)"));
+        Assert.That(CoopRules.ActingAsText(1), Does.Contain("P1 (you, the host)"));
+        Assert.That(CoopRules.ActingAsText(2), Does.Contain("ACTING AS: P2"));
     }
 }

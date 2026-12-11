@@ -48,6 +48,9 @@ namespace Mods.BattletechUCU.Coop.Patches
         }
 
         static bool _checked, _finished;
+
+        /// <summary>True while the unattended self test is running (it may take defaults instead of asking).</summary>
+        internal static bool Running => _checked && !_finished;
         static List<Phase> _phases;
         static int _i;
         static Step _step;
@@ -272,9 +275,11 @@ namespace Mods.BattletechUCU.Coop.Patches
             finally { CyclePlayers.ActingPlayer = acting; }
         }
 
-        /// <summary>The after-action screens: CONTINUE on the results, then on the salvage screen.</summary>
+        /// <summary>The after-action screens: the battle's mission-end screen, then CONTINUE on the results and the salvage screen.</summary>
         static void ClickThrough()
         {
+            foreach (CombatHUDMissionEnd end in UnityEngine.Object.FindObjectsByType<CombatHUDMissionEnd>(FindObjectsSortMode.None))
+                if (end != null && end.isActiveAndEnabled) { Log.Info("AUTOTEST: mission end CONTINUE"); end.ReceiveButtonPress("Exit"); }
             foreach (MissionResults r in UnityEngine.Object.FindObjectsByType<MissionResults>(FindObjectsSortMode.None))
                 if (r != null && r.isActiveAndEnabled) { Log.Info("AUTOTEST: results CONTINUE"); r.ScreenContinueClicked(); }
             foreach (AAR_SalvageScreen s in UnityEngine.Object.FindObjectsByType<AAR_SalvageScreen>(FindObjectsSortMode.None))
