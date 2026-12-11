@@ -70,7 +70,6 @@ namespace Mods.BattletechUCU.Coop
                      + " | NewPlayersSpectate=" + Settings.NewPlayersSpectate
                      + " | FixedLanceSplit=" + Settings.FixedLanceSplit
                      + " BattleSavesAreCoop=" + Settings.BattleSavesAreCoop
-                     + " PrefixCoopSaves=" + Settings.PrefixCoopSaves
                      + " GuestCanSave=" + Settings.GuestCanSave
                      + " ImpersonatePlayer=" + Settings.ImpersonatePlayer
                      + " ShowOwnerColors=" + Settings.ShowOwnerColors
@@ -175,9 +174,6 @@ namespace Mods.BattletechUCU.Coop
         /// <summary>Any battle save (single player, co-op or the guest's) reopens co-op when loaded: you play every Mech
         /// at once, and whoever joins becomes Player 2 and takes Mechs 3-4 at the next activation.</summary>
         public bool BattleSavesAreCoop = true;
-
-        /// <summary>Every Campaign/Career save is named "Campaign Coop: ..." / "Career Coop: ..." (once, repeats trimmed).</summary>
-        public bool PrefixCoopSaves = true;
 
         /// <summary>The guest may save on the ship into their own save folder (UCU allows only the host to save).</summary>
         public bool GuestCanSave = true;

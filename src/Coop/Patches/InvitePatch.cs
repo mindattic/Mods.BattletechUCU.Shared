@@ -50,6 +50,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             while (CoopSync.Notices.TryDequeue(out string notice)) CoopHelp.Show("CO-OP", notice);
             PartnerChanges.Tick(game);
             DevShots.Tick(game);
+            AutoTest.Tick(game);
             BattleLogBridge.Tick(game);
         }
 

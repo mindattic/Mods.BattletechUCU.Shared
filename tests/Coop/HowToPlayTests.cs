@@ -15,7 +15,7 @@ public class HowToPlayTests
         string all = string.Join("\n", steps.Select(s => s.title + " " + s.text));
         foreach (string topic in new[] { "START", "TEAM", "ASSIGN MECHS", "SPECTATOR", "SHIP", "SAVING", "STUCK" })
             Assert.That(all, Does.Contain(topic));
-        Assert.That(all, Does.Contain(career ? "Career Coop: " : "Campaign Coop: "));
+        Assert.That(all, Does.Contain("writes nothing into them"), "saves stay the game's own");
         Assert.That(all, Does.Contain(career ? "NEW CAREER" : "NEW CAMPAIGN"));
     }
 

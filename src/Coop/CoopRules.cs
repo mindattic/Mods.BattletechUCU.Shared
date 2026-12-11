@@ -12,15 +12,9 @@ namespace Mods.BattletechUCU.Coop
     /// </summary>
     public static class CoopRules
     {
-        public const string CampaignSavePrefix = "Campaign Coop: ";
-        public const string CareerSavePrefix = "Career Coop: ";
-
         /// <summary>What a player with no Mechs is: they see everything and command nothing.</summary>
         public const string Spectating = "spectating";
 
-        /// <summary>Any co-op prefix at the start of a save name, as this mod writes it now or wrote it before ("COOP: "), any case.</summary>
-        static readonly System.Text.RegularExpressions.Regex AnyCoopPrefix =
-            new System.Text.RegularExpressions.Regex(@"^\s*(campaign\s+coop|career\s+coop|coop)\s*:\s*", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         public const int MinLanceSlots = 4;
 
         /// <summary>The session size to host with: the MaxPlayers setting kept to 2-4 (UCU allows at most 4).</summary>
@@ -266,24 +260,6 @@ namespace Mods.BattletechUCU.Coop
         }
 
         /// <summary>
-        /// "Campaign Coop: " or "Career Coop: " + the name, exactly once: every co-op prefix already at the start (repeated,
-        /// either mode, the old "COOP: ", any case) is trimmed off first, so "Campaign Coop: Campaign Coop: asdf" saves as
-        /// "Campaign Coop: asdf" and a Campaign save resaved in Career mode can't carry both.
-        /// </summary>
-        public static string CoopSaveName(string name, bool career)
-        {
-            string rest = (name ?? "").Trim();
-            for (int guard = 0; guard < 50; guard++)
-            {
-                var m = AnyCoopPrefix.Match(rest);
-                if (!m.Success) break;
-                rest = rest.Substring(m.Length);
-            }
-            string prefix = career ? CareerSavePrefix : CampaignSavePrefix;
-            return rest.Length == 0 ? prefix.TrimEnd() : prefix + rest;
-        }
-
-        /// <summary>
         /// Guest: whether the host's campaign snapshot is for another campaign than the one this game has loaded (the
         /// host loaded a different save, or went from Campaign to Career): then it must be loaded fresh, not applied
         /// on top. Unknown ids (empty) are never "other".
@@ -402,7 +378,7 @@ namespace Mods.BattletechUCU.Coop
             if (waitingForPlayer2)
                 lines.Add("Your friend can join this battle now: in Steam, right-click them > Invite to Game (they accept from their main menu). Until then you control every Mech; once they're in, " + GuestGetsText(true) + ".");
             lines.Add("Esc > COOP (or click the players list): who's here, colours, " + (role == 2 ? "who has which Mech" : "give Mechs to a player") + ", win the mission" + (role == 2 ? " (host)." : "."));
-            lines.Add("Save as usual. Saves are named \"Campaign Coop: ...\" or \"Career Coop: ...\". Any save, even one made mid-battle, can be loaded in co-op.");
+            lines.Add("Save as usual. Saves are the game's own; the mod writes nothing into them. Any save, even one made mid-battle, can be loaded in co-op.");
             return string.Join("\n\n", lines.ToArray());
         }
 
@@ -428,15 +404,14 @@ namespace Mods.BattletechUCU.Coop
         public static (string title, string text) ModRules(bool career, string version)
         {
             string mode = career ? "Career" : "Campaign";
-            string prefix = career ? CareerSavePrefix : CampaignSavePrefix;
             return (mode.ToUpperInvariant() + " COOP v" + version,
                 "Up to four players share one " + mode + ".\n\n"
                 + "\u2022 The host loads or starts a " + mode + " save. Friends join with Steam's Invite to Game, on the ship or mid-battle.\n"
                 + "\u2022 Players take seats 1-4 in the order they join; the host can move them. Each seat commands the Mechs it is given in COOP > MECHS; a seat with none watches.\n"
-                + "\u2022 A seat owns Mechs from the bay and MechWarriors (COOP > MECHS > BAY and MECHWARRIORS: the host gives them, a player can TAKE free ones). The save keeps them with the seat, so whoever sits there next carries on.\n"
+                + "\u2022 A seat owns Mechs from the bay and MechWarriors (COOP > MECHS > BAY and MECHWARRIORS: the host gives them, a player can TAKE free ones). They stay with the seat until the game closes, so whoever sits there next carries on; nothing is put in the save.\n"
                 + "\u2022 Everyone has every ship screen. A seat's Mechs and MechWarriors are changed only by that seat's player. Whoever is working on a Mech or training a MechWarrior has it CHECKED OUT (shown in the PARTY panel), and parts a build in progress uses stay reserved for it.\n"
                 + "\u2022 Everyone sees the conversations and events; only the host answers them.\n"
-                + "\u2022 Saves are the game's own, named \"" + prefix + "...\". Anyone may save.\n"
+                + "\u2022 Saves are the game's own, written exactly as always; nothing co-op is kept in them. Anyone may save. After loading, the host assigns the seats again.\n"
                 + "\u2022 Load a mode whose co-op mod isn't installed and co-op pauses and hides; the party stays together.");
         }
 
@@ -449,11 +424,11 @@ namespace Mods.BattletechUCU.Coop
                 ("2  GATHER YOUR TEAM", "Up to four players: you and three friends. Invite them through Steam (right-click a friend > Invite to Game) or with COOP > PLAYERS > INVITE FRIEND. They're let in automatically, on the ship or in the middle of a battle. Everyone needs UCU and this mod. The team stays together: when the host loads another save (Campaign or Career, on the ship or mid-battle), finishes a mission or goes back to the main menu and starts again, everyone follows."),
                 ("3  JOINING A FRIEND", "Accept the host's invite in Steam. Your game joins by itself (from the main menu too: it waits until the host has a save loaded). There is nothing to set up, and you can't break the host's game: you play in theirs."),
                 ("4  SEATS", "The party has four seats, Players 1-4, each with its own colour: blue, orange, green, magenta. The host is Player 1; friends take the next free seat when they join and keep it when they drop out and come back. The host can move a friend to another seat in COOP > PLAYERS; they swap if it's taken."),
-                ("5  ASSIGN MECHS", "Seats own Mechs, not people. In COOP > MECHS the host picks a seat for each lance Mech: a seat can have any number of Mechs, or none. Whoever sits in a seat commands its Mechs; an empty seat's Mechs are the host's until someone sits there. The plan is kept in the save, so it comes back when the save is loaded."),
+                ("5  ASSIGN MECHS", "Seats own Mechs, not people. In COOP > MECHS the host picks a seat for each lance Mech: a seat can have any number of Mechs, or none. Whoever sits in a seat commands its Mechs; an empty seat's Mechs are the host's until someone sits there. The plan lasts until the game closes (through loads and missions); it is never put in the save, so after starting the game again the host assigns the seats again."),
                 ("6  SPECTATORS", "A seat with no Mechs is a spectator: they see the battle, the ship, the conversations and the videos, and command nothing until their seat gets a Mech. New players start as spectators."),
                 ("7  CHANGE IT ANY TIME", "Seats and Mechs can be changed whenever you like: COOP is under Esc on the ship and in battle, on the players list at the left edge, and on the main menu under CAMPAIGN or CAREER. On the ship the lance screen follows at once; in battle a Mech changes hands between Mech turns."),
                 ("8  ON THE SHIP", "Everyone has every screen: Mech Bay, Store, Barracks, Engineering, Star Map, contracts. A seat's Mechs and MechWarriors are changed only by that seat's player. Whoever is working on a Mech or a MechWarrior has it CHECKED OUT until they finish (the PARTY panel shows it); the others wait, so nobody overwrites anyone. Only the host picks answers in conversations; everyone watches."),
-                ("9  SAVING", "Use the game's own saves. They are always named \"" + (career ? CareerSavePrefix : CampaignSavePrefix) + "...\", once. Any save, even one made mid-battle, can be loaded and played together again."),
+                ("9  SAVING", "Use the game's own saves, in any mode: the mod writes nothing into them. Any save, even one made mid-battle, can be loaded and played together again; the host then assigns the seats and their Mechs (they last until the game closes)."),
                 ("10  IF SOMETHING IS STUCK", "COOP > CHEATS: REPAIR ALL on the ship; WIN MISSION in battle (every objective done, the most the contract pays)."),
             };
         }

@@ -73,3 +73,4 @@ public class CheckOutTests
         Assert.That(CoopRules.SeatOwnsText(2, null, pilot: true), Does.StartWith("This MechWarrior belongs to Player 2,"));
     }
 }
+

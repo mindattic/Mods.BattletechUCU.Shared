@@ -40,6 +40,13 @@ namespace Mods.BattletechUCU.Coop.Patches
         {
             if (_failed || Every.ElapsedMilliseconds < 500) return;
             Every.Restart();
+            Refresh();
+        }
+
+        /// <summary>Host: rebuild the list now and send it when it changed (Tick, and the unattended self test).</summary>
+        internal static void Refresh()
+        {
+            if (_failed) return;
             try
             {
                 CampaignSessionHost host = CampaignSessionHost.Active;

@@ -95,7 +95,7 @@ public class PatchTargetTests
         string[] names = Patches().Select(p => p.patch.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.That(names, Is.EqualTo(new[]
         {
-            "AnyBattleSaveOpensCoopPatch", "CoopHelpPatch", "BindLoadedLancePatch", "CoopSaveNamePatch", "BattleStartPatch",
+            "AnyBattleSaveOpensCoopPatch", "CoopHelpPatch", "BindLoadedLancePatch", "BattleStartPatch",
             "CyclePlayersNamePatch", "CyclePlayersOwnershipPatch", "FixedLanceSplitPatch", "GuestSavePatch",
             "NoWaitOnBattleLoadPatch", "Player2SeatAcceptPatch", "Player2SeatConnectPatch", "Player2SeatRosterPatch",
             "OwnerColorPatch", "ReloadByRolePatch", "SimulatedGuestButtonsPatch",

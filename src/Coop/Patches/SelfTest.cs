@@ -99,21 +99,14 @@ namespace Mods.BattletechUCU.Coop.Patches
                     ? (Result.Pass, "a player who leaves and comes back keeps their seat, colour and Mechs")
                     : (Result.Fail, "seats moved: " + string.Join(",", back.Select(x => x ?? "-").ToArray()));
             });
-            Add("Mech plan in the save", () =>
+            Add("Saves untouched", () =>
             {
-                var sim = game?.Simulation;
-                if (sim?.CompanyTags == null) return (Result.Skip, "load a save first");
-                string tag = CoopRules.PlanTag(LanceSplit.Plan);
-                bool has = tag == null ? !sim.CompanyTags.Any(CoopRules.IsPlanTag) : sim.CompanyTags.Contains(tag);
-                return has ? (Result.Pass, tag == null ? "every Mech the host's: nothing written, the save is plain" : "the next save holds it: " + tag)
-                           : (Result.Fail, "the company's tags don't hold the current plan");
-            });
-            Add("Save names", () =>
-            {
-                bool career = game?.Simulation?.IsCareerMode() == true;
-                string once = CoopRules.CoopSaveName("Campaign Coop: Career Coop: COOP: test", career);
-                string want = (career ? CoopRules.CareerSavePrefix : CoopRules.CampaignSavePrefix) + "test";
-                return once == want ? (Result.Pass, "saves are named \"" + want + "\", once") : (Result.Fail, "got \"" + once + "\"");
+                // Saves stay the game's own, written exactly as the game writes them: no patch of this mod on the save code.
+                var ours = Harmony.GetAllPatchedMethods().Where(m => m.DeclaringType != null && m.DeclaringType.Namespace == "BattleTech.Save.SaveGameStructure")
+                    .Where(m => { var i = Harmony.GetPatchInfo(m); return i != null && i.Prefixes.Concat(i.Postfixes).Concat(i.Transpilers).Any(p => p.owner == CoopCore.HarmonyId); })
+                    .Select(m => m.DeclaringType.Name + "." + m.Name).ToList();
+                return ours.Count == 0 ? (Result.Pass, "the game writes its saves as always; seats and the lance plan stay in memory")
+                                       : (Result.Fail, "the mod patches the save code: " + string.Join(", ", ours.ToArray()));
             });
             Add("Friend gets every ship screen", () =>
             {

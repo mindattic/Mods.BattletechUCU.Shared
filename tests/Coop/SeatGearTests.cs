@@ -2,7 +2,7 @@ using System.Linq;
 using Mods.BattletechUCU.Coop;
 using NUnit.Framework;
 
-/// <summary>SeatGear: a seat owns bay Mechs and MechWarriors, kept in the save, and the lance follows them.</summary>
+/// <summary>SeatGear: a seat owns bay Mechs and MechWarriors, and the lance follows them. The tag form (Tags/ReadTags) is no longer written to saves.</summary>
 public class SeatGearTests
 {
     [Test]
