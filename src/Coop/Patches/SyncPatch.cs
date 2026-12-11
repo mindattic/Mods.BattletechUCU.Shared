@@ -122,6 +122,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 Log.Info("the host is at the main menu; waiting in the session");
                 return true;
             }
+            if (SkirmishTeams.Receive(payload)) return true;
             Dictionary<string, int> seats = CoopRules.DecodeSeats(payload);
             if (seats != null)
             {

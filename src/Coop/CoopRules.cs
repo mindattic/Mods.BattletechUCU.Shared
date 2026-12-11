@@ -157,6 +157,44 @@ namespace Mods.BattletechUCU.Coop
                 .OrderBy(c => c.Value)
                 .Select(c => c.Key + ":" + c.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray());
 
+        /// <summary>Skirmish (SkirmishCoop, owner 2026-12-10): the host puts each of the four seats on a team. Two player
+        /// teams; a seat's team is 1 or 2. All on Team 1 is co-op against the AI; any split is player against player.</summary>
+        public const int SkirmishTeams = 2;
+
+        /// <summary>A seat's team (1 or 2) from the plan; anything unknown or out of range is Team 1.</summary>
+        public static int TeamOf(int[] teamBySeat, int seat) =>
+            teamBySeat != null && seat >= 1 && seat < teamBySeat.Length && teamBySeat[seat] >= 1 && teamBySeat[seat] <= SkirmishTeams ? teamBySeat[seat] : 1;
+
+        /// <summary>A new plan: every seat on Team 1 (co-op against the AI, as Skirmish co-op plays now).</summary>
+        public static int[] NewTeamPlan() => Enumerable.Repeat(1, LanceSplit.MaxPlayers + 1).ToArray();
+
+        /// <summary>The team plan for the guests: "ccoop|teams|v1|1,2,1,2" (seats 1-4 in order).</summary>
+        public static string EncodeTeams(int[] teamBySeat) =>
+            SyncPrefix + "teams|v1|" + string.Join(",", Enumerable.Range(1, LanceSplit.MaxPlayers).Select(s => TeamOf(teamBySeat, s).ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray());
+
+        /// <summary>The plan in a teams message, or null if it isn't one. Bad or missing entries are Team 1.</summary>
+        public static int[] DecodeTeams(string payload)
+        {
+            const string head = SyncPrefix + "teams|v1|";
+            if (payload == null || !payload.StartsWith(head, StringComparison.Ordinal)) return null;
+            int[] plan = NewTeamPlan();
+            string[] parts = payload.Substring(head.Length).Split(',');
+            for (int s = 1; s <= LanceSplit.MaxPlayers && s - 1 < parts.Length; s++)
+                if (int.TryParse(parts[s - 1], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int t) && t >= 1 && t <= SkirmishTeams) plan[s] = t;
+            return plan;
+        }
+
+        /// <summary>What the plan means for the seats that have a player: co-op against the AI, or who plays whom.</summary>
+        public static string SkirmishTeamsText(int[] teamBySeat, IEnumerable<int> seated)
+        {
+            var seats = (seated ?? Enumerable.Empty<int>()).Where(s => s >= 1 && s <= LanceSplit.MaxPlayers).Distinct().OrderBy(s => s).ToList();
+            if (seats.Count == 0) return "No players seated yet.";
+            var byTeam = seats.GroupBy(s => TeamOf(teamBySeat, s)).OrderBy(g => g.Key).ToList();
+            string Names(IEnumerable<int> g) => string.Join(", ", g.Select(s => "Player " + s).ToArray());
+            if (byTeam.Count == 1) return "CO-OP: " + Names(byTeam[0]) + " together against the AI.";
+            return "PVP: Team 1 (" + Names(byTeam[0]) + ") against Team 2 (" + Names(byTeam[1]) + ").";
+        }
+
         /// <summary>The seats in a seats message, or null if it isn't one. Bad entries are skipped.</summary>
         public static Dictionary<string, int> DecodeSeats(string payload)
         {

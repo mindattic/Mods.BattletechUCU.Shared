@@ -39,6 +39,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 if (!force && payload == _lastSent) return;
                 _lastSent = payload;
                 foreach (NetworkSession s in FixedLanceSplitPatch.Clients(host)) CoopSync.Send(s, payload);
+                SkirmishTeams.Broadcast(); // a guest who just joined gets the Skirmish teams too
                 CoopMenu.PlayersChanged();
                 Log.Info("players: " + Describe());
             }

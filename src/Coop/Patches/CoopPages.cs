@@ -175,6 +175,26 @@ namespace Mods.BattletechUCU.Coop.Patches
                 if (unseated.Count > 0) seats.Note("Watching without a seat: " + string.Join(", ", unseated.Select(p => p.Name).ToArray()) + " (all four seats are taken).");
             }
 
+            // Skirmish teams (SkirmishCoop only): the host puts each seat on Team 1 or Team 2.
+            if (ModFlags.On(ModFlags.SkirmishCoop) && (InSession || CoopCore.Settings.ImpersonatePlayer))
+            {
+                var teams = new Page { Title = "TEAMS" };
+                pages.Add(teams);
+                teams.Section("SKIRMISH TEAMS", Host ? "put each seat on a team; all on Team 1 is co-op against the AI" : "the host picks the teams");
+                var seated = new List<int>();
+                for (int seat = 1; seat <= LanceSplit.MaxPlayers; seat++)
+                {
+                    SeatInfo info = SeatAt(seat, players);
+                    if (info.Here || seat == 1) seated.Add(seat);
+                    int s = seat;
+                    Item row = teams.Row("<b>PLAYER " + seat + "</b>   " + SeatName(info), null, CoopRules.DefaultColour(seat - 1));
+                    row.ChoiceShare = 0.33f;
+                    row.Controls.Add(Choice(new[] { "TEAM 1", "TEAM 2" }, SkirmishTeams.TeamOf(seat) - 1, i => CoopRules.DefaultColour(i), i => SkirmishTeams.Set(s, i + 1), Host));
+                }
+                teams.Note(CoopRules.SkirmishTeamsText(SkirmishTeams.Plan, seated));
+                teams.Note("Teams are kept for now: a skirmish still starts as co-op against the AI until team battles are built (SkirmishCoop docs\\design.md).");
+            }
+
             if (Host)
             {
                 var invite = new Page { Title = "INVITE" };
