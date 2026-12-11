@@ -9,11 +9,12 @@ The code every **BattletechUCU** mod for [BATTLETECH UCU](https://github.com/BAT
 | [CampaignCoop](https://github.com/mindattic/Mods.BattletechUCU.CampaignCoop) | Campaign co-op for up to four players | Common, Coop |
 | [CareerCoop](https://github.com/mindattic/Mods.BattletechUCU.CareerCoop) | Career co-op for up to four players | Common, Coop |
 | [BattleLog](https://github.com/mindattic/Mods.BattletechUCU.BattleLog) | Every shot, hit chance, location, damage and move at the lower left | Common |
-| [SkirmishCoop](https://github.com/mindattic/Mods.BattletechUCU.SkirmishCoop) | Skirmish for a party, members assigned to any team (planned) | Common |
+| [SkirmishCoop](https://github.com/mindattic/Mods.BattletechUCU.SkirmishCoop) | Skirmish for the co-op party, everyone against the AI (team battles planned) | Common |
 | [Armory](https://github.com/mindattic/Mods.BattletechUCU.Armory) | 64 new weapons (tabletop BattleTech and MechWarrior 5) in the stores | Common |
-| [ClanMechs](https://github.com/mindattic/Mods.BattletechUCU.ClanMechs) | Mechs from your other installed Mech mods (Clan Mechs above all) as enemies, salvage and store stock (planned) | Common |
+| [ISMechs](https://github.com/mindattic/Mods.BattletechUCU.ISMechs) | Inner Sphere Mechs from the big Mech packs, imported on your PC by [MechImport](https://github.com/mindattic/Mods.BattletechUCU.Mechs) | Common |
+| [ClanMechs](https://github.com/mindattic/Mods.BattletechUCU.ClanMechs) | Clan Mechs from the big Mech packs, imported on your PC by [MechImport](https://github.com/mindattic/Mods.BattletechUCU.Mechs) | Common |
 
-Players don't install Shared: it is compiled into each mod, so every mod works alone or with any of the others. Together CampaignCoop, CareerCoop and SkirmishCoop replace the game's multiplayer mode by mode: pick any of them. CampaignCoop and CareerCoop replace SeamlessCoop (retired); with both installed they share one co-op core.
+Players don't install Shared: it is compiled into each mod (with ShopAmmo, so every shop that sells a weapon sells its ammo, and the co-op check that every player has the same mods), so every mod works alone or with any of the others. Together CampaignCoop, CareerCoop and SkirmishCoop replace the game's multiplayer mode by mode: pick any of them. CampaignCoop and CareerCoop replace SeamlessCoop (retired); with both installed they share one co-op core.
 
 ## Build a mod
 
@@ -31,3 +32,5 @@ On the owner's PC, `tools\install-ucu-watch.ps1` registers `\MindAttic\Scheduler
 4. **Everything current:** `UcuDeploy` installs any mod whose `main` moved since it was last installed (a merged port, any push), so the game always has the newest dist.
 
 Each step is tried at most three times per release; then (and when pull requests wait) you get a Psst notice. Log: `%LOCALAPPDATA%\MindAttic\BattletechUCU\ucu-watch.log`.
+
+Each released mod's NexusMods page (summary and BBCode description) is in its repo's `nexus/` folder.
