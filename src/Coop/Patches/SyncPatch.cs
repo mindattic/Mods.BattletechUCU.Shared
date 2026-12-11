@@ -45,6 +45,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 To(session, CoopRules.EncodeColours(CoopMenu.ChosenColours));
                 To(session, CoopRules.EncodePlan(LanceSplit.Plan));
                 To(session, LanceSplit.Gear.Encode());
+                CheckOutSync.Welcome(session);
             }
             catch (Exception e) { Log.Error("could not send the co-op hello", e); }
         }
@@ -124,6 +125,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 return true;
             }
             if (SkirmishTeams.Receive(payload)) return true;
+            if (CheckOutSync.Receive(payload)) return true;
             Dictionary<string, int> seats = CoopRules.DecodeSeats(payload);
             if (seats != null)
             {

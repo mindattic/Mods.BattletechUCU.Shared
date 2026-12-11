@@ -75,7 +75,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             if (!_show) return;
             string me = CyclePlayers.ActingId;
             var rows = players.Select((p, i) => (p.Name, CoopMenu.ColourOf(p.Id, i), p.Host, p.Id == me, (IList<int>)CoopMenu.MechsOf(p.Id))).ToList();
-            _rows = CoopRules.PlayersOverlayRows(rows);
+            _rows = CoopRules.PlayersOverlayRows(rows, players.Select(p => CheckOutSync.TextFor(p.Id)).ToList());
         }
 
         void OnGUI()

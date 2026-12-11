@@ -57,6 +57,8 @@ namespace Mods.BattletechUCU.Coop.Patches
             CampaignSessionHost host = CampaignSessionHost.Active;
             if (host != null)
             {
+                string seat = CheckOutSync.SeatRefusal(host, true, id, MechClaimStore.Me(host));
+                if (seat != null) { Refused(seat); return false; }
                 string blocker = For(host).CheckOut(id, MechClaimStore.Me(host), MechClaimStore.Present(host));
                 if (blocker == null) return true;
                 Refused(CoopRules.PilotBusyText(CoopMenu.NameOf(blocker)));
@@ -98,6 +100,8 @@ namespace Mods.BattletechUCU.Coop.Patches
         {
             CampaignSessionHost host = CampaignSessionHost.Active;
             if (host == null) return true;
+            string seat = CheckOutSync.SeatRefusal(host, true, IdOf(p), MechClaimStore.Me(host));
+            if (seat != null) { Refused(seat); return false; }
             string blocker = For(host).BlockerFor(IdOf(p), MechClaimStore.Me(host), MechClaimStore.Present(host));
             if (blocker == null) return true;
             Refused(CoopRules.PilotBusyText(CoopMenu.NameOf(blocker)));
@@ -112,6 +116,8 @@ namespace Mods.BattletechUCU.Coop.Patches
             if (f.Length < 1 || string.IsNullOrEmpty(f[0])) { reason = "malformed request"; return false; }
             PilotCheckouts store = For(host);
             if (op == "pilot-in") { store.CheckIn(f[0], playerId); return true; }
+            string seat = CheckOutSync.SeatRefusal(host, true, f[0], playerId);
+            if (seat != null) { reason = seat; return false; }
             string blocker = store.CheckOut(f[0], playerId, MechClaimStore.Present(host));
             if (blocker == null) { Log.Info("pilot " + f[0] + " checked out by " + CoopMenu.NameOf(playerId)); return true; }
             reason = CoopRules.PilotBusyText(CoopMenu.NameOf(blocker));
@@ -122,6 +128,13 @@ namespace Mods.BattletechUCU.Coop.Patches
         internal static bool GuestRequestAllowed(CampaignSessionHost host, NetworkSession session, string id, string args)
         {
             if (!CoopRules.TryReadPilotRequest(args, out _, out string pilotId)) return true;
+            string seat = CheckOutSync.SeatRefusal(host, true, pilotId, session?.PlayerID);
+            if (seat != null)
+            {
+                RefuseRequest.Invoke(host, new object[] { session, id, seat });
+                Log.Info("refused " + CoopMenu.NameOf(session?.PlayerID) + "'s Barracks request: the MechWarrior belongs to another seat");
+                return false;
+            }
             string blocker = For(host).BlockerFor(pilotId, session?.PlayerID, MechClaimStore.Present(host));
             if (blocker == null) return true;
             RefuseRequest.Invoke(host, new object[] { session, id, CoopRules.PilotBusyText(CoopMenu.NameOf(blocker)) });

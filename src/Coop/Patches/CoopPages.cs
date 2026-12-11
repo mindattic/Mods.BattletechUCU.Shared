@@ -71,6 +71,10 @@ namespace Mods.BattletechUCU.Coop.Patches
             Item Add(Item i) { Items.Add(i); return i; }
         }
 
+        /// <summary>A row's detail with a note after it ("AS7-D   CHECKED OUT (Ryan)"); either may be missing.</summary>
+        static string Note(string detail, string note) =>
+            string.IsNullOrEmpty(note) ? detail : string.IsNullOrEmpty(detail) ? note : detail + "   " + note;
+
         internal static Control Button(string text, Action click, bool enabled = true, bool primary = false, string confirmId = null, bool closes = false) =>
             new Control { Kind = ControlKind.Button, Text = text, Click = click, Enabled = enabled, Primary = primary, ConfirmId = confirmId, Closes = closes };
         internal static Control Check(bool on, Action click, bool enabled = true) =>
@@ -320,7 +324,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                     if (mech == null || string.IsNullOrEmpty(mech.GUID)) continue;
                     string label = mech.Description?.UIName ?? mech.Name;
                     int seat = LanceSplit.Gear.SeatOf(false, mech.GUID);
-                    bay.Row(label, mech.Chassis?.VariantName, seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
+                    bay.Row(label, Note(mech.Chassis?.VariantName, CheckOutSync.RowNote(false, mech.GUID)), seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
                         .Controls.Add(GearControl(false, mech.GUID, label));
                 }
 
@@ -332,7 +336,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                     string id = p?.pilotDef?.Description?.Id;
                     if (string.IsNullOrEmpty(id)) continue;
                     int seat = LanceSplit.Gear.SeatOf(true, id);
-                    crew.Row(p.Callsign, null, seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
+                    crew.Row(p.Callsign, CheckOutSync.RowNote(true, id), seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
                         .Controls.Add(GearControl(true, id, p.Callsign));
                 }
             }

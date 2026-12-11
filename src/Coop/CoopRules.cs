@@ -434,7 +434,7 @@ namespace Mods.BattletechUCU.Coop
                 + "\u2022 The host loads or starts a " + mode + " save. Friends join with Steam's Invite to Game, on the ship or mid-battle.\n"
                 + "\u2022 Players take seats 1-4 in the order they join; the host can move them. Each seat commands the Mechs it is given in COOP > MECHS; a seat with none watches.\n"
                 + "\u2022 A seat owns Mechs from the bay and MechWarriors (COOP > MECHS > BAY and MECHWARRIORS: the host gives them, a player can TAKE free ones). The save keeps them with the seat, so whoever sits there next carries on.\n"
-                + "\u2022 Everyone has every ship screen. One player at a time works on a Mech or trains a MechWarrior, and parts a build in progress uses stay reserved for it.\n"
+                + "\u2022 Everyone has every ship screen. A seat's Mechs and MechWarriors are changed only by that seat's player. Whoever is working on a Mech or training a MechWarrior has it CHECKED OUT (shown in the PARTY panel), and parts a build in progress uses stay reserved for it.\n"
                 + "\u2022 Everyone sees the conversations and events; only the host answers them.\n"
                 + "\u2022 Saves are the game's own, named \"" + prefix + "...\". Anyone may save.\n"
                 + "\u2022 Load a mode whose co-op mod isn't installed and co-op pauses and hides; the party stays together.");
@@ -452,7 +452,7 @@ namespace Mods.BattletechUCU.Coop
                 ("5  ASSIGN MECHS", "Seats own Mechs, not people. In COOP > MECHS the host picks a seat for each lance Mech: a seat can have any number of Mechs, or none. Whoever sits in a seat commands its Mechs; an empty seat's Mechs are the host's until someone sits there. The plan is kept in the save, so it comes back when the save is loaded."),
                 ("6  SPECTATORS", "A seat with no Mechs is a spectator: they see the battle, the ship, the conversations and the videos, and command nothing until their seat gets a Mech. New players start as spectators."),
                 ("7  CHANGE IT ANY TIME", "Seats and Mechs can be changed whenever you like: COOP is under Esc on the ship and in battle, on the players list at the left edge, and on the main menu under CAMPAIGN or CAREER. On the ship the lance screen follows at once; in battle a Mech changes hands between Mech turns."),
-                ("8  ON THE SHIP", "Everyone has every screen: Mech Bay, Store, Barracks, Engineering, Star Map, contracts. Whoever starts working on a Mech or a MechWarrior has it checked out until they finish; the others wait, so nobody overwrites anyone. Only the host picks answers in conversations; everyone watches."),
+                ("8  ON THE SHIP", "Everyone has every screen: Mech Bay, Store, Barracks, Engineering, Star Map, contracts. A seat's Mechs and MechWarriors are changed only by that seat's player. Whoever is working on a Mech or a MechWarrior has it CHECKED OUT until they finish (the PARTY panel shows it); the others wait, so nobody overwrites anyone. Only the host picks answers in conversations; everyone watches."),
                 ("9  SAVING", "Use the game's own saves. They are always named \"" + (career ? CareerSavePrefix : CampaignSavePrefix) + "...\", once. Any save, even one made mid-battle, can be loaded and played together again."),
                 ("10  IF SOMETHING IS STUCK", "COOP > CHEATS: REPAIR ALL on the ship; WIN MISSION in battle (every objective done, the most the contract pays)."),
             };
@@ -536,15 +536,20 @@ namespace Mods.BattletechUCU.Coop
 
         /// <summary>The corner player list as rows: the "COOP" heading (colour -1), then per player its colour and its text
         /// (name, host/you, Mechs). The list draws each player's colour as a badge (BadgeSide) in front of the text.</summary>
-        public static List<(int colour, string text)> PlayersOverlayRows(IList<(string name, int colour, bool host, bool you, IList<int> mechs)> players)
+        public static List<(int colour, string text)> PlayersOverlayRows(IList<(string name, int colour, bool host, bool you, IList<int> mechs)> players,
+            IList<string> checkedOut = null)
         {
             var rows = new List<(int colour, string text)> { (-1, "<b>COOP</b>") };
-            foreach (var p in players)
+            for (int i = 0; i < players.Count; i++)
             {
+                var p = players[i];
                 string tags = p.host && p.you ? " (host, you)" : p.host ? " (host)" : p.you ? " (you)" : "";
                 string mechs = p.mechs == null || p.mechs.Count == 0 ? Spectating
                     : (p.mechs.Count == 1 ? "Mech " : "Mechs ") + string.Join(", ", p.mechs.Select(m => (m + 1).ToString()).ToArray());
                 rows.Add((DefaultColour(p.colour), (string.IsNullOrEmpty(p.name) ? "Player" : p.name) + tags + "   " + mechs));
+                // What they are working on right now (CheckOuts), on its own line under them.
+                string busy = checkedOut != null && i < checkedOut.Count ? checkedOut[i] : null;
+                if (!string.IsNullOrEmpty(busy)) rows.Add((-1, "      " + busy));
             }
             return rows;
         }
@@ -1246,6 +1251,18 @@ namespace Mods.BattletechUCU.Coop
         public static string PilotBusyText(string who) =>
             (string.IsNullOrEmpty(who) ? "The other player" : who) + " is training this MechWarrior right now. Try again when they confirm or reset.";
 
+        /// <summary>The refusal when a Mech or MechWarrior belongs to another seat (SeatGear.EditBlocked).</summary>
+        public static string SeatOwnsText(int seat, string who, bool pilot) =>
+            "This " + (pilot ? "MechWarrior" : "Mech") + " belongs to Player " + seat + (string.IsNullOrEmpty(who) ? "" : " (" + who + ")") +
+            ", so only they can change it. The host can give it to another seat in COOP > MECHS.";
+
+        /// <summary>A player's check-outs in one line: "CHECKED OUT: Atlas AS7-D, Glitch", or null for none.</summary>
+        public static string CheckedOutText(IEnumerable<string> names)
+        {
+            var list = (names ?? Enumerable.Empty<string>()).Where(n => !string.IsNullOrEmpty(n)).ToList();
+            return list.Count == 0 ? null : "CHECKED OUT: " + string.Join(", ", list.ToArray());
+        }
+
         /// <summary>
         /// Reads which MechWarrior a UCU Barracks request is about: "v1;op;version;pilotId;..." for levelup, dismiss and
         /// customize. False for hire (an applicant, nobody's yet) and anything malformed.
@@ -1320,6 +1337,9 @@ namespace Mods.BattletechUCU.Coop
         readonly Dictionary<string, string> _holder = new Dictionary<string, string>(StringComparer.Ordinal);
 
         public int Count => _holder.Count;
+
+        /// <summary>Every check-out: pilot ID and who has it.</summary>
+        public List<KeyValuePair<string, string>> All() => _holder.ToList();
 
         public string HolderOf(string pilotId) =>
             pilotId != null && _holder.TryGetValue(pilotId, out string who) ? who : null;
@@ -1448,6 +1468,18 @@ namespace Mods.BattletechUCU.Coop
             return (current == 0 && wanted == mySeat) || (current == mySeat && wanted == 0);
         }
 
+        /// <summary>
+        /// Whether a seat's Mech or MechWarrior is closed to a player (owner, 2026-12-11: the host assigns players to
+        /// seats, and each seat's player changes their own Mechs and MechWarriors, so nobody overwrites another's work).
+        /// Unowned gear (ownerSeat 0) is open to all, with check-outs; a seat's own player may always change it. Anyone
+        /// else is kept out while that seat's player is here; when nobody sits in the seat, the host (seat 1) may.
+        /// </summary>
+        public static bool EditBlocked(int ownerSeat, int mySeat, bool ownerPresent)
+        {
+            if (ownerSeat < 1 || ownerSeat > LanceSplit.MaxPlayers || ownerSeat == mySeat) return false;
+            return ownerPresent || mySeat != 1;
+        }
+
         /// <summary>Company tags for the save: one per item, "BattletechUCU_gear_m3_<guid>" or "..._p2_<pilot id>".</summary>
         public List<string> Tags()
         {
@@ -1506,6 +1538,55 @@ namespace Mods.BattletechUCU.Coop
             if (seat < 1 || seat > LanceSplit.MaxPlayers) return false;
             item = (text[0] == 'p', text.Substring(3), seat);
             return true;
+        }
+    }
+
+    /// <summary>
+    /// What each player has checked out right now (owner, 2026-12-11): a Mech open in someone's Mech Lab (UCU's lock) or
+    /// a MechWarrior someone is training (PilotCheckouts). The host's game knows; it sends the list to every guest
+    /// ("ccoop|out|v1|m=<guid>=<player>|p=<pilot id>=<player>", ids escaped), and the PARTY panel and COOP > MECHS show
+    /// "CHECKED OUT" so everyone sees who is working on what.
+    /// </summary>
+    public sealed class CheckOuts
+    {
+        const string WirePrefix = CoopRules.SyncPrefix + "out|v1|";
+        readonly List<(bool pilot, string id, string player)> _items = new List<(bool, string, string)>();
+
+        public CheckOuts() { }
+
+        public CheckOuts(IEnumerable<(bool pilot, string id, string player)> items)
+        {
+            foreach (var it in items ?? Enumerable.Empty<(bool, string, string)>())
+                if (!string.IsNullOrEmpty(it.id) && !string.IsNullOrEmpty(it.player)) _items.Add(it);
+            _items.Sort((a, b) => string.CompareOrdinal((a.pilot ? "p" : "m") + a.id, (b.pilot ? "p" : "m") + b.id));
+        }
+
+        public IList<(bool pilot, string id, string player)> Items => _items.AsReadOnly();
+
+        /// <summary>Who has this Mech (pilot = false) or MechWarrior checked out, or null.</summary>
+        public string HolderOf(bool pilot, string id) =>
+            _items.Where(i => i.pilot == pilot && i.id == id).Select(i => i.player).FirstOrDefault();
+
+        /// <summary>A player's check-outs: Mechs first, then MechWarriors.</summary>
+        public List<(bool pilot, string id)> Of(string player) =>
+            _items.Where(i => i.player == player).OrderBy(i => i.pilot).Select(i => (i.pilot, i.id)).ToList();
+
+        public string Encode() =>
+            WirePrefix + string.Join("|", _items.Select(i => (i.pilot ? "p=" : "m=") + Uri.EscapeDataString(i.id) + "=" + Uri.EscapeDataString(i.player)).ToArray());
+
+        /// <summary>Reads Encode's message; null when the payload isn't one.</summary>
+        public static CheckOuts Decode(string payload)
+        {
+            if (payload == null || !payload.StartsWith(WirePrefix, StringComparison.Ordinal)) return null;
+            var items = new List<(bool, string, string)>();
+            foreach (string part in payload.Substring(WirePrefix.Length).Split('|'))
+            {
+                string[] f = part.Split('=');
+                if (f.Length != 3 || (f[0] != "m" && f[0] != "p")) continue;
+                try { items.Add((f[0] == "p", Uri.UnescapeDataString(f[1]), Uri.UnescapeDataString(f[2]))); }
+                catch (UriFormatException) { }
+            }
+            return new CheckOuts(items);
         }
     }
 

@@ -42,6 +42,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             PlayersOverlay.Ensure();
             SelfTest.Watch(game);
             CoopSync.TickHostMenu(game);
+            CheckOutSync.Tick(game);
             PlanInSave.Tick(game);
             BattleSeats.Tick(game);
             while (Connected.TryDequeue(out string name)) Announce(game, CoopRules.ConnectedText(name, game.Combat != null));

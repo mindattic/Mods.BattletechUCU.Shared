@@ -29,8 +29,11 @@ namespace Mods.BattletechUCU.Coop.Patches
         static CampaignSessionHost _host;
         static readonly PropertyInfo HostIdProp = AccessTools.Property(typeof(CampaignSessionHost), "CMP11HostId");
 
-        /// <summary>Set when HeldByOther refused because of a claim (not UCU's own lock), so callers can say why.</summary>
+        /// <summary>Set when HeldByOther refused because of a claim or a seat (not UCU's own lock), so callers can say why.</summary>
         [ThreadStatic] internal static bool LastRefusalWasClaim;
+
+        /// <summary>The words for that refusal.</summary>
+        [ThreadStatic] internal static string LastRefusalText;
 
         /// <summary>The claims for this session; cleared for a new session (and once a contract runs, with MechClaimsResetEachContract).</summary>
         internal static MechClaims For(CampaignSessionHost host)
@@ -73,6 +76,28 @@ namespace Mods.BattletechUCU.Coop.Patches
         internal static string Blocker(CampaignSessionHost host, string mechGuid, string me) =>
             host == null || !CoopCore.Settings.OneEditorPerMech ? null : For(host).BlockerFor(mechGuid, me ?? "", Present(host));
 
+        /// <summary>
+        /// Why `me` may not change a Mech: it belongs to another seat (CheckOutSync.SeatRefusal), or, for a Mech no seat
+        /// holds, someone else claimed it. Null if `me` may change it. A seat's own player is never held back by a claim.
+        /// </summary>
+        internal static string Refusal(CampaignSessionHost host, string mechGuid, string me, out string blockerName)
+        {
+            blockerName = null;
+            if (host == null) return null;
+            string seat = CheckOutSync.SeatRefusal(host, false, mechGuid, me);
+            if (seat != null)
+            {
+                int owner = LanceSplit.Gear.SeatOf(false, mechGuid);
+                blockerName = "Player " + owner;
+                return seat;
+            }
+            if (LanceSplit.Gear.SeatOf(false, mechGuid) != 0) return null; // me is its seat's player (or the host of an empty seat)
+            string claimant = Blocker(host, mechGuid, me);
+            if (claimant == null) return null;
+            blockerName = CoopMenu.NameOf(claimant);
+            return ClaimedText(host, claimant);
+        }
+
         /// <summary>Records that a player changed a Mech (host side only).</summary>
         internal static void Claim(CampaignSessionHost host, string mechGuid, string playerId, string what)
         {
@@ -98,13 +123,15 @@ namespace Mods.BattletechUCU.Coop.Patches
         static void Postfix(CampaignSessionHost host, string guid, string me, ref string __result)
         {
             MechClaimStore.LastRefusalWasClaim = false;
+            MechClaimStore.LastRefusalText = null;
             if (__result != null) return; // UCU's own lock: someone has it open in the Mech Lab
             try
             {
-                string blocker = MechClaimStore.Blocker(host, guid, MechClaimStore.AsActing(host, me));
-                if (blocker == null) return;
-                __result = CoopMenu.NameOf(blocker);
+                string text = MechClaimStore.Refusal(host, guid, MechClaimStore.AsActing(host, me), out string blocker);
+                if (text == null) return;
+                __result = blocker;
                 MechClaimStore.LastRefusalWasClaim = true;
+                MechClaimStore.LastRefusalText = text;
             }
             catch (Exception e)
             {
@@ -119,12 +146,12 @@ namespace Mods.BattletechUCU.Coop.Patches
     {
         static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("BattleTech.Network.Server.CampaignMechLabHost"), "TryLock");
 
-        static void Prefix() => MechClaimStore.LastRefusalWasClaim = false;
+        static void Prefix() { MechClaimStore.LastRefusalWasClaim = false; MechClaimStore.LastRefusalText = null; }
 
         static void Postfix(CampaignSessionHost host, string holder, string guid, ref string reason, bool __result)
         {
             if (__result || !MechClaimStore.LastRefusalWasClaim) return;
-            try { reason = MechClaimStore.ClaimedText(host, MechClaimStore.Blocker(host, guid, MechClaimStore.AsActing(host, holder))); }
+            try { reason = MechClaimStore.LastRefusalText ?? MechClaimStore.Refusal(host, guid, MechClaimStore.AsActing(host, holder), out _) ?? reason; }
             catch (Exception e) { Log.Error("could not word a Mech claim refusal", e); }
         }
     }
@@ -135,12 +162,12 @@ namespace Mods.BattletechUCU.Coop.Patches
     {
         static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("BattleTech.Network.Server.CampaignMechBayRequests"), "FindMechAt");
 
-        static void Prefix() => MechClaimStore.LastRefusalWasClaim = false;
+        static void Prefix() { MechClaimStore.LastRefusalWasClaim = false; MechClaimStore.LastRefusalText = null; }
 
         static void Postfix(CampaignSessionHost host, string guid, string sender, ref string reason, bool __result)
         {
             if (__result || !MechClaimStore.LastRefusalWasClaim) return;
-            try { reason = MechClaimStore.ClaimedText(host, MechClaimStore.Blocker(host, guid, sender)); }
+            try { reason = MechClaimStore.LastRefusalText ?? MechClaimStore.Refusal(host, guid, sender, out _) ?? reason; }
             catch (Exception e) { Log.Error("could not word a Mech claim refusal", e); }
         }
     }
@@ -160,10 +187,10 @@ namespace Mods.BattletechUCU.Coop.Patches
             {
                 CampaignSessionHost host = CampaignSessionHost.Active;
                 if (host == null || mech == null) return true;
-                string blocker = MechClaimStore.Blocker(host, mech.GUID, MechClaimStore.Me(host));
-                if (blocker == null) return true;
-                CoopHelp.Show("MECH TAKEN", MechClaimStore.ClaimedText(host, blocker));
-                Log.Info("host's " + action + " refused on Mech " + mech.GUID + ": claimed by " + CoopMenu.NameOf(blocker));
+                string text = MechClaimStore.Refusal(host, mech.GUID, MechClaimStore.Me(host), out string blocker);
+                if (text == null) return true;
+                CoopHelp.Show("MECH CHECKED OUT", text);
+                Log.Info("host's " + action + " refused on Mech " + mech.GUID + ": " + blocker + " has it");
                 __result = true;
                 return false;
             }
