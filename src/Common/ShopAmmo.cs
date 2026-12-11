@@ -27,10 +27,25 @@ namespace Mods.BattletechUCU.Shared
                 }
                 var target = AccessTools.Method(typeof(Shop), "OnItemsCollected");
                 if (target == null) { Log.Info("shop ammo: Shop.OnItemsCollected not found; shops are left as the game makes them"); return; }
-                new Harmony("mindattic.Mods.BattletechUCU.ShopAmmo").Patch(target, postfix: new HarmonyMethod(typeof(ShopAmmo), nameof(Collected)));
+                var h = new Harmony("mindattic.Mods.BattletechUCU.ShopAmmo");
+                h.Patch(target, postfix: new HarmonyMethod(typeof(ShopAmmo), nameof(Collected)));
+                // A shop in a loaded save comes back as it was saved, not rebuilt: top it up once its collections are in.
+                var loaded = AccessTools.Method(typeof(Shop), "OnItemCollectionRetrieved");
+                if (loaded != null) h.Patch(loaded, postfix: new HarmonyMethod(typeof(ShopAmmo), nameof(Loaded)));
+                else Log.Info("shop ammo: Shop.OnItemCollectionRetrieved not found; saved shops get ammo at their next restock");
                 Log.Info("shop ammo: every shop that sells a weapon sells its ammo");
             }
             catch (Exception e) { Log.Error("shop ammo: patch failed; shops are left as the game makes them", e); }
+        }
+
+        static void Loaded(Shop __instance)
+        {
+            try
+            {
+                var pending = Traverse.Create(__instance).Field("pendingCollection").GetValue<List<string>>();
+                if (pending == null || pending.Count == 0) Collected(__instance);
+            }
+            catch (Exception e) { Log.Error("shop ammo: could not check a loaded shop", e); }
         }
 
         static void Collected(Shop __instance)
@@ -54,6 +69,7 @@ namespace Mods.BattletechUCU.Shared
                 var add = ShopAmmoRules.BoxesToAdd(weaponCats, boxCats, BoxesByCategory(sim));
                 foreach (var id in add)
                     sim.ItemCollectionResultGen.InsertShopDefItem(new ShopDefItem(id, ShopItemType.AmmunitionBox, 1f, 0, true, false, 0), inv);
+                if (add.Count > 0) Log.Info("shop ammo: " + __instance.ThisShopType + " shop got " + string.Join(", ", add.ToArray()));
             }
             catch (Exception e) { Log.Error("shop ammo: could not add ammo to a shop", e); }
         }

@@ -280,7 +280,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             var row = new Rect(_body.x, _y, _body.width, 56 * s);
             _y += 64 * s;
             float x = row.x;
-            if (item.Colour >= 0) { Square(row, x, item.Colour); x += 34 * s; }
+            if (item.Colour >= 0) x += Badge(row, x, item.Colour, Label);
             float controlsW = 0;
             foreach (Control c in item.Controls)
                 controlsW += c.Kind == ControlKind.Check ? 50 * s : c.Kind == ControlKind.Button ? 280 * s : row.width * item.ChoiceShare + 10 * s;

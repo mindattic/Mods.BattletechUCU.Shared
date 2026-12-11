@@ -534,14 +534,27 @@ namespace Mods.BattletechUCU.Coop.Patches
             float left = 4;
             if (item.Colour >= 0)
             {
+                // The badge (CoopRules.BadgeSide): a square the width of an M in the row's text, with a white border of
+                // one screen pixel (canvas units divided by the canvas scale), then half an M before the text.
                 float[] c = CoopRules.Rgb(item.Colour);
+                float m = _textTemplate.GetPreferredValues("M").x;
+                if (m <= 0) m = _textTemplate.fontSize * 0.8f;
+                Canvas canvas = row.GetComponentInParent<Canvas>();
+                float px = 1f / Mathf.Max(0.01f, canvas != null ? canvas.scaleFactor : 1f);
+                float side = Mathf.Round(CoopRules.BadgeSide(m / px)) * px;
                 RectTransform sq = Box(row, "colour");
                 sq.anchorMin = sq.anchorMax = new Vector2(0, 0.5f);
                 sq.pivot = new Vector2(0, 0.5f);
-                sq.sizeDelta = new Vector2(16, 16);
+                sq.sizeDelta = new Vector2(side, side);
                 sq.anchoredPosition = new Vector2(left, 0);
-                sq.gameObject.AddComponent<Image>().color = new Color(c[0], c[1], c[2], 1);
-                left += 28;
+                sq.gameObject.AddComponent<Image>().color = Color.white;
+                RectTransform fill = Box(sq, "fill");
+                fill.anchorMin = Vector2.zero;
+                fill.anchorMax = Vector2.one;
+                fill.offsetMin = new Vector2(px, px);
+                fill.offsetMax = new Vector2(-px, -px);
+                fill.gameObject.AddComponent<Image>().color = new Color(c[0], c[1], c[2], 1);
+                left += side + CoopRules.BadgeGap(m / px) * px;
             }
 
             // Controls from the right edge, each a fixed width (a seat choice takes its share of the row).
@@ -647,8 +660,8 @@ namespace Mods.BattletechUCU.Coop.Patches
                 foreach (LayoutElement le in b.GetComponents<LayoutElement>()) DestroyImmediate(le);
                 Stretch((RectTransform)b.transform);
                 float[] rgb = CoopRules.Rgb(c.ColourOf == null ? 0 : c.ColourOf(i));
-                string mark = "<color=#" + ColorUtility.ToHtmlStringRGB(new Color(rgb[0], rgb[1], rgb[2])) + ">■</color> ";
-                SetButtonText(b, mark + c.Choices[i].ToUpperInvariant());
+                SetButtonText(b, c.Choices[i].ToUpperInvariant());
+                foreach (LocalizableText label in b.GetComponentsInChildren<LocalizableText>(true)) InlineBadge(label, rgb);
                 if (i == c.Chosen)
                 {
                     if (b is HBSToggle t) t.SetToggled(true);
@@ -663,6 +676,37 @@ namespace Mods.BattletechUCU.Coop.Patches
                 if (!c.Enabled) { var g = b.gameObject.AddComponent<CanvasGroup>(); g.interactable = false; g.blocksRaycasts = false; }
                 else b.OnClicked.AddListener(() => { if (index != c.Chosen) Act(c, index); else _shown = null; });
             }
+        }
+
+        /// <summary>
+        /// A player's badge as the first character of a label (CoopRules.BadgeSide): the label gives up one M plus half an M
+        /// on the left, and the badge, an M-wide square with a 1 px white border, sits in that space right before the text
+        /// (centred labels: just left of the text, wherever it lands).
+        /// </summary>
+        void InlineBadge(LocalizableText label, float[] rgb)
+        {
+            float m = label.GetPreferredValues("M").x;
+            if (m <= 0) m = label.fontSize * 0.8f;
+            Canvas canvas = label.GetComponentInParent<Canvas>();
+            float px = 1f / Mathf.Max(0.01f, canvas != null ? canvas.scaleFactor : 1f);
+            float side = CoopRules.BadgeSide(m / px) * px, gap = CoopRules.BadgeGap(m / px) * px;
+            Vector4 margin = label.margin;
+            label.margin = new Vector4(margin.x + side + gap, margin.y, margin.z, margin.w);
+            RectTransform sq = Box(label.rectTransform, "badge");
+            bool centred = (label.alignment & (TextAlignmentOptions)0x2) != 0; // TMP's horizontal Center flag
+            float textW = label.GetPreferredValues(label.text).x;
+            sq.anchorMin = sq.anchorMax = new Vector2(centred ? 0.5f : 0f, 0.5f);
+            sq.pivot = new Vector2(0, 0.5f);
+            sq.sizeDelta = new Vector2(side, side);
+            // Centred text now centres in the label minus the badge's slot: its left edge is (slot - textW) / 2 from the middle.
+            sq.anchoredPosition = new Vector2(centred ? Mathf.Round(((side + gap) - textW) / 2f / px) * px - side - gap : margin.x, 0);
+            sq.gameObject.AddComponent<Image>().color = Color.white;
+            RectTransform fill = Box(sq, "fill");
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = Vector2.one;
+            fill.offsetMin = new Vector2(px, px);
+            fill.offsetMax = new Vector2(-px, -px);
+            fill.gameObject.AddComponent<Image>().color = new Color(rgb[0], rgb[1], rgb[2], 1);
         }
 
         /// <summary>A control was clicked: ask once more for a risky one, close first if it opens something of the game's, then act.</summary>

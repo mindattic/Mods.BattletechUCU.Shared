@@ -236,12 +236,33 @@ namespace Mods.BattletechUCU.Coop.Patches
             return enabled && GUI.Button(new Rect(row.x, row.y, row.width, row.height), "", GUIStyle.none);
         }
 
-        /// <summary>A player's colour square at x, centred in the row.</summary>
-        internal static void Square(Rect row, float x, int colour)
+        /// <summary>
+        /// A player's colour badge at x, centred in the row (CoopRules.BadgeSide): a square the width of an M in
+        /// <paramref name="text"/>, on whole pixels, with a 1 px white border. Returns the width it takes, gap included, so
+        /// the caller starts its text after it.
+        /// </summary>
+        internal static float Badge(Rect row, float x, int colour, GUIStyle text)
         {
-            float size = 18 * Scale;
+            float m = MWidth(text);
+            int side = CoopRules.BadgeSide(m);
+            float px = Mathf.Round(x), py = Mathf.Round(row.y + (row.height - side) / 2f);
+            Box(new Rect(px, py, side, side), Color.white);
             float[] c = CoopRules.Rgb(colour);
-            Box(new Rect(x, row.y + (row.height - size) / 2, size, size), new Color(c[0], c[1], c[2], 1f));
+            Box(new Rect(px + 1, py + 1, side - 2, side - 2), new Color(c[0], c[1], c[2], 1f));
+            return side + CoopRules.BadgeGap(m);
+        }
+
+        /// <summary>The width in pixels of the letter M in a style's font and size.</summary>
+        internal static float MWidth(GUIStyle style)
+        {
+            Font f = style.font != null ? style.font : GUI.skin.font;
+            int size = style.fontSize > 0 ? style.fontSize : (f != null ? f.fontSize : 14);
+            if (f != null)
+            {
+                f.RequestCharactersInTexture("M", size, style.fontStyle);
+                if (f.GetCharacterInfo('M', out CharacterInfo ci, size, style.fontStyle) && ci.advance > 0) return ci.advance;
+            }
+            return Mathf.Max(6, style.CalcSize(new GUIContent("M")).x - style.padding.horizontal);
         }
     }
 }

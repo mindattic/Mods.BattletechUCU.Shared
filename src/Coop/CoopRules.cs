@@ -530,18 +530,33 @@ namespace Mods.BattletechUCU.Coop
             enabled && inSession && !loading && players >= 2; // inGame kept for callers: the list shows at the main menu too, while the party waits there
 
         /// <summary>The corner player list's text (IMGUI rich text): a coloured square, the name, host/you, their Mechs.</summary>
-        public static string PlayersOverlayText(IList<(string name, int colour, bool host, bool you, IList<int> mechs)> players)
+        public static string PlayersOverlayText(IList<(string name, int colour, bool host, bool you, IList<int> mechs)> players) =>
+            string.Join("\n", PlayersOverlayRows(players).Select(r => r.colour < 0 ? r.text : "<color=#" + ColourHex[DefaultColour(r.colour)] + ">\u25A0</color> " + r.text).ToArray());
+
+        /// <summary>The corner player list as rows: the "COOP" heading (colour -1), then per player its colour and its text
+        /// (name, host/you, Mechs). The list draws each player's colour as a badge (BadgeSide) in front of the text.</summary>
+        public static List<(int colour, string text)> PlayersOverlayRows(IList<(string name, int colour, bool host, bool you, IList<int> mechs)> players)
         {
-            var lines = new List<string> { "<b>COOP</b>" };
+            var rows = new List<(int colour, string text)> { (-1, "<b>COOP</b>") };
             foreach (var p in players)
             {
                 string tags = p.host && p.you ? " (host, you)" : p.host ? " (host)" : p.you ? " (you)" : "";
                 string mechs = p.mechs == null || p.mechs.Count == 0 ? Spectating
                     : (p.mechs.Count == 1 ? "Mech " : "Mechs ") + string.Join(", ", p.mechs.Select(m => (m + 1).ToString()).ToArray());
-                lines.Add("<color=#" + ColourHex[DefaultColour(p.colour)] + ">\u25A0</color> " + (string.IsNullOrEmpty(p.name) ? "Player" : p.name) + tags + "   " + mechs);
+                rows.Add((DefaultColour(p.colour), (string.IsNullOrEmpty(p.name) ? "Player" : p.name) + tags + "   " + mechs));
             }
-            return string.Join("\n", lines.ToArray());
+            return rows;
         }
+
+        /// <summary>
+        /// A player's colour badge (owner, 2026-12-10): a perfect square as wide as the letter M in the text beside it, in
+        /// whole pixels, with a 1 px white border, then a gap of half an M before the text. It takes its own space, so it
+        /// never overlaps the text or anything else. <paramref name="mWidth"/> is the M's width in pixels.
+        /// </summary>
+        public static int BadgeSide(float mWidth) => Math.Max(6, (int)Math.Round(mWidth));
+
+        /// <summary>The space after a badge, before its text: half an M, at least 3 px.</summary>
+        public static int BadgeGap(float mWidth) => Math.Max(3, (int)Math.Round(mWidth * 0.5f));
 
         /// <summary>A player in the session, as the Cooperative menu lists them.</summary>
         public sealed class SessionPlayer

@@ -45,7 +45,7 @@ namespace Mods.BattletechUCU.Coop.Patches
         }
 
         GUIStyle _style;
-        GUIContent _content = new GUIContent("");
+        List<(int colour, string text)> _rows = new List<(int colour, string text)>();
         bool _show;
         float _refreshAt;
 
@@ -60,7 +60,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             if (!_show) return;
             string me = CyclePlayers.ActingId;
             var rows = players.Select((p, i) => (p.Name, CoopMenu.ColourOf(p.Id, i), p.Host, p.Id == me, (IList<int>)CoopMenu.MechsOf(p.Id))).ToList();
-            _content = new GUIContent(CoopRules.PlayersOverlayText(rows));
+            _rows = CoopRules.PlayersOverlayRows(rows);
         }
 
         const string PrefX = "Mods.BattletechUCU.Coop.PlayersX", PrefY = "Mods.BattletechUCU.Coop.PlayersY";
@@ -134,14 +134,21 @@ namespace Mods.BattletechUCU.Coop.Patches
                 int font = Mathf.Clamp(Screen.height / 75, 12, 22);
                 if (_style == null || _style.font != CoopLook.Label.font || _style.fontSize != font)
                 {
-                    _style = new GUIStyle(CoopLook.Label) { alignment = TextAnchor.UpperLeft, fontSize = font, padding = new RectOffset(10, 10, 6, 6) };
+                    _style = new GUIStyle(CoopLook.Label) { alignment = TextAnchor.MiddleLeft, fontSize = font, padding = new RectOffset(0, 0, 0, 0), wordWrap = false };
                     _handle = new GUIStyle(CoopLook.MutedLine) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(font * 0.8f) };
                     _button = new GUIStyle(CoopLook.Button) { fontSize = Mathf.RoundToInt(font * 0.85f) };
                 }
 
                 CombatGameState combat = UnityGameInstance.BattleTechGame?.Combat;
                 bool switcher = combat != null && CyclePlayers.Active(combat);
-                Vector2 size = _style.CalcSize(_content);
+                // Each row: a player's badge (CoopLook.Badge: an M-wide square, 1 px white border) in its own space, then
+                // the text, so the badge never sits on the letters.
+                float rowH = Mathf.Ceil(_style.CalcSize(new GUIContent("M")).y);
+                float badgeW = CoopRules.BadgeSide(CoopLook.MWidth(_style)) + CoopRules.BadgeGap(CoopLook.MWidth(_style));
+                const float padX = 10, padY = 6;
+                float textW = 0;
+                foreach (var r in _rows) textW = Mathf.Max(textW, (r.colour >= 0 ? badgeW : 0) + _style.CalcSize(new GUIContent(r.text)).x);
+                Vector2 size = new Vector2(Mathf.Ceil(textW) + 2 * padX, _rows.Count * rowH + 2 * padY);
                 float handleH = font * 1.3f, buttonH = font * 1.9f, gap = 4f;
                 float width = Mathf.Max(size.x, font * (switcher ? 17f : 8f));
                 float height = handleH + size.y + gap + buttonH;
@@ -170,7 +177,15 @@ namespace Mods.BattletechUCU.Coop.Patches
 
                 CoopLook.Box(list, CoopLook.Panel);
                 CoopLook.Outline(list, CoopLook.Line, 1);
-                GUI.Label(list, _content, _style);
+                float y = list.y + padY;
+                foreach (var r in _rows)
+                {
+                    float x = list.x + padX;
+                    var line = new Rect(x, y, list.xMax - padX - x, rowH);
+                    if (r.colour >= 0) x += CoopLook.Badge(line, x, r.colour, _style);
+                    GUI.Label(new Rect(x, y, list.xMax - padX - x, rowH), r.text, _style);
+                    y += rowH;
+                }
 
                 // The buttons: COOP opens the window; in the solo test's battles, switch who you command.
                 float bw = switcher ? (width - gap) * 0.38f : width;
