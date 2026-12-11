@@ -25,22 +25,22 @@ if (Test-Path (Join-Path $ModDir 'tests')) {
 } else {
     # A mod with neither (Weapons, SkirmishCoop for now): its package is checked. The co-op tests don't apply to it.
     $name = $csproj.BaseName
-    $short = $name.Substring($name.LastIndexOf('.') + 1)
+    $folder = "$name.$((Get-Content -LiteralPath (Join-Path $ModDir 'TARGET_VERSION.txt') -TotalCount 1).Trim())"  # the zip and the folder in it
     $problems = @()
     $version = (Get-Content -LiteralPath (Join-Path $ModDir 'TARGET_VERSION.txt') -TotalCount 1).Trim()
     $modJson = Get-Content -LiteralPath (Join-Path $ModDir 'mod.json') -Raw | ConvertFrom-Json
     if ($modJson.Version -ne $version) { $problems += "mod.json Version $($modJson.Version) is not TARGET_VERSION $version" }
     if ($modJson.Name -ne $name) { $problems += "mod.json Name $($modJson.Name) is not $name" }
     $zips = @(Get-ChildItem -LiteralPath (Join-Path $ModDir 'dist') -Filter *.zip -ErrorAction SilentlyContinue | ForEach-Object Name)
-    if (($zips -join ',') -ne "$short.$version.zip") { $problems += "dist holds '$($zips -join ', ')', expected only $short.$version.zip" }
+    if (($zips -join ',') -ne "$folder.zip") { $problems += "dist holds '$($zips -join ', ')', expected only $folder.zip" }
     else {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
-        $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $ModDir "dist\$short.$version.zip"))
+        $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $ModDir "dist\$folder.zip"))
         try { $entries = @($zip.Entries | ForEach-Object FullName) } finally { $zip.Dispose() }
-        foreach ($need in "$name/$name.dll", "$name/mod.json") { if ($entries -notcontains $need) { $problems += "the zip has no $need" } }
-        if (@($entries | Where-Object { -not $_.StartsWith("$name/") }).Count) { $problems += "the zip has files outside $name/" }
+        foreach ($need in "$folder/$name.dll", "$folder/mod.json") { if ($entries -notcontains $need) { $problems += "the zip has no $need" } }
+        if (@($entries | Where-Object { -not $_.StartsWith("$folder/") }).Count) { $problems += "the zip has files outside $folder/" }
     }
     if ($problems.Count) { $problems | ForEach-Object { Write-Host "FAIL $name package: $_" }; $code = 1 }
-    else { Write-Host "Passed! $name package: $short.$version.zip holds $name.dll and mod.json at version $version"; $code = 0 }
+    else { Write-Host "Passed! $name package: $folder.zip holds $folder/$name.dll and mod.json at version $version"; $code = 0 }
 }
 exit $code

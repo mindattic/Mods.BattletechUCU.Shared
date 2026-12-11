@@ -1156,6 +1156,17 @@ namespace Mods.BattletechUCU.Coop
                    "Mech model folders (CAB-...) come from BattletechModders on GitHub. Then restart the game.";
         }
 
+        /// <summary>
+        /// A BattletechUCU mod's name from its game folder, the Mods.BattletechUCU. prefix already taken off: the folder is
+        /// named by the mod and the UCU release (owner, 2026-12-11: "BattleMechs.2.4.6-5B"); an older install has no release.
+        /// </summary>
+        public static string ModFolderName(string folder)
+        {
+            if (string.IsNullOrEmpty(folder)) return folder ?? "";
+            var m = System.Text.RegularExpressions.Regex.Match(folder, @"^(.+?)\.\d+\.\d+\.\d+-\w+$");
+            return m.Success ? m.Groups[1].Value : folder;
+        }
+
         /// <summary>A Community Asset Bundle folder in Mods (the imported Mechs' models), as the mod check lists it.</summary>
         public static bool IsModelFolder(string name) => name != null && name.StartsWith("CAB-", StringComparison.OrdinalIgnoreCase);
 

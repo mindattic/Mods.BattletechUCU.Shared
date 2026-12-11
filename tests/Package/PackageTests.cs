@@ -112,20 +112,21 @@ public class PackageTests
     public void ReleaseZipMatchesThisBuild()
     {
         string version = Top(ModJson, "Version");
-        // Named by the UCU release: mod.json "2.4.3-5B" ships as CampaignCoop.2.4.3-5B.zip, and is dist\'s only file.
-        string name = GameFiles.ModName, zipName = GameFiles.ShortName + "." + version + ".zip";
+        // Named by the repo and the UCU release (owner, 2026-12-11): mod.json "2.4.6-5B" ships as
+        // Mods.BattletechUCU.CampaignCoop.2.4.6-5B.zip holding the folder Mods.BattletechUCU.CampaignCoop.2.4.6-5B, dist\'s only file.
+        string name = GameFiles.ModName, folder = name + "." + version, zipName = folder + ".zip";
         string zip = Path.Combine(Root, "dist", zipName);
         if (!File.Exists(zip)) Assert.Fail("dist\\" + zipName + " is missing: every build writes it (Shared build\\Mod.targets, target Package)");
         Assert.That(Directory.GetFiles(Path.Combine(Root, "dist")).Select(Path.GetFileName), Is.EqualTo(new[] { zipName }), "dist holds only this release's zip");
         using var archive = ZipFile.OpenRead(zip);
         var names = archive.Entries.Select(e => e.FullName).ToArray();
-        Assert.That(names, Does.Contain(name + "/" + name + ".dll"));
-        Assert.That(names, Does.Contain(name + "/mod.json"));
-        Assert.That(names.All(n => n.StartsWith(name + "/", StringComparison.Ordinal)), Is.True, "everything sits in the mod's folder");
-        using (var r = new StreamReader(archive.GetEntry(name + "/mod.json").Open()))
+        Assert.That(names, Does.Contain(folder + "/" + name + ".dll"));
+        Assert.That(names, Does.Contain(folder + "/mod.json"));
+        Assert.That(names.All(n => n.StartsWith(folder + "/", StringComparison.Ordinal)), Is.True, "everything sits in the mod's folder");
+        using (var r = new StreamReader(archive.GetEntry(folder + "/mod.json").Open()))
             Assert.That(r.ReadToEnd(), Is.EqualTo(ModJson), "zip mod.json differs from the repo's");
         using var ms = new MemoryStream();
-        using (var s = archive.GetEntry(name + "/" + name + ".dll").Open()) s.CopyTo(ms);
+        using (var s = archive.GetEntry(folder + "/" + name + ".dll").Open()) s.CopyTo(ms);
         // Not byte-for-byte (a build on another PC embeds other paths): same version and the same code shape.
         ms.Position = 0;
         ModuleDefinition zipped = ModuleDefinition.ReadModule(ms), built = ModuleDefinition.ReadModule(GameFiles.ModDll);

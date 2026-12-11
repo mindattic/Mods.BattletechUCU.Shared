@@ -38,7 +38,7 @@ namespace Mods.BattletechUCU.Coop
                                 string json = Path.Combine(dir, "mod.json");
                                 if (!File.Exists(json)) continue;
                                 Match v = VersionField.Match(File.ReadAllText(json));
-                                var entry = new CoopRules.ModEntry { Name = Path.GetFileName(dir).Substring(Prefix.Length), Version = v.Success ? v.Groups[1].Value : "" };
+                                var entry = new CoopRules.ModEntry { Name = CoopRules.ModFolderName(Path.GetFileName(dir).Substring(Prefix.Length)), Version = v.Success ? v.Groups[1].Value : "" };
                                 string mechs = Path.Combine(Path.Combine(dir, "imported"), "mech");
                                 if (Directory.Exists(mechs))
                                 {

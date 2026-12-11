@@ -9,8 +9,9 @@
 
     Builds against the player's own UCU install; no game DLL is ever committed.
       dotnet build -p:GameDir="D:\Games\Steam\steamapps\common\BATTLETECH-UCU"
-      -t:Deploy also installs into <GameDir>\Mods\<ModName> (build.ps1, "/deploy").
-    Every build writes the mod zip, dist\<Mod>.<UCU release>.zip, and removes any other zip there.
+      -t:Deploy also installs into <GameDir>\Mods\<ModName>.<UCU release> (build.ps1, "/deploy").
+    Every build writes the mod zip, dist\<ModName>.<UCU release>.zip holding the folder <ModName>.<UCU release> (owner,
+    2026-12-11: the repo's name and the release, for the zip and the folder in it), and removes any other zip there.
     The version is always the UCU release: the first line of the mod's TARGET_VERSION.txt.
   -->
   <PropertyGroup>
@@ -70,13 +71,14 @@
     <Compile Include="$(SharedDir)\src\Coop\**\*.cs" Link="Shared\Coop\%(RecursiveDir)%(Filename)%(Extension)" Condition="$([System.String]::Copy(';$(SharedParts);').Contains(';Coop;'))" />
   </ItemGroup>
 
-  <!-- Hard rule: every build puts the mod zip in dist\ (<ModName>\{dll, mod.json}), named by the UCU release. Older zips
-       in dist\ are removed so only the current one is there. -->
+  <!-- Hard rule: every build puts the mod zip in dist\: <ModName>.<UCU release>.zip holding <ModName>.<UCU release>\{dll,
+       mod.json, data}. Older zips in dist\ are removed so only the current one is there. -->
   <Target Name="Package" AfterTargets="Build">
     <PropertyGroup>
       <DistDir>$(MSBuildProjectDirectory)\dist</DistDir>
       <PackageStage>$(BaseIntermediateOutputPath)package</PackageStage>
-      <PackageZip>$(DistDir)\$(ModShortName).$(UcuRelease).zip</PackageZip>
+      <PackageZip>$(DistDir)\$(ModName).$(UcuRelease).zip</PackageZip>
+      <PackageFolder>$(ModName).$(UcuRelease)</PackageFolder>
     </PropertyGroup>
     <ItemGroup>
       <OldZips Include="$(DistDir)\*.zip" />
@@ -86,19 +88,21 @@
       <ModData Include="$(MSBuildProjectDirectory)\data\**\*" Exclude="$(MSBuildProjectDirectory)\data\**\*.csv" />
     </ItemGroup>
     <RemoveDir Directories="$(PackageStage)" />
-    <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(PackageStage)\$(ModName)" />
-    <Copy SourceFiles="@(ModData)" DestinationFiles="@(ModData->'$(PackageStage)\$(ModName)\data\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(PackageStage)\$(PackageFolder)" />
+    <Copy SourceFiles="@(ModData)" DestinationFiles="@(ModData->'$(PackageStage)\$(PackageFolder)\data\%(RecursiveDir)%(Filename)%(Extension)')" />
     <Delete Files="@(OldZips)" />
     <MakeDir Directories="$(DistDir)" />
     <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackageZip)" Overwrite="true" />
     <Message Importance="high" Text="Mod zip: $(PackageZip)" />
   </Target>
 
-  <!-- Deploy: clears the old version out of <GameDir>\Mods\<ModName> (ModTek's modstate.json and the player's imported\ are kept), removes the
-       mod's earlier folders (OldModFolders), then installs the new one. -->
+  <!-- Deploy: installs into <GameDir>\Mods\<ModName>.<UCU release>. Every other folder of the mod (<ModName>, <ModName>.<an
+       older release>) hands its player data (ModTek's modstate.json, imported\) to the new folder and is removed, so the
+       game never loads the mod twice (tools\adopt-mod-folders.ps1); so are the mod's earlier names (OldModFolders). A
+       reinstall of the same release clears its folder except that data. -->
   <Target Name="Deploy" DependsOnTargets="Build">
     <PropertyGroup>
-      <ModInstallDir>$(GameDir)\Mods\$(ModName)</ModInstallDir>
+      <ModInstallDir>$(GameDir)\Mods\$(ModName).$(UcuRelease)</ModInstallDir>
     </PropertyGroup>
     <ItemGroup>
       <DeployFiles Include="$(OutDir)$(ModName).dll;$(OutDir)$(ModName).pdb;$(OutDir)mod.json" />
@@ -109,6 +113,7 @@
       <OldModFolder Include="$(OldModFolders)" />
     </ItemGroup>
     <RemoveDir Directories="$(GameDir)\Mods\%(OldModFolder.Identity)" Condition="'@(OldModFolder)' != '' And Exists('$(GameDir)\Mods\%(OldModFolder.Identity)')" />
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(SharedDir)\tools\adopt-mod-folders.ps1&quot; -ModsDir &quot;$(GameDir)\Mods&quot; -ModName &quot;$(ModName)&quot; -Keep &quot;$(ModName).$(UcuRelease)&quot;" />
     <Delete Files="@(OldInstall)" />
     <RemoveDir Directories="@(OldInstallDirs)" />
     <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(ModInstallDir)" Condition="Exists('%(FullPath)')" />

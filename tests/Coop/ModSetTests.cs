@@ -23,6 +23,15 @@ namespace Mods.BattletechUCU.Shared.Tests
         }
 
         [Test]
+        public void AModsNameComesFromItsFolderWithOrWithoutTheRelease()
+        {
+            Assert.That(CoopRules.ModFolderName("BattleMechs.2.4.6-5B"), Is.EqualTo("BattleMechs"));
+            Assert.That(CoopRules.ModFolderName("CampaignCoop.2.4.10-5B"), Is.EqualTo("CampaignCoop"));
+            Assert.That(CoopRules.ModFolderName("BattleMechs"), Is.EqualTo("BattleMechs"), "an install from before the release was in the folder");
+            Assert.That(CoopRules.ModFolderName("Some.Thing"), Is.EqualTo("Some.Thing"));
+        }
+
+        [Test]
         public void TheSameModsSayNothing()
         {
             var a = new List<CoopRules.ModEntry> { M("BattleMechs", "v", 5, "h"), M("Weapons", "v") };

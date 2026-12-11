@@ -17,7 +17,7 @@ Players don't install Shared: it is compiled into each mod (with ShopAmmo, so ev
 
 ## Build a mod
 
-Put Shared beside the mod's folder (each mod's `build.ps1` clones it there if missing) and run the mod's `build.ps1`: it builds against your UCU (`-GameDir`), writes `dist\<Mod>.<UCU release>.zip`, and installs into `BATTLETECH-UCU\Mods\Mods.BattletechUCU.<Mod>`. `test.ps1` here builds and tests every mod.
+Put Shared beside the mod's folder (each mod's `build.ps1` clones it there if missing) and run the mod's `build.ps1`: it builds against your UCU (`-GameDir`), writes `dist\<ModName>.<UCU release>.zip`, and installs into `BATTLETECH-UCU\Mods\Mods.BattletechUCU.<Mod>`. `test.ps1` here builds and tests every mod.
 
 A new mod: a csproj that sets `ModName` and imports `build\Mod.targets`, a `TARGET_VERSION.txt`, a mod.json, `build.ps1`/`test.ps1` from `tools\mod-*.ps1.template`, and a line in `tools\mods.json`.
 

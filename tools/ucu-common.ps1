@@ -135,10 +135,16 @@ function Invoke-ModTests($Repo, [string]$GameDir, [string]$Log) {
     $LASTEXITCODE -eq 0
 }
 
-# The version in a mod's installed mod.json (<GameDir>\Mods\<repo>\mod.json), or $null when it isn't installed.
+# The version in a mod's installed mod.json (<GameDir>\Mods\<repo>.<UCU release>\mod.json, or an older install's
+# <GameDir>\Mods\<repo>\mod.json), or $null when it isn't installed. More than one folder: the newest.
 function Get-DeployedVersion([string]$GameDir, [string]$Name) {
-    $json = Join-Path $GameDir "Mods\$Name\mod.json"
-    if (-not (Test-Path -LiteralPath $json)) { return $null }
+    $mods = Join-Path $GameDir 'Mods'
+    if (-not (Test-Path -LiteralPath $mods)) { return $null }
+    $escaped = [regex]::Escape($Name)
+    $dir = Get-ChildItem -LiteralPath $mods -Directory | Where-Object { $_.Name -match "^$escaped(\.\d.*)?$" -and (Test-Path -LiteralPath (Join-Path $_.FullName 'mod.json')) } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $dir) { return $null }
+    $json = Join-Path $dir.FullName 'mod.json'
     try { (Get-Content -LiteralPath $json -Raw | ConvertFrom-Json).Version } catch { $null }
 }
 
