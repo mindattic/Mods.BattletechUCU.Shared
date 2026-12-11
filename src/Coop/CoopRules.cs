@@ -718,35 +718,14 @@ namespace Mods.BattletechUCU.Coop
         public static string LanceButton(int slot, string pilot) =>
             string.IsNullOrEmpty(pilot) ? (slot + 1).ToString() : (slot + 1) + " " + pilot.ToUpperInvariant();
 
-        /// <summary>Marquee speed in pixels a second at 1080p (scale with the screen).</summary>
-        public const float MarqueeSpeed = 70f;
-        /// <summary>Seconds shown left-aligned before scrolling, and held at the end before blinking.</summary>
-        public const float MarqueeRest = 1f, MarqueeHold = 1f;
-        /// <summary>The end blinks this many times, each blink off then on for MarqueeBlink seconds.</summary>
-        public const int MarqueeBlinks = 3;
-        public const float MarqueeBlink = 0.25f;
+        /// <summary>The marquee (TextScroll, in Common so every mod's screens share it): speed in pixels a second at 1080p.</summary>
+        public const float MarqueeSpeed = TextScroll.Speed;
+        public const float MarqueeRest = TextScroll.Rest, MarqueeHold = TextScroll.Hold;
+        public const int MarqueeBlinks = TextScroll.Blinks;
+        public const float MarqueeBlink = TextScroll.Blink;
 
-        /// <summary>
-        /// Text that is wider than its space never wraps and is never cut (owner's rule, 2026-12-10): it rests
-        /// left-aligned, scrolls left until its last letter shows, waits a second, blinks three times, then pops back to
-        /// left-aligned and starts over. Given how far it overflows (pixels), the speed (pixels a second) and the clock
-        /// (seconds), returns how far to shift it left and whether it is drawn (false while a blink is off).
-        /// </summary>
-        public static (float Offset, bool Visible) Marquee(float overflow, float speed, double time)
-        {
-            if (overflow <= 0 || speed <= 0) return (0, true);
-            double scroll = overflow / speed;
-            double cycle = MarqueeRest + scroll + MarqueeHold + MarqueeBlinks * 2 * MarqueeBlink;
-            double t = time % cycle;
-            if (t < 0) t += cycle;
-            if (t < MarqueeRest) return (0, true);
-            t -= MarqueeRest;
-            if (t < scroll) return ((float)(t * speed), true);
-            t -= scroll;
-            if (t < MarqueeHold) return (overflow, true);
-            t -= MarqueeHold;
-            return (overflow, (int)(t / MarqueeBlink) % 2 == 1);
-        }
+        /// <summary>Text that doesn't fit scrolls, never wraps or is cut (owner's rule, 2026-12-10): see <see cref="TextScroll.At"/>.</summary>
+        public static (float Offset, bool Visible) Marquee(float overflow, float speed, double time) => TextScroll.At(overflow, speed, time);
 
         /// <summary>Clicking a Mech in the menu: who gets it next, cycling through the players in order (host first). Null if nobody else.</summary>
         public static string NextOwner(string current, IList<string> playerIds)
