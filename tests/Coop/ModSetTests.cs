@@ -13,7 +13,7 @@ namespace Mods.BattletechUCU.Shared.Tests
         [Test]
         public void AModSetSurvivesTheTrip()
         {
-            var sent = new List<CoopRules.ModEntry> { M("ISMechs", "2.4.5-5B", 3399, "a1b2c3d4"), M("Armory", "2.4.5-5B") };
+            var sent = new List<CoopRules.ModEntry> { M("BattleMechs", "2.4.5-5B", 3399, "a1b2c3d4"), M("Armory", "2.4.5-5B") };
             List<CoopRules.ModEntry> got = CoopRules.DecodeModSet(CoopRules.EncodeModSet(sent));
             Assert.That(got.Count, Is.EqualTo(2));
             Assert.That(got[0].Name, Is.EqualTo("Armory"));
@@ -25,23 +25,34 @@ namespace Mods.BattletechUCU.Shared.Tests
         [Test]
         public void TheSameModsSayNothing()
         {
-            var a = new List<CoopRules.ModEntry> { M("ISMechs", "v", 5, "h"), M("Armory", "v") };
-            var b = new List<CoopRules.ModEntry> { M("Armory", "v"), M("ISMechs", "v", 5, "h") };
+            var a = new List<CoopRules.ModEntry> { M("BattleMechs", "v", 5, "h"), M("Armory", "v") };
+            var b = new List<CoopRules.ModEntry> { M("Armory", "v"), M("BattleMechs", "v", 5, "h") };
             Assert.That(CoopRules.ModSetMismatchText(a, b), Is.Null);
         }
 
         [Test]
         public void EveryDifferenceIsNamed()
         {
-            var host = new List<CoopRules.ModEntry> { M("Armory", "v1"), M("ISMechs", "v1", 3399, "h"), M("ClanMechs", "v1", 10, "x") };
-            var mine = new List<CoopRules.ModEntry> { M("ISMechs", "v2"), M("ClanMechs", "v1", 10, "y"), M("BattleLog", "v1") };
+            var host = new List<CoopRules.ModEntry> { M("Armory", "v1"), M("BattleMechs", "v1", 3399, "h"), M("CareerCoop", "v1") };
+            var mine = new List<CoopRules.ModEntry> { M("BattleMechs", "v2"), M("CareerCoop", "v2"), M("BattleLog", "v1") };
             string text = CoopRules.ModSetMismatchText(host, mine);
             Assert.That(text, Does.Contain("Armory: the host has it, you don't."));
-            Assert.That(text, Does.Contain("ISMechs: the host has v1, you have v2."));
-            Assert.That(text, Does.Contain("ISMechs: the host has 3,399 Mechs imported, you have no Mechs."));
-            Assert.That(text, Does.Contain("ClanMechs: the host has 10 Mechs imported, you have 10 Mechs (different files)."));
+            Assert.That(text, Does.Contain("BattleMechs: the host has v1, you have v2."));
+            Assert.That(text, Does.Contain("BattleMechs: the host has 3,399 Mechs imported, you have no Mechs."));
+            Assert.That(text, Does.Contain("CareerCoop: the host has v1, you have v2."));
             Assert.That(text, Does.Contain("BattleLog: you have it, the host doesn't."));
             Assert.That(text, Does.Not.Contain("'Mech"));
+        }
+
+        [Test]
+        public void AMissingMechModelFolderIsNamedAndAnExtraOneIsNot()
+        {
+            var host = new List<CoopRules.ModEntry> { M("BattleMechs", "v", 5, "h"), M("CAB-IS-CivilWar", "models"), M("CAB-3025", "models") };
+            var mine = new List<CoopRules.ModEntry> { M("BattleMechs", "v", 5, "h"), M("CAB-3025", "models"), M("CAB-Clan-Modern", "models") };
+            string text = CoopRules.ModSetMismatchText(host, mine);
+            Assert.That(text, Does.Contain("CAB-IS-CivilWar (Mech models): the host has it, you don't."));
+            Assert.That(text, Does.Not.Contain("CAB-Clan-Modern"), "a model folder only the guest has does no harm");
+            Assert.That(CoopRules.ModSetMismatchText(host, new List<CoopRules.ModEntry>(host) { M("CAB-Clan-Modern", "models") }), Is.Null);
         }
     }
 }

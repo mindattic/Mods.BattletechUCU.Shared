@@ -102,7 +102,7 @@
     </PropertyGroup>
     <ItemGroup>
       <DeployFiles Include="$(OutDir)$(ModName).dll;$(OutDir)$(ModName).pdb;$(OutDir)mod.json" />
-      <!-- imported\ is the player's own data, made on their PC (ISMechs / ClanMechs import Mechs into it): deploy keeps it. -->
+      <!-- imported\ is the player's own data, made on their PC (MechImport puts BattleMechs' Mechs there): deploy keeps it. -->
       <OldInstall Include="$(ModInstallDir)\**\*" Exclude="$(ModInstallDir)\modstate.json;$(ModInstallDir)\imported\**" />
       <OldInstallDirs Include="$([System.IO.Directory]::GetDirectories('$(ModInstallDir)'))" Condition="Exists('$(ModInstallDir)')" />
       <OldInstallDirs Remove="$(ModInstallDir)\imported" />

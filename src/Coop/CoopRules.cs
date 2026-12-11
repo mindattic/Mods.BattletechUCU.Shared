@@ -1102,7 +1102,7 @@ namespace Mods.BattletechUCU.Coop
             : "The host has Campaign Co-op " + hostVersion + " and you have " + (string.IsNullOrEmpty(myVersion) ? "another version" : myVersion) +
               ". Install the same version on both PCs, or battles may not stay in step.";
 
-        /// <summary>One installed BattletechUCU mod: its short name ("ISMechs"), version, and imported Mechs (count and a fingerprint of their files; 0 and "" for none).</summary>
+        /// <summary>One installed BattletechUCU mod: its short name ("BattleMechs", or a Mech model folder "CAB-IS-CivilWar"), version, and imported Mechs (count and a fingerprint of their files; 0 and "" for none).</summary>
         public sealed class ModEntry
         {
             public string Name = "", Version = "", Hash = "";
@@ -1143,19 +1143,27 @@ namespace Mods.BattletechUCU.Coop
             var theirs = host.ToDictionary(m => m.Name, StringComparer.Ordinal);
             foreach (ModEntry h in host.OrderBy(m => m.Name, StringComparer.Ordinal))
             {
-                if (!have.TryGetValue(h.Name, out ModEntry m)) { lines.Add("- " + h.Name + ": the host has it, you don't."); continue; }
+                if (!have.TryGetValue(h.Name, out ModEntry m))
+                {
+                    lines.Add("- " + h.Name + (IsModelFolder(h.Name) ? " (Mech models)" : "") + ": the host has it, you don't.");
+                    continue;
+                }
                 if (h.Version != m.Version) lines.Add("- " + h.Name + ": the host has " + h.Version + ", you have " + m.Version + ".");
                 if (h.Mechs != m.Mechs || h.Hash != m.Hash)
                     lines.Add("- " + h.Name + ": the host has " + MechCount(h.Mechs) + " imported, you have " + MechCount(m.Mechs) +
                               (h.Mechs == m.Mechs ? " (different files)." : "."));
             }
             foreach (ModEntry m in mine.OrderBy(x => x.Name, StringComparer.Ordinal))
-                if (!theirs.ContainsKey(m.Name)) lines.Add("- " + m.Name + ": you have it, the host doesn't.");
+                if (!theirs.ContainsKey(m.Name) && !IsModelFolder(m.Name)) lines.Add("- " + m.Name + ": you have it, the host doesn't."); // extra models do no harm
             if (lines.Count == 0) return null;
             return "Your mods don't match the host's. Your game can hang when it loads one of the host's Mechs, weapons or parts that you don't have:\n" +
                    string.Join("\n", lines.ToArray()) +
-                   "\n\nInstall the same mods as the host. For imported Mechs, copy the host's ISMechs\\imported and ClanMechs\\imported folders into the same folders on your PC, then restart the game.";
+                   "\n\nInstall the same mods as the host. For imported Mechs, copy the host's BattleMechs\\imported folder into the same folder on your PC; " +
+                   "Mech model folders (CAB-...) come from BattletechModders on GitHub. Then restart the game.";
         }
+
+        /// <summary>A Community Asset Bundle folder in Mods (the imported Mechs' models), as the mod check lists it.</summary>
+        public static bool IsModelFolder(string name) => name != null && name.StartsWith("CAB-", StringComparison.OrdinalIgnoreCase);
 
         static string MechCount(int n) => n == 0 ? "no Mechs" : n == 1 ? "1 Mech" : n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " Mechs";
 
