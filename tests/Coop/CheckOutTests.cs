@@ -66,11 +66,11 @@ public class CheckOutTests
     public void TheRefusalSaysWhoseItIsAndWhatTheHostCanDo()
     {
         string text = CoopRules.SeatOwnsText(3, "Erin", pilot: false);
-        Assert.That(text, Does.Contain("Player 3 (Erin)"));
+        Assert.That(text, Does.Contain("P3 (Erin)"));
         Assert.That(text, Does.Contain("Mech"));
         Assert.That(text, Does.Contain("COOP > MECHS"));
         Assert.That(text, Does.Not.Contain("'Mech"));
-        Assert.That(CoopRules.SeatOwnsText(2, null, pilot: true), Does.StartWith("This MechWarrior belongs to Player 2,"));
+        Assert.That(CoopRules.SeatOwnsText(2, null, pilot: true), Does.StartWith("This MechWarrior belongs to P2,"));
     }
 }
 

@@ -157,7 +157,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                     int mine = Seats.Book.SeatOf(playerId);
                     if (!SeatGear.MayGive(false, mine, current, seat))
                     {
-                        reason = current != 0 && current != mine ? "Player " + current + " has that one. Ask the host to move it." : "Only the host can give it to another seat.";
+                        reason = current != 0 && current != mine ? "P" + current + " has that one. Ask the host to move it." : "Only the host can give it to another seat.";
                         return false;
                     }
                     LanceSplit.Gear.Give(pilot, f[2], seat);

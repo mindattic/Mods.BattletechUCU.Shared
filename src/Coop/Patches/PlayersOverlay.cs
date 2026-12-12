@@ -135,7 +135,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 if (CoopLook.Btn(new Rect(buttons.x, buttons.y, bw, buttons.height), "COOP", true, true, _button)) CoopMenu.Open();
                 if (switcher)
                 {
-                    string other = "PLAYER " + CoopRules.NextPlayer(CyclePlayers.ActingPlayer, CyclePlayers.Count);
+                    string other = "P" + CoopRules.NextPlayer(CyclePlayers.ActingPlayer, CyclePlayers.Count);
                     if (CoopLook.Btn(new Rect(buttons.x + bw + gap, buttons.y, buttons.width - bw - gap, buttons.height), "PLAY AS " + other, true, false, _button)) CyclePlayers.Switch();
                 }
             }

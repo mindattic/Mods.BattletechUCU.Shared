@@ -1243,7 +1243,7 @@ namespace Mods.BattletechUCU.Coop
 
         /// <summary>The refusal when a Mech or MechWarrior belongs to another seat (SeatGear.EditBlocked).</summary>
         public static string SeatOwnsText(int seat, string who, bool pilot) =>
-            "This " + (pilot ? "MechWarrior" : "Mech") + " belongs to Player " + seat + (string.IsNullOrEmpty(who) ? "" : " (" + who + ")") +
+            "This " + (pilot ? "MechWarrior" : "Mech") + " belongs to P" + seat + (string.IsNullOrEmpty(who) ? "" : " (" + who + ")") +
             ", so only they can change it. The host can give it to another seat in COOP > MECHS.";
 
         /// <summary>A player's check-outs in one line: "CHECKED OUT: Atlas AS7-D, Glitch", or null for none.</summary>

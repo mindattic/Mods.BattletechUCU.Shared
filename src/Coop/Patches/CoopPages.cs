@@ -189,7 +189,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                     foreach (var g in guests)
                     {
                         string id = g.Id;
-                        Item row = seats.Row(g.Name, g.Seat >= 1 ? "Player " + g.Seat : "no seat", g.Seat >= 1 ? CoopRules.DefaultColour(g.Seat - 1) : -1);
+                        Item row = seats.Row(g.Name, g.Seat >= 1 ? "P" + g.Seat : "no seat", g.Seat >= 1 ? CoopRules.DefaultColour(g.Seat - 1) : -1);
                         row.Controls.Add(Button("KICK", () => CoopMenu.Kick(id, ban: false), confirmId: "kick " + id));
                         row.Controls.Add(Button("BAN", () => CoopMenu.Kick(id, ban: true), confirmId: "ban " + id));
                     }
@@ -383,7 +383,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             solo.Row("IMPERSONATE PLAYER").Controls.Add(Check(CoopCore.Settings.ImpersonatePlayer, () => CoopMenu.SetImpersonate(!CoopCore.Settings.ImpersonatePlayer), Host));
             if (CoopCore.Settings.ImpersonatePlayer)
             {
-                var numbers = Enumerable.Range(1, CyclePlayers.Count).Select(n => "PLAYER " + n).ToArray();
+                var numbers = Enumerable.Range(1, CyclePlayers.Count).Select(n => "P" + n).ToArray(); // owner, 2026-12-11: just P1-P4
                 int acting = Mathf.Clamp(CyclePlayers.ActingPlayer, 1, CyclePlayers.Count) - 1;
                 solo.Row("ACTING AS").Controls.Add(Choice(numbers, acting, i => CoopMenu.ColourOf(CyclePlayers.IdOf(i + 1), i), i => CoopMenu.SetActing(i + 1), true));
             }
