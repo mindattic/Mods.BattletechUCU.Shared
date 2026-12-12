@@ -16,9 +16,10 @@ namespace Mods.BattletechUCU.Shared.Tests
             var sent = new List<CoopRules.ModEntry> { M("BattleMechs", "2.4.5-5B", 3399, "a1b2c3d4"), M("Weapons", "2.4.5-5B") };
             List<CoopRules.ModEntry> got = CoopRules.DecodeModSet(CoopRules.EncodeModSet(sent));
             Assert.That(got.Count, Is.EqualTo(2));
-            Assert.That(got[0].Name, Is.EqualTo("Weapons"));
-            Assert.That(got[1].Mechs, Is.EqualTo(3399));
-            Assert.That(got[1].Hash, Is.EqualTo("a1b2c3d4"));
+            Assert.That(got[0].Name, Is.EqualTo("BattleMechs"), "sent sorted by name");
+            Assert.That(got[0].Mechs, Is.EqualTo(3399));
+            Assert.That(got[0].Hash, Is.EqualTo("a1b2c3d4"));
+            Assert.That(got[1].Name, Is.EqualTo("Weapons"));
             Assert.That(CoopRules.DecodeModSet("ccoop|hello|v1|x|y"), Is.Null);
         }
 

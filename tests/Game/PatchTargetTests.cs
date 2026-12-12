@@ -128,6 +128,10 @@ public class PatchTargetTests
             "AutoRejoinPatch",
             // a hosted skirmish is co-op only with SkirmishCoop
             "SkirmishGatePatch",
+            // drop in, drop out: every contract is hosted before it starts (CONTINUE into a mission skipped the ship)
+            "HostBeforeContractPatch",
+            // Skirmish from the ship: never resolved as a contract; its results go back to the ship
+            "SkirmishNeverResolvedPatch", "SkirmishBackToShipPatch",
         }.OrderBy(n => n, StringComparer.Ordinal)));
     }
 

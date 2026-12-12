@@ -11,7 +11,7 @@ public class HelpTextTests
     {
         string t = CoopRules.HelpText(1, true);
         Assert.That(t, Does.Contain("Mechs 1-2")); Assert.That(t, Does.Contain("Mechs 3-4")); Assert.That(t, Does.Contain("You are Player 1"));
-        Assert.That(t, Does.Contain("blue = Player 1")); Assert.That(t, Does.Contain("orange"));
+        Assert.That(t, Does.Contain("blue = P1")); Assert.That(t, Does.Contain("orange"));
         Assert.That(t, Does.Contain("can join this battle now"));
         Assert.That(t, Does.Contain("give Mechs to a player"));
     }
