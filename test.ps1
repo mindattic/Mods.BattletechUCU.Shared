@@ -1,10 +1,12 @@
-# Shared's whole check: builds SeamlessCoop (the co-op code is Shared's) and runs Shared's tests against
-# it, then builds and tests every other mod in tools\mods.json that has tests of its own.
+# Shared's whole check: runs Shared's own tests (the common code every mod compiles in), then builds every mod in
+# tools\mods.json and runs its tests (or checks its package).
 # Usage: .\test.ps1   or   .\test.ps1 -GameDir "E:\Games\BATTLETECH-UCU"   (-NoDeploy: build without installing)
 param([string]$GameDir = 'D:\Games\Steam\steamapps\common\BATTLETECH-UCU', [switch]$NoDeploy)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'tools\ucu-common.ps1')
 $failed = @()
+dotnet test (Join-Path $PSScriptRoot 'tests') -nologo
+if ($LASTEXITCODE -ne 0) { $failed += 'Shared (tests)' }
 foreach ($r in Get-McRepos | Where-Object { -not $_.IsShared }) {
     Write-Host "=== $($r.Name)" -ForegroundColor Cyan
     $argv = @('-ModDir', $r.Dir, '-GameDir', $GameDir, '-NoPause')

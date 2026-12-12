@@ -2,7 +2,6 @@
   <!--
     The one build for every BattletechUCU mod (Mods.BattletechUCU.*). A mod's csproj sets
       ModName        Mods.BattletechUCU.<Mod>  (repo, game Mods folder, DLL, log, namespace)
-      SharedParts    which parts of Shared it compiles in besides Common: "Coop" for SeamlessCoop
       OldModFolders  earlier game folders of the same mod, removed on deploy (';'-separated, optional)
     and imports this file. Shared's source is compiled into each mod's own DLL: there is no Shared DLL to install,
     and every mod works alone or with any of the others.
@@ -66,9 +65,8 @@
     <Compile Remove="tests\**" />
     <None Remove="tests\**" />
     <None Include="mod.json" CopyToOutputDirectory="PreserveNewest" />
-    <!-- Shared's code, compiled into this mod. Common always; the rest by SharedParts. -->
+    <!-- Shared's common code, compiled into every mod. -->
     <Compile Include="$(SharedDir)\src\Common\**\*.cs" Link="Shared\Common\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="$(SharedDir)\src\Coop\**\*.cs" Link="Shared\Coop\%(RecursiveDir)%(Filename)%(Extension)" Condition="$([System.String]::Copy(';$(SharedParts);').Contains(';Coop;'))" />
   </ItemGroup>
 
   <!-- Hard rule: every build puts the mod zip in dist\: <ModName>.<UCU release>.zip holding <ModName>.<UCU release>\{dll,

@@ -4,10 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Mods.BattletechUCU.Coop;
 using Mods.BattletechUCU.Shared;
-using Mono.Cecil;
-using Mono.Cecil.Cil;
 using NUnit.Framework;
 
 /// <summary>The settings reader the mod uses instead of Newtonsoft.Json.</summary>

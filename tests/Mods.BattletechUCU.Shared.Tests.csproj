@@ -1,11 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    dotnet test tests   (or test.ps1 in Shared or SeamlessCoop)
-    Rule tests need nothing. Patch-target and package tests read a built co-op mod and UCU's Assembly-CSharp.dll and
-    are ignored unless both are found:
-      MOD_REPO  the co-op mod's repo (default: ..\Mods.BattletechUCU.SeamlessCoop beside Shared)
-      MOD_DLL   its built DLL (default: <MOD_REPO>\bin\Release\<mod name>.dll; its build.ps1 makes it)
-      UCU_DIR   BATTLETECH-UCU folder (default: D:\Games\Steam\steamapps\common\BATTLETECH-UCU)
+    dotnet test tests: the tests of Shared's common code (src\Common), the part every mod compiles in. They need
+    nothing else. The co-op tests are SeamlessCoop's (moved there 2026-12-11).
   -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -13,8 +9,6 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\src\Coop\LanceSplit.cs" Link="LanceSplit.cs" />
-    <Compile Include="..\src\Coop\CoopRules.cs" Link="CoopRules.cs" />
     <Compile Include="..\src\Common\SettingsReader.cs" Link="SettingsReader.cs" />
     <Compile Include="..\src\Common\ModNewsText.cs" Link="ModNewsText.cs" />
     <Compile Include="..\src\Common\ShopAmmoRules.cs" Link="ShopAmmoRules.cs" />
@@ -25,6 +19,5 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="4.2.2" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
-    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
   </ItemGroup>
 </Project>
