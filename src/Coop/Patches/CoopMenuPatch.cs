@@ -92,14 +92,70 @@ namespace Mods.BattletechUCU.Coop.Patches
             catch { return id; }
         }
 
-        /// <summary>A player's colour: fixed by their seat (1 blue, 2 orange, 3 green, 4 magenta), else their place in the list.</summary>
+        /// <summary>A player's colour: their seat's (picked, else P1 blue, P2 orange, P3 red, P4 green), else their place in the list.</summary>
         internal static int ColourOf(string id, int fallback)
         {
-            if (id == null) return CoopRules.DefaultColour(fallback);
+            if (id == null) return SeatColour(fallback + 1);
             int seat = Seats.NumberOf(id);
-            if (seat > 0) return CoopRules.DefaultColour(seat - 1);
+            if (seat > 0) return SeatColour(seat);
             int index = Players().FindIndex(p => p.Id == id);
             return CoopRules.DefaultColour(index >= 0 ? index : fallback);
+        }
+
+        const string ColourPrefs = "Mods.BattletechUCU.Coop.SeatColours";
+        static bool _coloursLoaded;
+
+        /// <summary>A seat's colour (1-4). The host's picks are kept in Unity PlayerPrefs, never in a save.</summary>
+        internal static int SeatColour(int seat)
+        {
+            LoadColours();
+            return seat >= 1 && seat <= LanceSplit.MaxPlayers ? CoopRules.SeatColour(Colours, seat) : CoopRules.DefaultColour(seat - 1);
+        }
+
+        static void LoadColours()
+        {
+            if (_coloursLoaded || CampaignPermissions.IsClient) return;
+            _coloursLoaded = true;
+            try
+            {
+                string saved = UnityEngine.PlayerPrefs.GetString(ColourPrefs, "");
+                var picked = CoopRules.DecodeColours(CoopRules.SyncPrefix + "colours|v1|" + saved);
+                if (picked != null && picked.Count > 0) Colours = picked;
+            }
+            catch (Exception e) { Log.Error("could not read the seat colours; the defaults stay", e); }
+        }
+
+        /// <summary>
+        /// COOP > PLAYERS colour button: gives a seat the next palette colour no other seat has. The host may change any
+        /// seat; a friend only their own (sent to the host as ship request "colour").
+        /// </summary>
+        internal static void NextSeatColour(int seat)
+        {
+            int now = SeatColour(seat);
+            int next = CoopRules.NextColour(now, CoopRules.OtherSeatColours(Colours, seat));
+            if (CampaignPermissions.IsClient) { GuestShip.Send("COLOUR", "colour", next.ToString()); return; }
+            SetSeatColour(seat, next, "the host");
+        }
+
+        /// <summary>Host: sets a seat's colour if no other seat has it; saves it, tells the guests, redraws. False if taken.</summary>
+        internal static bool SetSeatColour(int seat, int colour, string who)
+        {
+            LoadColours();
+            if (seat < 1 || seat > LanceSplit.MaxPlayers || colour < 0 || colour >= CoopRules.ColourHex.Length) return false;
+            if (CoopRules.OtherSeatColours(Colours, seat).Contains(colour)) return false;
+            var picked = new Dictionary<string, int>(Colours, StringComparer.Ordinal) { [CoopRules.SeatColourKey(seat)] = colour };
+            Colours = picked;
+            try
+            {
+                string all = CoopRules.EncodeColours(picked);
+                UnityEngine.PlayerPrefs.SetString(ColourPrefs, all.Substring(all.IndexOf("v1|", StringComparison.Ordinal) + 3));
+                UnityEngine.PlayerPrefs.Save();
+            }
+            catch (Exception e) { Log.Error("could not keep the seat colours", e); }
+            Log.Info("P" + seat + " colour: " + CoopRules.ColourNames[colour] + " (" + who + ")");
+            CoopSync.SendColours();
+            PlayersChanged();
+            return true;
         }
 
         internal static List<int> MechsOf(string id)

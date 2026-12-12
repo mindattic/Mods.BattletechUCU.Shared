@@ -199,7 +199,7 @@ namespace Mods.BattletechUCU.Coop
         /// <summary>WIN MISSION first takes out every enemy pilot, so every enemy Mech is fully salvageable.</summary>
         public bool WinTakesAllSalvage = true;
 
-        /// <summary>In battle: colour each lance portrait's border by who controls the Mech (Player 1 blue, 2 orange, 3 green, 4 magenta).</summary>
+        /// <summary>In battle: colour each lance portrait's border by who controls the Mech (its seat's colour: P1 blue, P2 orange, P3 red, P4 green unless picked otherwise).</summary>
         public bool ShowOwnerColors = true;
 
         /// <summary>A popup explaining co-op (who controls what, colours, where things are) once at the start of each co-op or solo-test battle.</summary>

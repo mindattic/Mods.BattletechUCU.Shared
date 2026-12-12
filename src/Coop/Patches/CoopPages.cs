@@ -168,16 +168,20 @@ namespace Mods.BattletechUCU.Coop.Patches
                 {
                     SeatInfo info = SeatAt(seat, players);
                     string tags = (info.Host ? "HOST" : "") + (info.You ? (info.Host ? "  ·  YOU" : "YOU") : "") + (info.Id != null && !info.Here ? "AWAY" : "");
-                    string who = "<b>PLAYER " + seat + "</b>   " + (info.Id == null && seat > 1 ? "<color=#9DA6AE>" + SeatName(info) + "</color>" : SeatName(info)) +
+                    string who = "<b>P" + seat + "</b>   " + (info.Id == null && seat > 1 ? "<color=#9DA6AE>" + SeatName(info) + "</color>" : SeatName(info)) +
                                  (tags.Length > 0 ? "   <color=#9DA6AE>" + tags + "</color>" : "");
-                    Item row = seats.Row(who, CoopRules.SeatHoldsText(seat), CoopRules.DefaultColour(seat - 1));
+                    Item row = seats.Row(who, CoopRules.SeatHoldsText(seat), CoopMenu.SeatColour(seat));
+                    // Each seat picks its colour (owner, 2026-12-11): the host any seat, a friend their own; never one another seat has.
+                    int colourSeat = seat;
+                    bool mayColour = Host || (info.You && seat >= 2);
+                    row.Controls.Add(Button(CoopRules.ColourNames[CoopMenu.SeatColour(seat)].ToUpperInvariant(), () => CoopMenu.NextSeatColour(colourSeat), mayColour));
                     // Host: move a friend who is here to another seat (2-4). The host stays Player 1; pretend players keep theirs.
                     if (Host && seat >= 2 && info.Here && !info.Pretend)
                     {
                         var targets = new[] { 2, 3, 4 };
                         string id = info.Id;
                         row.ChoiceShare = 0.33f;
-                        row.Controls.Add(Choice(targets.Select(t => "SEAT " + t).ToArray(), Array.IndexOf(targets, seat), i => targets[i] - 1,
+                        row.Controls.Add(Choice(targets.Select(t => "SEAT " + t).ToArray(), Array.IndexOf(targets, seat), i => CoopMenu.SeatColour(targets[i]),
                             i => Seats.Move(id, targets[i]), true));
                     }
                 }
@@ -189,7 +193,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                     foreach (var g in guests)
                     {
                         string id = g.Id;
-                        Item row = seats.Row(g.Name, g.Seat >= 1 ? "P" + g.Seat : "no seat", g.Seat >= 1 ? CoopRules.DefaultColour(g.Seat - 1) : -1);
+                        Item row = seats.Row(g.Name, g.Seat >= 1 ? "P" + g.Seat : "no seat", g.Seat >= 1 ? CoopMenu.SeatColour(g.Seat) : -1);
                         row.Controls.Add(Button("KICK", () => CoopMenu.Kick(id, ban: false), confirmId: "kick " + id));
                         row.Controls.Add(Button("BAN", () => CoopMenu.Kick(id, ban: true), confirmId: "ban " + id));
                     }
@@ -210,7 +214,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                     SeatInfo info = SeatAt(seat, players);
                     if (info.Here || seat == 1) seated.Add(seat);
                     int s = seat;
-                    Item row = teams.Row("<b>PLAYER " + seat + "</b>   " + SeatName(info), null, CoopRules.DefaultColour(seat - 1));
+                    Item row = teams.Row("<b>P" + seat + "</b>   " + SeatName(info), null, CoopMenu.SeatColour(seat));
                     row.ChoiceShare = 0.33f;
                     row.Controls.Add(Choice(new[] { "TEAM 1", "TEAM 2" }, SkirmishTeams.TeamOf(seat) - 1, i => CoopRules.DefaultColour(i), i => SkirmishTeams.Set(s, i + 1), Host));
                 }
@@ -274,7 +278,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                     : info.Name + (info.Here ? "" : "  (away)");
                 string has = combat != null ? CoopRules.SeatHoldsText(info.Seat)
                     : CoopRules.OwnsText(LanceSplit.Gear.Count(info.Seat, false), LanceSplit.Gear.Count(info.Seat, true));
-                page.Row("<b>P" + info.Seat + "</b>   " + who, has, CoopRules.DefaultColour(info.Seat - 1));
+                page.Row("<b>P" + info.Seat + "</b>   " + who, has, CoopMenu.SeatColour(info.Seat));
             }
 
             if (combat != null)
@@ -289,7 +293,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                     int seat = Mathf.Clamp((int)LanceSplit.Planned(slot), 1, LanceSplit.MaxPlayers);
                     string detail = (a.GetPilot()?.Callsign ?? "") + (now != null && want != null && now != want ? "   changes hands after this turn" : "");
                     int s = slot;
-                    page.Row(a.Nickname ?? a.DisplayName, detail, CoopRules.DefaultColour(seat - 1))
+                    page.Row(a.Nickname ?? a.DisplayName, detail, CoopMenu.SeatColour(seat))
                         .Controls.Add(Button("P" + seat, () =>
                         {
                             CoopMenu.SetPlanned(s, LanceSplit.Seat(CoopRules.NextPlayer(seat, LanceSplit.MaxPlayers)));
@@ -319,7 +323,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 int seat = LanceSplit.Gear.SeatOf(false, mech.GUID);
                 string variant = mech.Chassis?.VariantName;
                 if (!string.IsNullOrEmpty(variant) && label.IndexOf(variant, StringComparison.OrdinalIgnoreCase) >= 0) variant = null; // the name already says it
-                page.Row(label, Note(variant, CheckOutSync.RowNote(false, mech.GUID)), seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
+                page.Row(label, Note(variant, CheckOutSync.RowNote(false, mech.GUID)), seat >= 1 ? CoopMenu.SeatColour(seat) : -1)
                     .Controls.Add(Owner(false, mech.GUID, label));
             }
 
@@ -329,7 +333,7 @@ namespace Mods.BattletechUCU.Coop.Patches
                 string id = p?.pilotDef?.Description?.Id;
                 if (string.IsNullOrEmpty(id)) continue;
                 int seat = LanceSplit.Gear.SeatOf(true, id);
-                page.Row(p.Callsign, CheckOutSync.RowNote(true, id), seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
+                page.Row(p.Callsign, CheckOutSync.RowNote(true, id), seat >= 1 ? CoopMenu.SeatColour(seat) : -1)
                     .Controls.Add(Owner(true, id, p.Callsign));
             }
 

@@ -118,7 +118,7 @@ namespace Mods.BattletechUCU.Coop.Patches
         }
     }
 
-    /// <summary>Colours each lance portrait's border in its owner's colour (ShowOwnerColors; fixed by seat: Player 1 blue, 2 orange, 3 green, 4 magenta).</summary>
+    /// <summary>Colours each lance portrait's border in its owner's colour (ShowOwnerColors; the seat's colour: P1 blue, P2 orange, P3 red, P4 green unless picked otherwise).</summary>
     [HarmonyPatch(typeof(CombatHUDPortrait), "LateUpdate")]
     internal static class OwnerColorPatch
     {

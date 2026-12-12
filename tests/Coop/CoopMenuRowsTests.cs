@@ -10,23 +10,43 @@ using Row = Mods.BattletechUCU.Coop.CoopRules.RosterRow;
 public class CoopMenuRowsTests
 {
     [Test] public void FourPlayersFourColours() =>
-        Assert.That(Enumerable.Range(0, 4).Select(i => CoopRules.ColourNames[CoopRules.DefaultColour(i)]), Is.EqualTo(new[] { "Blue", "Orange", "Green", "Magenta" }));
+        Assert.That(Enumerable.Range(0, 4).Select(i => CoopRules.ColourNames[CoopRules.DefaultColour(i)]), Is.EqualTo(new[] { "Blue", "Orange", "Red", "Green" }));
 
     [Test] public void BlueIs409FFF() => Assert.That(CoopRules.Rgb(0).Select(c => (int)Math.Round(c * 255)), Is.EqualTo(new[] { 0x40, 0x9F, 0xFF }));
     [Test] public void OrangeIsFF9F40() => Assert.That(CoopRules.Rgb(1).Select(c => (int)Math.Round(c * 255)), Is.EqualTo(new[] { 0xFF, 0x9F, 0x40 }));
 
-    /// <summary>Two complementary pairs: each colour's opposite on the wheel is another player's (RGB inverts round the grey 0.5 axis).</summary>
-    [TestCase(0, 1)]
-    [TestCase(2, 3)]
-    public void ThePairsAreComplementary(int a, int b)
+    /// <summary>Every colour is in the style of the first two (owner, 2026-12-11): each channel 40, 9F or FF, one channel full.</summary>
+    [Test] public void OnePaletteOneStyle()
     {
-        float[] x = CoopRules.Rgb(a), y = CoopRules.Rgb(b);
-        for (int i = 0; i < 3; i++) Assert.That(x[i] + y[i], Is.EqualTo(x.Max() + x.Min()).Within(0.01f));
+        foreach (string h in CoopRules.ColourHex)
+        {
+            var ch = new[] { h.Substring(0, 2), h.Substring(2, 2), h.Substring(4, 2) };
+            Assert.That(ch.All(c => c == "40" || c == "9F" || c == "FF"), h);
+            Assert.That(ch, Does.Contain("FF"), h);
+        }
+    }
+
+    [Test] public void RedIsFF4040AndGreenIs40FF40()
+    {
+        Assert.That(CoopRules.ColourHex[CoopRules.DefaultColour(2)], Is.EqualTo("FF4040"));
+        Assert.That(CoopRules.ColourHex[CoopRules.DefaultColour(3)], Is.EqualTo("40FF40"));
+    }
+
+    [Test] public void ASeatKeepsItsPickAndNeverTakesAnothersColour()
+    {
+        var picked = new Dictionary<string, int> { ["P3"] = 6 };
+        Assert.That(CoopRules.SeatColour(picked, 3), Is.EqualTo(6), "P3 picked purple");
+        Assert.That(CoopRules.SeatColour(picked, 2), Is.EqualTo(1), "P2 keeps orange");
+        var others = CoopRules.OtherSeatColours(picked, 1);
+        Assert.That(others, Is.EquivalentTo(new[] { 1, 6, 3 }));
+        int next = CoopRules.NextColour(CoopRules.SeatColour(picked, 1), others);
+        Assert.That(others, Does.Not.Contain(next));
+        Assert.That(next, Is.EqualTo(2), "blue's next free colour is red (orange is P2's)");
     }
 
     [Test] public void EveryColourHasANameAndValidHex()
     {
-        Assert.That(CoopRules.ColourHex.Length, Is.EqualTo(4));
+        Assert.That(CoopRules.ColourHex.Length, Is.EqualTo(10));
         Assert.That(CoopRules.ColourNames.Length, Is.EqualTo(CoopRules.ColourHex.Length));
         Assert.That(CoopRules.ColourHex.All(h => h.Length == 6 && h.All(Uri.IsHexDigit)));
         Assert.That(CoopRules.ColourHex.Distinct().Count(), Is.EqualTo(CoopRules.ColourHex.Length));

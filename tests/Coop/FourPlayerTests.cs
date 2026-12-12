@@ -210,7 +210,7 @@ public class FourPlayerTests
         LanceSplit.SetPlanned(3, SlotOwner.Player3);
         Assert.That(CoopRules.LanceText(4), Is.EqualTo("Player 1 has Mechs 1-3; Player 3 has Mechs 4; Players 2, 4 spectate until given a Mech (COOP > MECHS)"));
         Assert.That(CoopRules.GuestGetsText(true), Does.Contain("Player 3: 4").And.Contain("between Mech turns").And.Contain("spectates"));
-        Assert.That(CoopRules.HelpText(1, false, 4), Does.Contain("green = Player 3").And.Contain("magenta = Player 4"));
+        Assert.That(CoopRules.HelpText(1, false, 4), Does.Contain("red = P3").And.Contain("green = P4"));
     }
 
     [Test]

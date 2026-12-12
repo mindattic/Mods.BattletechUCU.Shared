@@ -166,6 +166,16 @@ namespace Mods.BattletechUCU.Coop.Patches
                     return true;
                 }
 
+                case "colour":
+                {
+                    // f: the palette colour the asker wants for their own seat.
+                    int mine = Seats.Book.SeatOf(playerId);
+                    if (f.Length < 1 || !int.TryParse(f[0], out int colour) || mine < 1) { reason = "malformed request"; return false; }
+                    if (CoopMenu.SetSeatColour(mine, colour, who)) return true;
+                    reason = "Another player has that colour.";
+                    return false;
+                }
+
                 case "repairall":
                 {
                     int n = RepairAll.Apply(sim);

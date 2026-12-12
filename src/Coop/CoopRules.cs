@@ -373,7 +373,7 @@ namespace Mods.BattletechUCU.Coop
                 lines.Add("Solo test: you play every player. " + LanceText(players) + ". Click PLAY AS under the players list to switch which player you are.");
             else
                 lines.Add("Co-op: " + LanceText(players) + ". You are Player " + role + (role == 1 ? " (the host)." : "."));
-            lines.Add("Portrait borders show who controls each Mech: blue = Player 1, orange = Player 2, green = Player 3, magenta = Player 4. Other players' Mechs are dimmed and can't be selected.");
+            lines.Add("Portrait borders show who controls each Mech in their seat's colour: by default blue = P1, orange = P2, red = P3, green = P4 (each seat can pick another in COOP > PLAYERS). Other players' Mechs are dimmed and can't be selected.");
             lines.Add("The chat panel in the corner reports what each player's Mechs do: moves, attacks and targets.");
             if (waitingForPlayer2)
                 lines.Add("Your friend can join this battle now: in Steam, right-click them > Invite to Game (they accept from their main menu). Until then you control every Mech; once they're in, " + GuestGetsText(true) + ".");
@@ -423,7 +423,7 @@ namespace Mods.BattletechUCU.Coop
                 ("1  START YOUR PARTY (HOST)", "Choose NEW " + mode.ToUpperInvariant() + " or LOAD " + mode.ToUpperInvariant() + " below. Whoever starts the game is the host, Player 1: the host's game is the one that counts, and everyone else plays in it. The party opens by itself as soon as the save is on screen."),
                 ("2  GATHER YOUR TEAM", "Up to four players: you and three friends. Invite them through Steam (right-click a friend > Invite to Game) or with COOP > PLAYERS > INVITE FRIEND. They're let in automatically, on the ship or in the middle of a battle. Everyone needs UCU and this mod. The team stays together: when the host loads another save (Campaign or Career, on the ship or mid-battle), finishes a mission or goes back to the main menu and starts again, everyone follows."),
                 ("3  JOINING A FRIEND", "Accept the host's invite in Steam. Your game joins by itself (from the main menu too: it waits until the host has a save loaded). There is nothing to set up, and you can't break the host's game: you play in theirs."),
-                ("4  SEATS", "The party has four seats, Players 1-4, each with its own colour: blue, orange, green, magenta. The host is Player 1; friends take the next free seat when they join and keep it when they drop out and come back. The host can move a friend to another seat in COOP > PLAYERS; they swap if it's taken."),
+                ("4  SEATS", "The party has four seats, Players 1-4, each with its own colour: blue, orange, red and green to start; each seat can pick another in COOP > PLAYERS, never one another seat has. The host is Player 1; friends take the next free seat when they join and keep it when they drop out and come back. The host can move a friend to another seat in COOP > PLAYERS; they swap if it's taken."),
                 ("5  ASSIGN MECHS", "Seats own Mechs, not people. In COOP > MECHS the host picks a seat for each lance Mech: a seat can have any number of Mechs, or none. Whoever sits in a seat commands its Mechs; an empty seat's Mechs are the host's until someone sits there. The plan lasts until the game closes (through loads and missions); it is never put in the save, so after starting the game again the host assigns the seats again."),
                 ("6  SPECTATORS", "A seat with no Mechs is a spectator: they see the battle, the ship, the conversations and the videos, and command nothing until their seat gets a Mech. New players start as spectators."),
                 ("7  CHANGE IT ANY TIME", "Seats and Mechs can be changed whenever you like: COOP is under Esc on the ship and in battle, on the players list at the left edge, and on the main menu under CAMPAIGN or CAREER. On the ship the lance screen follows at once; in battle a Mech changes hands between Mech turns."),
@@ -434,12 +434,23 @@ namespace Mods.BattletechUCU.Coop
         }
 
         /// <summary>
-        /// The four seats' colours, fixed: two complementary pairs evenly spaced round the colour wheel (hues 210°, 30°,
-        /// 120°, 300°), so every player's colour is as different as possible from the other three.
-        /// Player 1 blue ↔ Player 2 orange, Player 3 green ↔ Player 4 magenta.
+        /// The player colours (owner, 2026-12-11): one palette in the style of the first two, bright and the same strength
+        /// (each channel 40, 9F or FF). P1 starts blue, P2 orange, P3 red, P4 green (the first four); each seat may pick
+        /// another from the palette in COOP > PLAYERS, never one another seat has (SeatColour, NextColour).
         /// </summary>
-        public static readonly string[] ColourNames = { "Blue", "Orange", "Green", "Magenta" };
-        public static readonly string[] ColourHex = { "409FFF", "FF9F40", "40FF40", "FF40FF" };
+        public static readonly string[] ColourNames = { "Blue", "Orange", "Red", "Green", "Yellow", "Cyan", "Purple", "Magenta", "Lime", "Pink" };
+        public static readonly string[] ColourHex = { "409FFF", "FF9F40", "FF4040", "40FF40", "FFFF40", "40FFFF", "9F40FF", "FF40FF", "9FFF40", "FF409F" };
+
+        /// <summary>The key a seat's picked colour is kept under (and sent to the guests by): "P1".."P4".</summary>
+        public static string SeatColourKey(int seat) => "P" + seat;
+
+        /// <summary>A seat's colour: the one picked for it, else its default (P1 blue, P2 orange, P3 red, P4 green).</summary>
+        public static int SeatColour(IDictionary<string, int> picked, int seat) =>
+            picked != null && picked.TryGetValue(SeatColourKey(seat), out int c) && c >= 0 && c < ColourHex.Length ? c : DefaultColour(seat - 1);
+
+        /// <summary>The colours the other seats (1-4, not `seat`) have now.</summary>
+        public static HashSet<int> OtherSeatColours(IDictionary<string, int> picked, int seat) =>
+            new HashSet<int>(Enumerable.Range(1, LanceSplit.MaxPlayers).Where(s => s != seat).Select(s => SeatColour(picked, s)));
 
         /// <summary>The colour a player starts with: their place in the player list (host first).</summary>
         public static int DefaultColour(int playerIndex) => ((playerIndex % ColourHex.Length) + ColourHex.Length) % ColourHex.Length;
