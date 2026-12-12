@@ -243,136 +243,113 @@ namespace Mods.BattletechUCU.Coop.Patches
             return pages;
         }
 
+        /// <summary>
+        /// COOP > MECHS is one page, WHO PILOTS WHAT (owner, 2026-12-11: it replaced LANCE, BAY and SEATS, which said the
+        /// same thing three ways). PLAYERS: each seat and what it has. MECHS and MECHWARRIORS: one row per Mech in the bay
+        /// and per MechWarrior, each with one button showing whose it is (P1-P4, or NOBODY); the host clicks it to give it
+        /// to the next seat, a friend TAKEs a free one or GIVEs BACK their own. The lance follows: a lance slot goes to
+        /// whoever has its Mech (else its MechWarrior). In battle: one row per lance Mech, its button hands it to the next
+        /// seat between Mech turns. Short labels only, so everything fits.
+        /// </summary>
         static List<Page> Mechs()
         {
             CombatGameState combat = UnityGameInstance.BattleTechGame?.Combat;
+            SimGameState sim = UnityGameInstance.BattleTechGame?.Simulation;
             var players = CoopMenu.Players();
-            bool editable = Host && InGame;
-            var pages = new List<Page>();
+            var page = new Page { Title = "WHO PILOTS WHAT" };
+            var pages = new List<Page> { page };
 
             if (!InGame && !InSession)
             {
-                var none = new Page { Title = "SEATS" };
-                none.Section("SEATS");
-                none.Note("No party yet. Load or start a save.");
-                pages.Add(none);
+                page.Section("WHO PILOTS WHAT");
+                page.Note("Load a save to start the party.");
                 return pages;
             }
 
-            var seatNames = Enumerable.Range(1, LanceSplit.MaxPlayers).Select(n => SeatAt(n, players)).ToList();
-            string[] buttons = seatNames.Select(i => i.Host || i.Pretend || i.Id == null || string.IsNullOrEmpty(i.Name) ? "P" + i.Seat : "P" + i.Seat + " " + i.Name.ToUpperInvariant()).ToArray(); // the host is always P1
-
-            if (InGame)
+            var seatInfo = Enumerable.Range(1, LanceSplit.MaxPlayers).Select(n => SeatAt(n, players)).ToList();
+            page.Section("PLAYERS", "the host is always P1");
+            foreach (SeatInfo info in seatInfo)
             {
-                var lance = new Page { Title = "LANCE" };
-                pages.Add(lance);
-                if (combat == null)
-                {
-                    lance.Section("LANCE", "the seat that commands each Mech on the next contract");
-                    var pilots = CoopMenu.PlannedPilots();
-                    for (int slot = 0; slot < CoopRules.MinLanceSlots; slot++)
-                    {
-                        pilots.TryGetValue(slot, out var pm);
-                        int pick = Mathf.Clamp((int)LanceSplit.Planned(slot), 1, LanceSplit.MaxPlayers) - 1;
-                        int s = slot;
-                        lance.Row(SlotTitle(slot, pm.pilot, pm.mech))
-                            .Controls.Add(Choice(buttons, pick, i => i, i => CoopMenu.SetPlanned(s, LanceSplit.Seat(i + 1)), editable));
-                    }
-                }
-                else
-                {
-                    lance.Section("LANCE", "this battle: the seat that commands each Mech");
-                    for (int slot = 0; slot < CoopMenu.LanceSize(combat); slot++)
-                    {
-                        AbstractActor a = MechOwnership.ActorInSlot(combat, slot);
-                        if (a == null) continue;
-                        string now = MechOwnership.OwnerIdOf(combat, a), want = BattleSeats.IntendedOwner(combat, slot);
-                        string pending = now != null && want != null && now != want ? "<color=#F5A31A>  changes hands after this turn</color>" : "";
-                        int pick = Mathf.Clamp((int)LanceSplit.Planned(slot), 1, LanceSplit.MaxPlayers) - 1;
-                        bool may = editable && (CampaignSessionHost.Active != null || CyclePlayers.Active(combat));
-                        int s = slot;
-                        lance.Row(SlotTitle(slot, a.GetPilot()?.Callsign, a.Nickname + pending))
-                            .Controls.Add(Choice(buttons, pick, i => i, i =>
-                            {
-                                CoopMenu.SetPlanned(s, LanceSplit.Seat(i + 1));
-                                MechOwnership.Assign(combat, a, BattleSeats.IntendedOwner(combat, s)); // now if it can; else BattleSeats does it between turns
-                            }, may));
-                    }
-                }
-                if (editable)
-                {
-                    var here = players.Where(p => p.Seat >= 1).Select(p => p.Seat).ToList();
-                    lance.Section("QUICK");
-                    lance.Row("Deal the Mechs out in turn to everyone here")
-                        .Controls.Add(Button("SHARE EVENLY", () => CoopMenu.SetPlan(CoopRules.SharedPlan(here), "share evenly"), here.Count > 1));
-                    lance.Row("Give every Mech to the host")
-                        .Controls.Add(Button("ALL TO PLAYER 1", () => CoopMenu.SetPlan(CoopRules.SharedPlan(new[] { 1 }), "all to Player 1")));
-                }
+                string who = info.Seat == 1 || info.Pretend || info.Id == null ? (info.Seat == 1 ? "Host" : info.Pretend ? "pretend player" : "open seat")
+                    : info.Name + (info.Here ? "" : "  (away)");
+                string has = combat != null ? CoopRules.SeatHoldsText(info.Seat)
+                    : CoopRules.OwnsText(LanceSplit.Gear.Count(info.Seat, false), LanceSplit.Gear.Count(info.Seat, true));
+                page.Row("<b>P" + info.Seat + "</b>   " + who, has, CoopRules.DefaultColour(info.Seat - 1));
             }
 
-            // What each seat holds from the ship: Mechs from the bay and MechWarriors (SeatGear, kept in the save). Whoever
-            // sits in the seat later picks them up; the lance follows them (a slot goes to the seat owning its Mech or MechWarrior).
-            SimGameState sim = UnityGameInstance.BattleTechGame?.Simulation;
-            if (sim != null && combat == null)
+            if (combat != null)
             {
-                int mySeat = Host ? 1 : Seats.Book.SeatOf(CoopMenu.LocalId);
-                string[] gearNames = new[] { "NONE" }.Concat(buttons).ToArray();
-                Func<int, int> gearColour = i => i == 0 ? 0 : i - 1;
-
-                Control GearControl(bool pilot, string id, string label)
+                bool may = Host && (CampaignSessionHost.Active != null || CyclePlayers.Active(combat));
+                page.Section("THIS BATTLE", may ? "click a Mech's player to hand it to the next one; it changes hands between Mech turns" : "the host hands Mechs over");
+                for (int slot = 0; slot < CoopMenu.LanceSize(combat); slot++)
                 {
-                    int seat = LanceSplit.Gear.SeatOf(pilot, id);
-                    if (Host) return Choice(gearNames, seat, gearColour, i => CoopMenu.GiveGear(pilot, id, i, label), true);
-                    if (seat == 0) return Button("TAKE", () => CoopMenu.GiveGear(pilot, id, mySeat, label), mySeat >= 2);
-                    if (seat == mySeat) return Button("GIVE BACK", () => CoopMenu.GiveGear(pilot, id, 0, label));
-                    return Button("PLAYER " + seat, null, false);
+                    AbstractActor a = MechOwnership.ActorInSlot(combat, slot);
+                    if (a == null) continue;
+                    string now = MechOwnership.OwnerIdOf(combat, a), want = BattleSeats.IntendedOwner(combat, slot);
+                    int seat = Mathf.Clamp((int)LanceSplit.Planned(slot), 1, LanceSplit.MaxPlayers);
+                    string detail = (a.GetPilot()?.Callsign ?? "") + (now != null && want != null && now != want ? "   changes hands after this turn" : "");
+                    int s = slot;
+                    page.Row(a.Nickname ?? a.DisplayName, detail, CoopRules.DefaultColour(seat - 1))
+                        .Controls.Add(Button("P" + seat, () =>
+                        {
+                            CoopMenu.SetPlanned(s, LanceSplit.Seat(CoopRules.NextPlayer(seat, LanceSplit.MaxPlayers)));
+                            MechOwnership.Assign(combat, a, BattleSeats.IntendedOwner(combat, s)); // now if it can; else BattleSeats does it between turns
+                        }, may));
                 }
+                return pages;
+            }
+            if (sim == null) { page.Note("Load a save to give out Mechs."); return pages; }
 
-                var bay = new Page { Title = "BAY" };
-                pages.Add(bay);
-                bay.Section("MECH BAY", "the seat each Mech belongs to; its lance slot follows it");
-                foreach (var kv in sim.ActiveMechs.OrderBy(k => k.Key))
-                {
-                    MechDef mech = kv.Value;
-                    if (mech == null || string.IsNullOrEmpty(mech.GUID)) continue;
-                    string label = mech.Description?.UIName ?? mech.Name;
-                    int seat = LanceSplit.Gear.SeatOf(false, mech.GUID);
-                    bay.Row(label, Note(mech.Chassis?.VariantName, CheckOutSync.RowNote(false, mech.GUID)), seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
-                        .Controls.Add(GearControl(false, mech.GUID, label));
-                }
-
-                var crew = new Page { Title = "MECHWARRIORS" };
-                pages.Add(crew);
-                crew.Section("MECHWARRIORS", "the seat each MechWarrior belongs to; a slot with no seat's Mech follows its MechWarrior");
-                foreach (Pilot p in new[] { sim.Commander }.Concat(sim.PilotRoster))
-                {
-                    string id = p?.pilotDef?.Description?.Id;
-                    if (string.IsNullOrEmpty(id)) continue;
-                    int seat = LanceSplit.Gear.SeatOf(true, id);
-                    crew.Row(p.Callsign, CheckOutSync.RowNote(true, id), seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
-                        .Controls.Add(GearControl(true, id, p.Callsign));
-                }
+            int mySeat = Host ? 1 : Seats.Book.SeatOf(CoopMenu.LocalId);
+            Control Owner(bool pilot, string id, string label)
+            {
+                int seat = LanceSplit.Gear.SeatOf(pilot, id);
+                if (Host) return Button(CoopRules.OwnerLabel(seat), () => CoopMenu.GiveGear(pilot, id, CoopRules.NextOwner(seat), label));
+                if (seat == 0) return Button("TAKE", () => CoopMenu.GiveGear(pilot, id, mySeat, label), mySeat >= 2);
+                if (seat == mySeat) return Button("GIVE BACK", () => CoopMenu.GiveGear(pilot, id, 0, label));
+                return Button(CoopRules.OwnerLabel(seat), null, false);
             }
 
-            // Each seat and what it holds: Mechs, or spectating. SPECTATE gives a seat's Mechs back to Player 1.
-            var seatsPage = new Page { Title = "SEATS" };
-            pages.Add(seatsPage);
-            seatsPage.Section("SEATS", "a seat can have any number of Mechs, or none");
-            foreach (SeatInfo info in seatNames)
+            page.Section("MECHS", Host ? "click to give a Mech to the next player; NOBODY: anyone may work on it, the host pilots it" : "TAKE a free Mech for yourself");
+            foreach (var kv in sim.ActiveMechs.OrderBy(k => k.Key))
             {
-                Item row = seatsPage.Row("<b>PLAYER " + info.Seat + "</b>   " + SeatName(info), CoopRules.SeatHoldsText(info.Seat)
-                    + CoopRules.SeatGearText(LanceSplit.Gear.Count(info.Seat, false), LanceSplit.Gear.Count(info.Seat, true)), CoopRules.DefaultColour(info.Seat - 1));
-                bool spectating = LanceSplit.Spectates(LanceSplit.Seat(info.Seat), CoopRules.MinLanceSlots);
-                if (editable && info.Seat >= 2 && !spectating)
-                {
-                    int seat = info.Seat;
-                    row.Controls.Add(Button("SPECTATE", () =>
+                MechDef mech = kv.Value;
+                if (mech == null || string.IsNullOrEmpty(mech.GUID)) continue;
+                string label = mech.Description?.UIName ?? mech.Name;
+                int seat = LanceSplit.Gear.SeatOf(false, mech.GUID);
+                string variant = mech.Chassis?.VariantName;
+                if (!string.IsNullOrEmpty(variant) && label.IndexOf(variant, StringComparison.OrdinalIgnoreCase) >= 0) variant = null; // the name already says it
+                page.Row(label, Note(variant, CheckOutSync.RowNote(false, mech.GUID)), seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
+                    .Controls.Add(Owner(false, mech.GUID, label));
+            }
+
+            page.Section("MECHWARRIORS", "a lance slot whose Mech belongs to nobody goes to its MechWarrior's player");
+            foreach (Pilot p in new[] { sim.Commander }.Concat(sim.PilotRoster))
+            {
+                string id = p?.pilotDef?.Description?.Id;
+                if (string.IsNullOrEmpty(id)) continue;
+                int seat = LanceSplit.Gear.SeatOf(true, id);
+                page.Row(p.Callsign, CheckOutSync.RowNote(true, id), seat >= 1 ? CoopRules.DefaultColour(seat - 1) : -1)
+                    .Controls.Add(Owner(true, id, p.Callsign));
+            }
+
+            if (Host)
+            {
+                var here = players.Where(x => x.Seat >= 1).Select(x => x.Seat).ToList();
+                var mechIds = sim.ActiveMechs.OrderBy(k => k.Key).Select(k => k.Value).Where(m => m != null && !string.IsNullOrEmpty(m.GUID)).ToList();
+                page.Section("QUICK");
+                page.Row("Deal the Mechs out in turn to everyone here")
+                    .Controls.Add(Button("SHARE EVENLY", () =>
                     {
-                        var plan = LanceSplit.Plan;
-                        for (int i = 0; i < plan.Length; i++) if (plan[i] == LanceSplit.Seat(seat)) plan[i] = SlotOwner.Host;
-                        CoopMenu.SetPlan(plan, "Player " + seat + " spectates");
-                    }));
-                }
+                        for (int k = 0; k < mechIds.Count; k++) LanceSplit.Gear.Give(false, mechIds[k].GUID, here[k % here.Count]);
+                        CoopMenu.AfterGear();
+                    }, here.Count > 1));
+                page.Row("Every Mech back to nobody (the host pilots them)")
+                    .Controls.Add(Button("CLEAR", () =>
+                    {
+                        foreach (MechDef m in mechIds) LanceSplit.Gear.Give(false, m.GUID, 0);
+                        CoopMenu.AfterGear();
+                    }, confirmId: "clear gear"));
             }
             return pages;
         }

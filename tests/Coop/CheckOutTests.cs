@@ -74,3 +74,29 @@ public class CheckOutTests
     }
 }
 
+
+/// <summary>WHO PILOTS WHAT (owner, 2026-12-11): one short button per Mech, the host clicks through the players.</summary>
+public class WhoPilotsWhatTests
+{
+    [TestCase(0, ExpectedResult = "NOBODY")]
+    [TestCase(1, ExpectedResult = "P1")]
+    [TestCase(4, ExpectedResult = "P4")]
+    [TestCase(5, ExpectedResult = "NOBODY")]
+    public string Label(int seat) => Mods.BattletechUCU.Coop.CoopRules.OwnerLabel(seat);
+
+    [Test]
+    public void ClicksGoRoundAllPlayersAndNobody()
+    {
+        var seen = new System.Collections.Generic.List<int>();
+        int s = 0;
+        for (int i = 0; i < 5; i++) { s = Mods.BattletechUCU.Coop.CoopRules.NextOwner(s); seen.Add(s); }
+        Assert.That(seen, Is.EqualTo(new[] { 1, 2, 3, 4, 0 }));
+    }
+
+    [Test]
+    public void WhatAPlayerHas()
+    {
+        Assert.That(Mods.BattletechUCU.Coop.CoopRules.OwnsText(0, 0), Is.EqualTo("nothing yet"));
+        Assert.That(Mods.BattletechUCU.Coop.CoopRules.OwnsText(1, 2), Is.EqualTo("1 Mech, 2 MechWarriors"));
+    }
+}

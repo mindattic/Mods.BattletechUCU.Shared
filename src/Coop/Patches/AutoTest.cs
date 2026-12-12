@@ -35,9 +35,11 @@ namespace Mods.BattletechUCU.Coop.Patches
         internal static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "BattletechUCU");
         static readonly string RequestFile = Path.Combine(Dir, "autotest.request");
         static readonly string ReportFile = Path.Combine(Dir, "autotest-report.txt");
+        static readonly string ShotFile = Path.Combine(Dir, "autotest-mechs.png");
+        static float _shotAt;
         static readonly MethodInfo BeginResume = AccessTools.Method(typeof(MainMenu), "BeginResumeSave");
 
-        enum Step { Menu, Load, Wait, Checks, Win, Results, After }
+        enum Step { Menu, Load, Wait, Checks, Shot, Win, Results, After }
 
         sealed class Phase
         {
@@ -148,7 +150,32 @@ namespace Mods.BattletechUCU.Coop.Patches
                 case Step.Checks:
                     if (!ph.Battle) ShipChecks(game, ph.Name);
                     SelfTestAsEveryone(ph.Name);
-                    if (ph.Battle) Begin(Step.Win); else Next();
+                    if (ph.Battle) Begin(Step.Win); else Begin(Step.Shot);
+                    return;
+
+                case Step.Shot: // a picture of COOP > MECHS (WHO PILOTS WHAT) on the ship, for a person to look at
+                    if (_poke == 0)
+                    {
+                        _poke = Now;
+                        bool open = CoopScreen.ShowForDev(CoopPages.Tab.Mechs, 0, null);
+                        if (!open) { Record(ph.Name, "COOP > MECHS opens", false, "the COOP screen didn't open"); Next(); }
+                        return;
+                    }
+                    if (_shotAt == 0)
+                    {
+                        if (Now - _poke < 3f) return; // let the page draw
+                        _shotAt = Now;
+                        try { File.Delete(ShotFile); } catch (Exception) { }
+                        // UnityEngine.ScreenCapture lives in a module the mod doesn't reference: called by name.
+                        Type capture = Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule");
+                        capture?.GetMethod("CaptureScreenshot", new[] { typeof(string) })?.Invoke(null, new object[] { ShotFile });
+                        return;
+                    }
+                    if (Now - _shotAt < 3f) return; // the picture is written at the end of a frame
+                    CoopScreen.CloseForDev();
+                    Record(ph.Name, "COOP > MECHS opens", File.Exists(ShotFile), File.Exists(ShotFile) ? "screenshot: " + ShotFile : "no screenshot was written");
+                    _shotAt = 0;
+                    Next();
                     return;
 
                 case Step.Win:

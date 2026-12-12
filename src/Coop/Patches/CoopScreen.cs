@@ -62,6 +62,9 @@ namespace Mods.BattletechUCU.Coop.Patches
         }
 
         /// <summary>DevShots only: open on a tab and sub-tab.</summary>
+        /// <summary>Closes the COOP screen (the unattended self test, after its screenshot).</summary>
+        internal static void CloseForDev() { if (_instance != null && _instance._open) _instance.Hide(); }
+
         internal static bool ShowForDev(Tab tab, int sub, MainMenu menu)
         {
             if (!Open(tab, false, menu)) return false;

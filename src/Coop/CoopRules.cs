@@ -408,7 +408,7 @@ namespace Mods.BattletechUCU.Coop
                 "Up to four players share one " + mode + ".\n\n"
                 + "\u2022 The host loads or starts a " + mode + " save. Friends join with Steam's Invite to Game, on the ship or mid-battle.\n"
                 + "\u2022 Players take seats 1-4 in the order they join; the host can move them. Each seat commands the Mechs it is given in COOP > MECHS; a seat with none watches.\n"
-                + "\u2022 A seat owns Mechs from the bay and MechWarriors (COOP > MECHS > BAY and MECHWARRIORS: the host gives them, a player can TAKE free ones). They stay with the seat until the game closes, so whoever sits there next carries on; nothing is put in the save.\n"
+                + "\u2022 A seat owns Mechs from the bay and MechWarriors (COOP > MECHS, WHO PILOTS WHAT: the host gives them, a player can TAKE free ones). They stay with the seat until the game closes, so whoever sits there next carries on; nothing is put in the save.\n"
                 + "\u2022 Everyone has every ship screen. A seat's Mechs and MechWarriors are changed only by that seat's player. Whoever is working on a Mech or training a MechWarrior has it CHECKED OUT (shown in the PARTY panel), and parts a build in progress uses stay reserved for it.\n"
                 + "\u2022 Everyone sees the conversations and events; only the host answers them.\n"
                 + "\u2022 Saves are the game's own, written exactly as always; nothing co-op is kept in them. Anyone may save. After loading, the host assigns the seats again.\n"
@@ -1225,6 +1225,21 @@ namespace Mods.BattletechUCU.Coop
         /// <summary>The refusal when a MechWarrior is checked out to someone else.</summary>
         public static string PilotBusyText(string who) =>
             (string.IsNullOrEmpty(who) ? "The other player" : who) + " is training this MechWarrior right now. Try again when they confirm or reset.";
+
+        /// <summary>WHO PILOTS WHAT: whose a Mech or MechWarrior is, as its button says: "P1"-"P4", or "NOBODY".</summary>
+        public static string OwnerLabel(int seat) => seat >= 1 && seat <= LanceSplit.MaxPlayers ? "P" + seat : "NOBODY";
+
+        /// <summary>WHO PILOTS WHAT: the host's click gives it to the next one: NOBODY, P1, P2, P3, P4, NOBODY.</summary>
+        public static int NextOwner(int seat) => seat >= 0 && seat < LanceSplit.MaxPlayers ? seat + 1 : 0;
+
+        /// <summary>WHO PILOTS WHAT's players list: "2 Mechs, 1 MechWarrior", or "nothing yet".</summary>
+        public static string OwnsText(int mechs, int pilots)
+        {
+            var parts = new List<string>();
+            if (mechs > 0) parts.Add(mechs + (mechs == 1 ? " Mech" : " Mechs"));
+            if (pilots > 0) parts.Add(pilots + (pilots == 1 ? " MechWarrior" : " MechWarriors"));
+            return parts.Count == 0 ? "nothing yet" : string.Join(", ", parts.ToArray());
+        }
 
         /// <summary>The refusal when a Mech or MechWarrior belongs to another seat (SeatGear.EditBlocked).</summary>
         public static string SeatOwnsText(int seat, string who, bool pilot) =>
