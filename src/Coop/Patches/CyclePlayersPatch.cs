@@ -51,6 +51,37 @@ namespace Mods.BattletechUCU.Coop.Patches
         /// <summary>The id whose clicks yours count as: you, or the pretend player you're acting as.</summary>
         internal static string ActingId => CoopCore.Settings.ImpersonatePlayer && ActingPlayer >= 2 && ActingPlayer <= Count ? SimulatedGuest.IdOf(ActingPlayer) : CoopMenu.LocalId;
 
+        // UnityEngine.Input lives in a module the mod doesn't reference: GetKeyDown(string) by name.
+        static readonly System.Reflection.MethodInfo KeyDown =
+            Type.GetType("UnityEngine.Input, UnityEngine.InputLegacyModule")?.GetMethod("GetKeyDown", new[] { typeof(string) });
+
+        /// <summary>
+        /// Every frame (Invite.Tick): with Impersonate Player on, F1-F4 make you P1-P4 (owner, 2026-12-11: the one
+        /// exception to "no hotkeys", for the solo test only). On the ship and in battle, like COOP > OPTIONS >
+        /// ACTING AS. F1-F4 are free in BATTLETECH (its bindings use no F-keys; its debug keys are F5-F12 on the ship);
+        /// Page Up / Page Down are the camera's tilt and are never used.
+        /// </summary>
+        internal static void TickKeys()
+        {
+            if (!CoopCore.Settings.ImpersonatePlayer || KeyDown == null) return;
+            try
+            {
+                for (int n = 1; n <= LanceSplit.MaxPlayers; n++)
+                    if ((bool)KeyDown.Invoke(null, new object[] { "f" + n })) { SetActing(n, "F" + n); return; }
+            }
+            catch (Exception e) { Log.Error("F1-F4 player keys failed", e); }
+        }
+
+        /// <summary>Become pretend player n (1 = you, P1). False if there is no such player.</summary>
+        internal static bool SetActing(int n, string how)
+        {
+            if (!CoopCore.Settings.ImpersonatePlayer || n < 1 || n > Count || n == ActingPlayer) return false;
+            ActingPlayer = n;
+            Log.Info("acting as " + NameOf(n) + " (" + how + ")");
+            CoopMenu.PlayersChanged();
+            return true;
+        }
+
         /// <summary>Solo test in battle: become the other pretend player (the players list's PLAY AS button).</summary>
         internal static void Switch()
         {
