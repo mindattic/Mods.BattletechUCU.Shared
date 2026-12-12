@@ -513,8 +513,11 @@ namespace Mods.BattletechUCU.Coop
 
         /// <summary>The corner player list: only in a co-op session with someone else there (or the impersonated Player 2),
         /// on the ship or in battle (not at the main menu or while loading).</summary>
+        /// <remarks>Owner, 2026-12-11: the PARTY panel is always there, like the battle log: alone, at the main menu and in
+        /// every session, so the seats, Steam ids and Mechs can always be seen. Only a loading screen hides it.
+        /// inSession, inGame and players are kept for callers.</remarks>
         public static bool ShowPlayersOverlay(bool enabled, bool inSession, bool inGame, bool loading, int players) =>
-            enabled && inSession && !loading && players >= 2; // inGame kept for callers: the list shows at the main menu too, while the party waits there
+            enabled && !loading;
 
         /// <summary>The corner player list's text (IMGUI rich text): a coloured square, the name, host/you, their Mechs.</summary>
         public static string PlayersOverlayText(IList<(string name, int colour, bool host, bool you, IList<int> mechs)> players) =>
@@ -536,6 +539,49 @@ namespace Mods.BattletechUCU.Coop
                 // What they are working on right now (CheckOuts), on its own line under them.
                 string busy = checkedOut != null && i < checkedOut.Count ? checkedOut[i] : null;
                 if (!string.IsNullOrEmpty(busy)) rows.Add((-1, "      " + busy));
+            }
+            return rows;
+        }
+
+        /// <summary>One seat of the PARTY panel: who sits there, their Steam id, and the Mechs they pilot.</summary>
+        public sealed class PartySeat
+        {
+            /// <summary>1-4: P1 is the host.</summary>
+            public int Seat;
+            /// <summary>The seat's colour, an index into ColourHex.</summary>
+            public int Colour;
+            /// <summary>Null: an open seat.</summary>
+            public string Name, SteamId;
+            public bool Host, You, Away, Pretend;
+            /// <summary>The Mechs they pilot, each "Mech" or "Mech (MechWarrior)".</summary>
+            public IList<string> Mechs;
+            /// <summary>What they have checked out now (CheckOuts), or null.</summary>
+            public string Busy;
+        }
+
+        /// <summary>
+        /// The PARTY panel (owner, 2026-12-11): always P1-P4 in order, each in its seat's colour (the badge and the "P1"),
+        /// then the player's name, host/you/away, and their Steam id; under them one line per Mech they pilot, or
+        /// "spectating"; an open seat says so. Rows are (colour, text): colour -1 is a line with no badge.
+        /// </summary>
+        public static List<(int colour, string text)> PartyRows(IList<PartySeat> seats)
+        {
+            var rows = new List<(int colour, string text)>();
+            foreach (PartySeat s in (seats ?? new List<PartySeat>()).OrderBy(x => x.Seat))
+            {
+                int colour = DefaultColour(s.Colour);
+                string label = "<color=#" + ColourHex[colour] + "><b>P" + s.Seat + "</b></color>";
+                if (s.Name == null) { rows.Add((colour, label + "   open seat")); continue; }
+                var tags = new List<string>();
+                if (s.Host) tags.Add("host");
+                if (s.You) tags.Add("you");
+                if (s.Pretend) tags.Add("pretend");
+                if (s.Away) tags.Add("away");
+                string steam = s.Pretend ? "" : "   Steam " + (string.IsNullOrEmpty(s.SteamId) ? "unknown" : s.SteamId);
+                rows.Add((colour, label + "   " + s.Name + (tags.Count > 0 ? " (" + string.Join(", ", tags.ToArray()) + ")" : "") + steam));
+                if (s.Mechs == null || s.Mechs.Count == 0) rows.Add((-1, "      " + Spectating));
+                else foreach (string m in s.Mechs) rows.Add((-1, "      <color=#" + ColourHex[colour] + ">\u25B8</color> " + m));
+                if (!string.IsNullOrEmpty(s.Busy)) rows.Add((-1, "      " + s.Busy));
             }
             return rows;
         }
@@ -599,6 +645,17 @@ namespace Mods.BattletechUCU.Coop
         /// </summary>
         public static bool ShouldAutoHost(bool enabled, bool alreadyTriedThisCampaign, bool uiReady, bool inBattle, bool isGuest, bool hosting, bool shipMoving) =>
             enabled && !alreadyTriedThisCampaign && uiReady && !inBattle && !isGuest && !hosting && !shipMoving;
+
+        /// <summary>
+        /// Drop in, drop out at any time (owner, 2026-12-11): a contract about to start while nobody hosts (CONTINUE on the
+        /// game's pre-mission save relaunches the mission without ever showing the ship, so the ship's auto-host never ran)
+        /// is hosted first, without asking or waiting, so UCU makes the battle co-op and a friend can join it mid-battle.
+        /// </summary>
+        /// <summary>The battle log line when Impersonate Player switches who you play (owner, 2026-12-11).</summary>
+        public static string SwitchedPlayerLine(string player) => "Now playing as " + player + ".";
+
+        public static bool ShouldHostBeforeContract(bool enabled, bool modeOn, bool isGuest, bool hosting) =>
+            enabled && modeOn && !isGuest && !hosting;
 
         /// <summary>
         /// The host loaded another save with a friend connected (the session survives loads): send the friend the new

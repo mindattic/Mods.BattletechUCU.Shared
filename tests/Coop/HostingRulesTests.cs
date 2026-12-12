@@ -19,6 +19,14 @@ public class HostingRulesTests
     [Test] public void NotTwice() => Assert.That(CoopRules.ShouldAutoHost(true, false, true, false, false, true, false), Is.False);
     [Test] public void NotWhileTheShipMoves() => Assert.That(CoopRules.ShouldAutoHost(true, false, true, false, false, false, true), Is.False);
 
+    // Drop in, drop out (owner, 2026-12-11). enabled, modeOn, isGuest, hosting
+    [Test] public void AContractStartingUnhostedIsHostedFirst() => Assert.That(CoopRules.ShouldHostBeforeContract(true, true, false, false));
+    [Test] public void AContractStartingWhileHostingIsLeftAlone() => Assert.That(CoopRules.ShouldHostBeforeContract(true, true, false, true), Is.False);
+    [Test] public void AGuestNeverHostsAContract() => Assert.That(CoopRules.ShouldHostBeforeContract(true, true, true, false), Is.False);
+    [Test] public void NotWhenThisModesCoopModIsMissing() => Assert.That(CoopRules.ShouldHostBeforeContract(true, false, false, false), Is.False);
+    [Test] public void NotWithAutoHostOff() => Assert.That(CoopRules.ShouldHostBeforeContract(false, true, false, false), Is.False);
+    [Test] public void APlayerSwitchIsOneBattleLogLine() => Assert.That(CoopRules.SwitchedPlayerLine("P3"), Is.EqualTo("Now playing as P3."));
+
     [Test]
     public void EveryCombinationHostsOnlyInTheOneGoodState()
     {

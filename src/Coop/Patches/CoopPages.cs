@@ -227,9 +227,11 @@ namespace Mods.BattletechUCU.Coop.Patches
                 var invite = new Page { Title = "INVITE" };
                 pages.Add(invite);
                 invite.Section("INVITE A FRIEND");
-                bool canInvite = InGame && players.Count < LanceSplit.MaxPlayers;
+                // Impersonate Player's pretend players leave when a friend joins: only real players fill the party.
+                int real = players.Count(p => !SimulatedGuest.IsSimulated(p.Id));
+                bool canInvite = InGame && real < LanceSplit.MaxPlayers;
                 invite.Row(!InGame ? "At the main menu, invite from Steam: they join once your save loads"
-                    : players.Count >= LanceSplit.MaxPlayers ? "The party is full (four players)" : "Invite a Steam friend into your party")
+                    : real >= LanceSplit.MaxPlayers ? "The party is full (four players)" : "Invite a Steam friend into your party")
                     .Controls.Add(Button("INVITE FRIEND", CoopMenu.InviteFriend, canInvite, true));
                 invite.Section("CONNECTION");
                 invite.Row(CoopRules.ConnectionText(SteamRelayOn()));

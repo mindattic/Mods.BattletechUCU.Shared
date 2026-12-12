@@ -1,5 +1,6 @@
 using System;
 using BattleTech;
+using BattleTech.Network;
 using BattleTech.Network.Server;
 using HarmonyLib;
 
@@ -67,6 +68,30 @@ namespace Mods.BattletechUCU.Coop.Patches
             {
                 Player2Seat.ContractGuid = null;
                 Log.Error("could not open the battle to joining players; friends not here at launch can join after this battle", e);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Drop in, drop out at any time (owner, 2026-12-11): every Campaign and Career contract starts through
+    /// SimGameState.StartContract, whose Contract.Accept tells UCU to make the battle co-op if a session is hosted. A
+    /// contract can start without the ship ever showing (CONTINUE on the game's pre-mission save), so the ship's auto-host
+    /// never ran: host here first (CoopRules.ShouldHostBeforeContract), so the battle is co-op and anyone can join it.
+    /// </summary>
+    [HarmonyPatch(typeof(SimGameState), nameof(SimGameState.StartContract))]
+    internal static class HostBeforeContractPatch
+    {
+        static void Prefix(SimGameState __instance)
+        {
+            try
+            {
+                if (__instance == null || !CoopRules.ShouldHostBeforeContract(CoopCore.Settings.AutoHost, CoopModes.On(__instance.IsCareerMode()),
+                        CampaignPermissions.IsClient, CampaignSessionHost.Active != null)) return;
+                AutoHost.TryHost("contract starting", noWait: true);
+            }
+            catch (Exception e)
+            {
+                Log.Error("could not host before the contract; this battle is single player as in UCU", e);
             }
         }
     }

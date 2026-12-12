@@ -78,6 +78,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             if (!CoopCore.Settings.ImpersonatePlayer || n < 1 || n > Count || n == ActingPlayer) return false;
             ActingPlayer = n;
             Log.Info("acting as " + NameOf(n) + " (" + how + ")");
+            BattleLogBridge.Post(CoopRules.SwitchedPlayerLine(NameOf(n))); // the owner, 2026-12-11: every switch shows in the battle log
             CoopMenu.PlayersChanged();
             return true;
         }
@@ -88,6 +89,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             if (!Active(UnityGameInstance.BattleTechGame?.Combat)) return;
             ActingPlayer = CoopRules.NextPlayer(ActingPlayer, Count);
             Log.Info("cycle players: now acting as " + NameOf(ActingPlayer) + " (Mechs " + CoopRules.SlotsText(LanceSplit.Seat(ActingPlayer)) + ")");
+            BattleLogBridge.Post(CoopRules.SwitchedPlayerLine(NameOf(ActingPlayer)));
         }
     }
 

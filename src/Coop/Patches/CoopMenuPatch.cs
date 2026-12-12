@@ -684,14 +684,16 @@ namespace Mods.BattletechUCU.Coop.Patches
     {
         static SimGameState _triedFor;
 
-        internal static bool TryHost(string why)
+        /// <param name="noWait">A contract is starting (HostBeforeContractPatch): host now or never. No callsign
+        /// popup (the Steam name is used, as UCU suggests) and no waiting for the ship to stop moving.</param>
+        internal static bool TryHost(string why, bool noWait = false)
         {
             GameInstance game = UnityGameInstance.BattleTechGame;
             SimGameState sim = game?.Simulation;
             if (sim == null || game.Combat != null || CampaignSessionHost.Active != null || CampaignPermissions.IsClient) return CampaignSessionHost.Active != null;
             if (!CoopModes.On(sim.IsCareerMode())) return false; // that mode's co-op mod (CampaignCoop / CareerCoop) isn't installed
-            if (sim.TravelState == SimGameTravelStatus.TRANSITION_ANIMATING || sim.IsTransitionAnimating()) return false;
-            if (!ProfileReady(why)) return false;
+            if (!noWait && (sim.TravelState == SimGameTravelStatus.TRANSITION_ANIMATING || sim.IsTransitionAnimating())) return false;
+            if (!ProfileReady(why, noWait)) return false;
             try
             {
                 // As CampaignMultiplayerPanel.OpenSession: a local-only (Steam/direct) server, up to MaxPlayers (4), join requests gated.
@@ -722,15 +724,15 @@ namespace Mods.BattletechUCU.Coop.Patches
         /// 2026-12-11). So ask the way UCU does (CampaignProfile.Ensure: its CHOOSE A CALLSIGN popup), once, and host as
         /// soon as it is chosen. The unattended self test takes UCU's default callsign instead of waiting for a click.
         /// </summary>
-        static bool ProfileReady(string why)
+        static bool ProfileReady(string why, bool noWait = false)
         {
             if (CampaignProfileType == null) return true; // an older UCU: let it try
             if ((bool)AccessTools.Property(CampaignProfileType, "Ready").GetValue(null, null)) return true;
-            if (AutoTest.Running)
+            if (AutoTest.Running || noWait)
             {
                 string callsign = AccessTools.Method(CampaignProfileType, "DefaultCallsign")?.Invoke(null, null) as string;
                 ProfileManager.Instance.CreateLocalProfile(string.IsNullOrEmpty(callsign) ? "Commander" : callsign);
-                Log.Info("no multiplayer profile: made one with UCU's default callsign for the unattended self test");
+                Log.Info("no multiplayer profile: made one with UCU's default callsign (your Steam name) " + (noWait ? "so the starting battle is joinable" : "for the unattended self test"));
                 return (bool)AccessTools.Property(CampaignProfileType, "Ready").GetValue(null, null);
             }
             if (_askedForCallsign) return false;

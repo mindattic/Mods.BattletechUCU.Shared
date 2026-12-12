@@ -73,9 +73,64 @@ namespace Mods.BattletechUCU.Coop.Patches
             var players = inSession && !loading ? CoopMenu.Players() : new List<CoopRules.SessionPlayer>(); // the main menu too: the party waits there
             _show = CoopRules.ShowPlayersOverlay(CoopCore.Settings.ShowPlayersOverlay, inSession, inGame, loading, players.Count);
             if (!_show) return;
-            string me = CyclePlayers.ActingId;
-            var rows = players.Select((p, i) => (p.Name, CoopMenu.ColourOf(p.Id, i), p.Host, p.Id == me, (IList<int>)CoopMenu.MechsOf(p.Id))).ToList();
-            _rows = CoopRules.PlayersOverlayRows(rows, players.Select(p => CheckOutSync.TextFor(p.Id)).ToList());
+            _rows = CoopRules.PartyRows(Enumerable.Range(1, LanceSplit.MaxPlayers).Select(n => Seat(n, players, game)).ToList());
+        }
+
+        /// <summary>One seat of the PARTY panel (owner, 2026-12-11): P1-P4, Steam id, the Mechs they pilot, in its colour.</summary>
+        static CoopRules.PartySeat Seat(int n, List<CoopRules.SessionPlayer> players, GameInstance game)
+        {
+            CoopPages.SeatInfo info = CoopPages.SeatAt(n, players);
+            string id = info.Id;
+            string name = info.Name;
+            if (n == 1 && id == null)
+            {
+                // Not hosting yet: P1 is this player.
+                id = CoopMenu.LocalId;
+                name = game?.ProfileManager?.ActiveSession?.Callsign ?? "You";
+            }
+            return new CoopRules.PartySeat
+            {
+                Seat = n,
+                Colour = CoopMenu.SeatColour(n),
+                Name = name,
+                SteamId = info.Pretend ? null : SteamIds.Of(id),
+                Host = n == 1,
+                You = id != null && id == CyclePlayers.ActingId,
+                Away = name != null && n >= 2 && !info.Here,
+                Pretend = info.Pretend,
+                Mechs = name == null ? new List<string>() : MechsOf(n, game),
+                Busy = id == null ? null : CheckOutSync.TextFor(id),
+            };
+        }
+
+        /// <summary>The Mechs a seat pilots: in battle the lance Mechs its player commands (with their MechWarriors); on the
+        /// ship the bay Mechs COOP > MECHS gave the seat.</summary>
+        static List<string> MechsOf(int seat, GameInstance game)
+        {
+            var mechs = new List<string>();
+            CombatGameState combat = game?.Combat;
+            if (combat != null)
+            {
+                for (int slot = 0; slot < CoopMenu.LanceSize(combat); slot++)
+                {
+                    AbstractActor a = MechOwnership.ActorInSlot(combat, slot);
+                    if (a == null) continue;
+                    int owner = MechOwnership.PlayerOf(combat, a);
+                    if ((owner == 0 ? 1 : owner) != seat) continue; // nobody's Mech is the host's
+                    string pilot = a.GetPilot()?.Callsign;
+                    mechs.Add((a.Nickname ?? a.DisplayName) + (string.IsNullOrEmpty(pilot) ? "" : " (" + pilot + ")"));
+                }
+                return mechs;
+            }
+            SimGameState sim = game?.Simulation;
+            if (sim == null) return mechs;
+            foreach (var kv in sim.ActiveMechs.OrderBy(k => k.Key))
+            {
+                MechDef m = kv.Value;
+                if (m == null || string.IsNullOrEmpty(m.GUID) || LanceSplit.Gear.SeatOf(false, m.GUID) != seat) continue;
+                mechs.Add(m.Description?.UIName ?? m.Name);
+            }
+            return mechs;
         }
 
         void OnGUI()
