@@ -2,7 +2,7 @@
 # save and the newest battle save (any mode), runs every co-op check with Impersonate Player as Players 2-4, wins the battles,
 # writes a report and quits. Then prints the report.
 #   tools\autotest.ps1 [-GameDir <BATTLETECH-UCU folder>] [-TimeoutMinutes 60]
-# Needs CampaignCoop and/or CareerCoop deployed, Steam running, and the game closed. It never saves.
+# Needs SeamlessCoop deployed, Steam running, and the game closed. It never saves.
 param(
     [string]$GameDir = 'D:\Games\Steam\steamapps\common\BATTLETECH-UCU',
     [int]$TimeoutMinutes = 60

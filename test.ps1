@@ -1,5 +1,5 @@
-# Shared's whole check: builds CampaignCoop and CareerCoop (the co-op code is Shared's) and runs Shared's tests against
-# each, then builds and tests every other mod in tools\mods.json that has tests of its own.
+# Shared's whole check: builds SeamlessCoop (the co-op code is Shared's) and runs Shared's tests against
+# it, then builds and tests every other mod in tools\mods.json that has tests of its own.
 # Usage: .\test.ps1   or   .\test.ps1 -GameDir "E:\Games\BATTLETECH-UCU"   (-NoDeploy: build without installing)
 param([string]$GameDir = 'D:\Games\Steam\steamapps\common\BATTLETECH-UCU', [switch]$NoDeploy)
 $ErrorActionPreference = 'Stop'

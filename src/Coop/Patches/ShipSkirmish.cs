@@ -15,7 +15,7 @@ namespace Mods.BattletechUCU.Coop.Patches
     /// <summary>
     /// Skirmish from the ship (owner, 2026-12-11: drop in, drop out must hold in Skirmish too). UCU's party hosting (joins,
     /// mid-battle rejoins, the snapshot a joiner gets) only runs while a campaign is loaded, so a co-op skirmish is started
-    /// from the ship (COOP > PLAYERS > SKIRMISH, SkirmishCoop only) and runs inside the loaded campaign, as a contract does:
+    /// from the ship (COOP > PLAYERS > SKIRMISH, with Skirmish co-op on) and runs inside the loaded campaign, as a contract does:
     /// UCU's skirmish launch (SkirmishSettings_Beta.LaunchMap: a skirmish Contract for the map, the lances, Accept, then
     /// LaunchContract) with the party's lance (copies: the campaign's Mechs and MechWarriors are never touched) against an AI
     /// lance of stock Mechs matched by tonnage. Accept makes it a co-op battle (the session is hosted first), so anyone can

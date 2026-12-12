@@ -202,8 +202,8 @@ namespace Mods.BattletechUCU.Coop.Patches
                 if (unseated.Count > 0) seats.Note("Watching without a seat: " + string.Join(", ", unseated.Select(p => p.Name).ToArray()) + " (all four seats are taken).");
             }
 
-            // Skirmish teams (SkirmishCoop only): the host puts each seat on Team 1 or Team 2.
-            if (ModFlags.On(ModFlags.SkirmishCoop) && (InSession || CoopCore.Settings.ImpersonatePlayer))
+            // Skirmish teams (Skirmish co-op on): the host puts each seat on Team 1 or Team 2.
+            if (CoopModes.SkirmishOn && (InSession || CoopCore.Settings.ImpersonatePlayer))
             {
                 var teams = new Page { Title = "TEAMS" };
                 pages.Add(teams);
@@ -219,12 +219,12 @@ namespace Mods.BattletechUCU.Coop.Patches
                     row.Controls.Add(Choice(new[] { "TEAM 1", "TEAM 2" }, SkirmishTeams.TeamOf(seat) - 1, i => CoopRules.DefaultColour(i), i => SkirmishTeams.Set(s, i + 1), Host));
                 }
                 teams.Note(CoopRules.SkirmishTeamsText(SkirmishTeams.Plan, seated));
-                teams.Note("Teams are kept for now: a skirmish still starts as co-op against the AI until team battles are built (SkirmishCoop docs\\design.md).");
+                teams.Note("Teams are kept for now: a skirmish still starts as co-op against the AI until team battles are built (SeamlessCoop docs\\skirmish.md).");
             }
 
-            // Skirmish from the ship (SkirmishCoop only; owner 2026-12-11): it runs inside the loaded campaign, so the
+            // Skirmish from the ship (Skirmish co-op on; owner 2026-12-11): it runs inside the loaded campaign, so the
             // party's session carries it and anyone can join or rejoin mid-battle, as in a contract (ShipSkirmish).
-            if (ModFlags.On(ModFlags.SkirmishCoop) && InGame)
+            if (CoopModes.SkirmishOn && InGame)
             {
                 var skirmish = new Page { Title = "SKIRMISH" };
                 pages.Add(skirmish);
@@ -415,6 +415,13 @@ namespace Mods.BattletechUCU.Coop.Patches
             gamePage.Section("GAME");
             gamePage.Row("SKIP INTROS").Controls.Add(Check(SkipIntros.On, () => SkipIntros.On = !SkipIntros.On));
 
+            // Owner, 2026-12-11: CampaignCoop, CareerCoop and SkirmishCoop are one mod, SeamlessCoop; each mode switches here.
+            var modes = new Page { Title = "MODES" };
+            modes.Section("CO-OP MODES", "kept for the next game too");
+            modes.Row("CAMPAIGN CO-OP").Controls.Add(Check(CoopModes.On(CoopMode.Campaign), () => CoopModes.Set(CoopMode.Campaign, !CoopModes.On(CoopMode.Campaign)), Host));
+            modes.Row("CAREER CO-OP").Controls.Add(Check(CoopModes.On(CoopMode.Career), () => CoopModes.Set(CoopMode.Career, !CoopModes.On(CoopMode.Career)), Host));
+            modes.Row("SKIRMISH CO-OP").Controls.Add(Check(CoopModes.SkirmishOn, () => CoopModes.SetSkirmish(!CoopModes.SkirmishOn), Host));
+
             var display = new Page { Title = "DISPLAY" };
             display.Section("DISPLAY");
             display.Row("PLAYERS LIST ON SCREEN").Controls.Add(Check(CoopCore.Settings.ShowPlayersOverlay, () => CoopCore.Settings.ShowPlayersOverlay = !CoopCore.Settings.ShowPlayersOverlay));
@@ -423,7 +430,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             about.Section("ABOUT");
             about.Row(CoopCore.ProductName + " v" + CoopCore.ModVersion)
                 .Controls.Add(Button("NEWS", ModNews.ShowNow));
-            return new List<Page> { gamePage, solo, display, about };
+            return new List<Page> { gamePage, modes, solo, display, about };
         }
 
         static List<Page> SelfTestPages()

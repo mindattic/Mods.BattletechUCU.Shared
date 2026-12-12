@@ -8,10 +8,11 @@ using Mods.BattletechUCU.Shared;
 namespace Mods.BattletechUCU.Coop
 {
     /// <summary>
-    /// The co-op core, shared by BattletechUCU CampaignCoop and CareerCoop (each compiles this code into its own DLL).
-    /// Each mod's Main.Init calls <see cref="Start"/> with its mode. The first to start runs the core: it reads its
-    /// settings and applies every Harmony patch. A second co-op mod in the same game only adds its mode to the running
-    /// core (<see cref="CoopModes"/>), so the patches are never applied twice and either mod works alone.
+    /// The co-op core of BattletechUCU SeamlessCoop (owner, 2026-12-11: CampaignCoop, CareerCoop and SkirmishCoop merged
+    /// into it). Its Main.Init calls <see cref="Start"/>: it reads the settings, switches on the modes they name (Campaign,
+    /// Career, Skirmish; each also in COOP > OPTIONS) and applies every Harmony patch. Should an older co-op mod
+    /// (CampaignCoop or CareerCoop) still be installed and have started first, it runs the core and this only adds its
+    /// modes (<see cref="CoopModes"/>), so the game is never patched twice.
     /// </summary>
     public static class CoopCore
     {
@@ -31,42 +32,47 @@ namespace Mods.BattletechUCU.Coop
             }
         }
 
-        /// <summary>Called by CampaignCoop's and CareerCoop's Main.Init. <paramref name="modName"/> is the mod's full name
-        /// (its folder, DLL and log name).</summary>
-        public static void Start(string modName, string modDirectory, string settingsJson, CoopMode mode)
+        /// <summary>Called by SeamlessCoop's Main.Init. <paramref name="modName"/> is the mod's full name (its folder,
+        /// DLL and log name).</summary>
+        public static void Start(string modName, string modDirectory, string settingsJson)
         {
             Log.Open(Path.Combine(modDirectory, modName + ".log"));
             ShopAmmo.Install();
-            // This mode's rules, in the startup NEWS popup with every other loaded BattletechUCU mod's (ModNews).
-            var rules = CoopRules.ModRules(mode == CoopMode.Career, ModVersion);
-            ModNews.Add(mode == CoopMode.Career ? "CareerCoop" : "CampaignCoop", rules.title, rules.text);
-            string runner;
-            if (!CoopModes.Join(mode, modName, out runner))
-            {
-                Log.Info(modName + " loaded v" + ModVersion + ": " + runner + " already runs the co-op core; " + mode
-                         + " co-op is switched on there (settings and log are " + runner + "'s)");
-                return;
-            }
-            ModName = modName;
-            ModDirectory = modDirectory;
+            ModSettings read = new ModSettings();
             try
             {
                 if (!string.IsNullOrEmpty(settingsJson))
-                {
-                    var read = new ModSettings();
                     foreach (string name in SettingsReader.Apply(read, SettingsReader.Parse(settingsJson)))
                         Log.Info("setting \"" + name + "\" is unknown or has the wrong type; ignored");
-                    Settings = read;
-                }
             }
             catch (Exception e)
             {
                 Log.Error("settings could not be read, using defaults", e);
-                Settings = new ModSettings();
+                read = new ModSettings();
             }
+            // Each mode: mod.json's setting, unless switched in COOP > OPTIONS (kept in PlayerPrefs).
+            bool campaign = CoopModes.Saved(CoopMode.Campaign, read.CampaignCoop), career = CoopModes.Saved(CoopMode.Career, read.CareerCoop);
+            bool skirmish = CoopModes.SavedSkirmish(read.SkirmishCoop);
+            // Each mode's rules, in the startup NEWS popup with every other loaded BattletechUCU mod's (ModNews).
+            foreach (bool c in new[] { false, true })
+            {
+                var rules = CoopRules.ModRules(c, ModVersion);
+                ModNews.Add(c ? "CareerCoop" : "CampaignCoop", rules.title, rules.text);
+            }
+            if (skirmish) ModFlags.Set(ModFlags.SkirmishCoop);
+            string runner;
+            if (!CoopModes.Join(campaign, career, modName, out runner))
+            {
+                Log.Error(modName + " loaded v" + ModVersion + ": an older co-op mod, " + runner + ", already runs the co-op core"
+                          + " (remove it from the Mods folder: SeamlessCoop replaces it)", null);
+                return;
+            }
+            ModName = modName;
+            ModDirectory = modDirectory;
+            Settings = read;
 
             LanceSplit.UseDefaults(Settings.NewPlayersSpectate);
-            Log.Info(modName + " loaded v" + ModVersion + " | runs the co-op core for " + mode
+            Log.Info(modName + " loaded v" + ModVersion + " | Campaign=" + campaign + " Career=" + career + " Skirmish=" + skirmish
                      + " | NewPlayersSpectate=" + Settings.NewPlayersSpectate
                      + " | FixedLanceSplit=" + Settings.FixedLanceSplit
                      + " BattleSavesAreCoop=" + Settings.BattleSavesAreCoop
@@ -83,6 +89,7 @@ namespace Mods.BattletechUCU.Coop
                 new Harmony(HarmonyId).PatchAll(_assembly);
                 Log.Info("patches applied");
                 Patches.GuestShip.OpenHostOnlyButtons();
+                Patches.SkirmishMenuLabel.Install(new Harmony(HarmonyId));
             }
             catch (Exception e)
             {
@@ -91,16 +98,16 @@ namespace Mods.BattletechUCU.Coop
             }
         }
 
-        /// <summary>The name the player sees: "CampaignCoop", "CareerCoop", or both when both are installed.</summary>
-        public static string ProductName => CoopModes.ProductName;
+        /// <summary>The name the player sees.</summary>
+        public static string ProductName => "SeamlessCoop";
     }
 
     public enum CoopMode { Campaign, Career }
 
     /// <summary>
-    /// Which co-op modes are switched on in this game: Campaign by BattletechUCU CampaignCoop, Career by CareerCoop.
-    /// The list lives in the AppDomain (a plain List of strings, a type every mod shares), not in a static field, so the
-    /// two mods find each other without referencing each other.
+    /// Which co-op modes are switched on in this game (SeamlessCoop's settings, or COOP > OPTIONS). The list lives in the
+    /// AppDomain (a plain List of strings, a type every mod shares), as the older CampaignCoop and CareerCoop kept it, so
+    /// one of those still installed beside SeamlessCoop finds the running core instead of patching the game again.
     /// </summary>
     public static class CoopModes
     {
@@ -115,24 +122,64 @@ namespace Mods.BattletechUCU.Coop
             }
         }
 
-        /// <summary>Adds <paramref name="mode"/>. True when the caller is the first and must run the core.</summary>
-        internal static bool Join(CoopMode mode, string modName, out string runner)
+        /// <summary>Switches on the modes named. True when the caller is the first and must run the core.</summary>
+        internal static bool Join(bool campaign, bool career, string modName, out string runner)
         {
             AppDomain domain = AppDomain.CurrentDomain;
+            var wanted = new List<string>();
+            if (campaign) wanted.Add(CoopMode.Campaign.ToString());
+            if (career) wanted.Add(CoopMode.Career.ToString());
             lock (typeof(object))
             {
                 var modes = domain.GetData(ModesKey) as List<string>;
                 if (modes != null)
                 {
-                    lock (modes) if (!modes.Contains(mode.ToString())) modes.Add(mode.ToString());
+                    lock (modes) foreach (string m in wanted) if (!modes.Contains(m)) modes.Add(m);
                     runner = domain.GetData(RunnerKey) as string ?? "another co-op mod";
                     return false;
                 }
-                domain.SetData(ModesKey, new List<string> { mode.ToString() });
+                domain.SetData(ModesKey, wanted);
                 domain.SetData(RunnerKey, modName);
                 runner = modName;
                 return true;
             }
+        }
+
+        /// <summary>COOP > OPTIONS: switches a mode on or off for this game and the next (PlayerPrefs).</summary>
+        internal static void Set(CoopMode mode, bool on)
+        {
+            List<string> modes = Modes;
+            if (modes == null) { modes = new List<string>(); try { AppDomain.CurrentDomain.SetData(ModesKey, modes); } catch { } }
+            lock (modes) { modes.Remove(mode.ToString()); if (on) modes.Add(mode.ToString()); }
+            Save(PrefKey + mode, on);
+            Log.Info(mode + " co-op " + (on ? "on" : "off") + " (COOP > OPTIONS)");
+        }
+
+        /// <summary>Skirmish co-op: on is ModFlags.SkirmishCoop (COOP > PLAYERS > SKIRMISH, the hosted skirmish gate).</summary>
+        public static bool SkirmishOn => ModFlags.On(ModFlags.SkirmishCoop);
+
+        internal static void SetSkirmish(bool on)
+        {
+            try { AppDomain.CurrentDomain.SetData(ModFlags.SkirmishCoop, on); } catch { }
+            Save(PrefKey + "Skirmish", on);
+            Log.Info("Skirmish co-op " + (on ? "on" : "off") + " (COOP > OPTIONS)");
+        }
+
+        const string PrefKey = "Mods.BattletechUCU.Coop.Mode.";
+
+        internal static bool Saved(CoopMode mode, bool fallback) => Load(PrefKey + mode, fallback);
+        internal static bool SavedSkirmish(bool fallback) => Load(PrefKey + "Skirmish", fallback);
+
+        static bool Load(string key, bool fallback)
+        {
+            try { return UnityEngine.PlayerPrefs.HasKey(key) ? UnityEngine.PlayerPrefs.GetInt(key) != 0 : fallback; }
+            catch { return fallback; }
+        }
+
+        static void Save(string key, bool on)
+        {
+            try { UnityEngine.PlayerPrefs.SetInt(key, on ? 1 : 0); UnityEngine.PlayerPrefs.Save(); }
+            catch (Exception e) { Log.Error("could not keep the co-op mode switch", e); }
         }
 
         /// <summary>Co-op is on for this mode in this game.</summary>
@@ -156,15 +203,21 @@ namespace Mods.BattletechUCU.Coop
             catch { }
             return On(CoopMode.Campaign) || On(CoopMode.Career);
         }
-
-        internal static string ProductName =>
-            On(CoopMode.Campaign) && On(CoopMode.Career) ? "CampaignCoop and CareerCoop"
-            : On(CoopMode.Career) ? "CareerCoop" : "CampaignCoop";
     }
 
     /// <summary>The "Settings" object of mod.json.</summary>
     public sealed class ModSettings
     {
+        /// <summary>Campaign co-op (was the CampaignCoop mod). Also switched in COOP > OPTIONS.</summary>
+        public bool CampaignCoop = true;
+
+        /// <summary>Career co-op (was the CareerCoop mod). Also switched in COOP > OPTIONS.</summary>
+        public bool CareerCoop = true;
+
+        /// <summary>Skirmish co-op (was the SkirmishCoop mod): COOP > PLAYERS > SKIRMISH on the ship, and a skirmish
+        /// started while hosting is a co-op battle. Also switched in COOP > OPTIONS.</summary>
+        public bool SkirmishCoop = true;
+
         /// <summary>E3: in co-op the lance is split by the host's plan (COOP > MECHS) with no clicks on the lance screen.</summary>
         public bool FixedLanceSplit = true;
 

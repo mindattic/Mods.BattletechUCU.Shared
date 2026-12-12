@@ -2,7 +2,7 @@
   <!--
     The one build for every BattletechUCU mod (Mods.BattletechUCU.*). A mod's csproj sets
       ModName        Mods.BattletechUCU.<Mod>  (repo, game Mods folder, DLL, log, namespace)
-      SharedParts    which parts of Shared it compiles in besides Common: "Coop" for CampaignCoop and CareerCoop
+      SharedParts    which parts of Shared it compiles in besides Common: "Coop" for SeamlessCoop
       OldModFolders  earlier game folders of the same mod, removed on deploy (';'-separated, optional)
     and imports this file. Shared's source is compiled into each mod's own DLL: there is no Shared DLL to install,
     and every mod works alone or with any of the others.
@@ -98,7 +98,8 @@
 
   <!-- Deploy: installs into <GameDir>\Mods\<ModName>.<UCU release>. Every other folder of the mod (<ModName>, <ModName>.<an
        older release>) hands its player data (ModTek's modstate.json, imported\) to the new folder and is removed, so the
-       game never loads the mod twice (tools\adopt-mod-folders.ps1); so are the mod's earlier names (OldModFolders). A
+       game never loads the mod twice (tools\adopt-mod-folders.ps1); so are the folders of the mod's earlier names
+       (OldModFolders, with or without a release in the name). A
        reinstall of the same release clears its folder except that data. -->
   <Target Name="Deploy" DependsOnTargets="Build">
     <PropertyGroup>
@@ -112,7 +113,8 @@
       <OldInstallDirs Remove="$(ModInstallDir)\imported" />
       <OldModFolder Include="$(OldModFolders)" />
     </ItemGroup>
-    <RemoveDir Directories="$(GameDir)\Mods\%(OldModFolder.Identity)" Condition="'@(OldModFolder)' != '' And Exists('$(GameDir)\Mods\%(OldModFolder.Identity)')" />
+    <!-- An earlier name's folders (<old name>, <old name>.<release>) hand their player data to the new folder and go. -->
+    <Exec Condition="'@(OldModFolder)' != ''" Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(SharedDir)\tools\adopt-mod-folders.ps1&quot; -ModsDir &quot;$(GameDir)\Mods&quot; -ModName &quot;%(OldModFolder.Identity)&quot; -Keep &quot;$(ModName).$(UcuRelease)&quot;" />
     <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(SharedDir)\tools\adopt-mod-folders.ps1&quot; -ModsDir &quot;$(GameDir)\Mods&quot; -ModName &quot;$(ModName)&quot; -Keep &quot;$(ModName).$(UcuRelease)&quot;" />
     <Delete Files="@(OldInstall)" />
     <RemoveDir Directories="@(OldInstallDirs)" />

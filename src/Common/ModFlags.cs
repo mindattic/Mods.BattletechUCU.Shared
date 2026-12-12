@@ -8,7 +8,7 @@ namespace Mods.BattletechUCU.Shared
     /// </summary>
     public static class ModFlags
     {
-        /// <summary>Set by SkirmishCoop: a skirmish the host starts while hosting is a co-op battle.</summary>
+        /// <summary>Skirmish co-op (SeamlessCoop's SkirmishCoop setting): a skirmish the host starts while hosting is a co-op battle.</summary>
         public const string SkirmishCoop = "BattletechUCU.Flag.SkirmishCoop";
 
         public static void Set(string flag) { try { AppDomain.CurrentDomain.SetData(flag, true); } catch { } }

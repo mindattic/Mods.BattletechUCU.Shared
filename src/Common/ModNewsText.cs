@@ -7,7 +7,8 @@ namespace Mods.BattletechUCU.Shared
     /// <summary>
     /// The startup NEWS popup's text, without the game (unit-tested): every loaded BattletechUCU mod's announcement, one
     /// page each in a fixed order, turned with BACK and NEXT (owner, 2026-12-10: the game's popup has no scroll bar, so
-    /// the mods don't share one page). Sections are (mod, title, text); mod is the short name ("CampaignCoop").
+    /// the mods don't share one page). Sections are (mod, title, text); mod is the short name, or the section's ("CampaignCoop"
+    /// and "CareerCoop" are SeamlessCoop's Campaign and Career pages).
     /// </summary>
     public static class ModNewsText
     {

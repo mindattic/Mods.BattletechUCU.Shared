@@ -691,7 +691,7 @@ namespace Mods.BattletechUCU.Coop.Patches
             GameInstance game = UnityGameInstance.BattleTechGame;
             SimGameState sim = game?.Simulation;
             if (sim == null || game.Combat != null || CampaignSessionHost.Active != null || CampaignPermissions.IsClient) return CampaignSessionHost.Active != null;
-            if (!CoopModes.On(sim.IsCareerMode())) return false; // that mode's co-op mod (CampaignCoop / CareerCoop) isn't installed
+            if (!CoopModes.On(sim.IsCareerMode())) return false; // that mode's co-op is off (COOP > OPTIONS > MODES)
             if (!noWait && (sim.TravelState == SimGameTravelStatus.TRANSITION_ANIMATING || sim.IsTransitionAnimating())) return false;
             if (!ProfileReady(why, noWait)) return false;
             try

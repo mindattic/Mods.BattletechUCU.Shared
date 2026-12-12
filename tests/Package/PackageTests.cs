@@ -113,7 +113,7 @@ public class PackageTests
     {
         string version = Top(ModJson, "Version");
         // Named by the repo and the UCU release (owner, 2026-12-11): mod.json "2.4.6-5B" ships as
-        // Mods.BattletechUCU.CampaignCoop.2.4.6-5B.zip holding the folder Mods.BattletechUCU.CampaignCoop.2.4.6-5B, dist\'s only file.
+        // Mods.BattletechUCU.SeamlessCoop.2.4.6-5B.zip holding the folder Mods.BattletechUCU.SeamlessCoop.2.4.6-5B, dist\'s only file.
         string name = GameFiles.ModName, folder = name + "." + version, zipName = folder + ".zip";
         string zip = Path.Combine(Root, "dist", zipName);
         if (!File.Exists(zip)) Assert.Fail("dist\\" + zipName + " is missing: every build writes it (Shared build\\Mod.targets, target Package)");
