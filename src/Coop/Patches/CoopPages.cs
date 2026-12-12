@@ -222,6 +222,23 @@ namespace Mods.BattletechUCU.Coop.Patches
                 teams.Note("Teams are kept for now: a skirmish still starts as co-op against the AI until team battles are built (SkirmishCoop docs\\design.md).");
             }
 
+            // Skirmish from the ship (SkirmishCoop only; owner 2026-12-11): it runs inside the loaded campaign, so the
+            // party's session carries it and anyone can join or rejoin mid-battle, as in a contract (ShipSkirmish).
+            if (ModFlags.On(ModFlags.SkirmishCoop) && InGame)
+            {
+                var skirmish = new Page { Title = "SKIRMISH" };
+                pages.Add(skirmish);
+                string blocked = ShipSkirmish.Blocker();
+                skirmish.Section("SKIRMISH", blocked ?? "the party's lance against an AI lance; nothing in it changes the campaign");
+                skirmish.Note("Your lance (the last mission's Mechs and MechWarriors) fights a lance of stock Mechs of the same weights. Friends join or rejoin any time, as in a contract; afterwards everyone is back on the ship.");
+                if (blocked == null)
+                    foreach (var map in ShipSkirmish.Maps())
+                    {
+                        var m = map;
+                        skirmish.Row(ShipSkirmish.Title(m)).Controls.Add(Button("LAUNCH", () => ShipSkirmish.Launch(m), Host, true, "skirmish-" + m.Map.MapName, closes: true));
+                    }
+            }
+
             if (Host)
             {
                 var invite = new Page { Title = "INVITE" };
