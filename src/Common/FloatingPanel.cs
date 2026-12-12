@@ -10,7 +10,7 @@ namespace Mods.BattletechUCU.Shared
     ///  - The mouse away: transparent, only the owner's content shows.
     ///  - Pointed at: a white outline and a header band with the title, the corner button and the collapse button
     ///    (and room for the owner's own header buttons, <see cref="Extra"/>).
-    ///  - Dragged by its header: solid, with a brighter outline. Dropped near an edge it snaps flush against it; the corner
+    ///  - Dragged by its header: solid, with a brighter outline. It stays where it is dropped; dropped near a corner it snaps into it; the corner
     ///    button sends it to the next corner clockwise (PanelRules). A resizable panel has a grip at its lower right.
     ///  - Collapsed: only a tab with its title ("PARTY  +", "BATTLE LOG  +"); click the tab to expand it, drag it to move it.
     /// Place, size and collapse are kept in Unity PlayerPrefs under the panel's key, one set per screen kind when the owner
@@ -50,6 +50,10 @@ namespace Mods.BattletechUCU.Shared
             set { value = value ?? ""; if (value != _screen) { _screen = value; _loaded = false; _drag = _resize = false; } }
         }
 
+        /// <summary>Optional: a screen kind's own starting place and whether it starts collapsed (before the player moves
+        /// or opens it there); null for the panel's default. E.g. a screen with no free space starts as its tab.</summary>
+        internal Func<string, (Vector2 at, bool collapsed)?> ScreenDefault;
+
         internal bool Collapsed => _collapsed;
         /// <summary>The mouse is on the panel (or it is being dragged or resized).</summary>
         internal bool Hover { get; private set; }
@@ -66,11 +70,13 @@ namespace Mods.BattletechUCU.Shared
             _at = _defaultAt;
             _size = _defaultSize;
             _collapsed = false;
+            var own = ScreenDefault?.Invoke(_screen);
+            if (own.HasValue) { _at = own.Value.at; _collapsed = own.Value.collapsed; }
             try
             {
                 if (PlayerPrefs.HasKey(Key("X"))) _at = new Vector2(PlayerPrefs.GetFloat(Key("X")), PlayerPrefs.GetFloat(Key("Y")));
                 if (_resizable && PlayerPrefs.HasKey(Key("W"))) _size = new Vector2(PlayerPrefs.GetFloat(Key("W")), PlayerPrefs.GetFloat(Key("H")));
-                _collapsed = PlayerPrefs.GetInt(Key("Collapsed"), 0) != 0;
+                _collapsed = PlayerPrefs.GetInt(Key("Collapsed"), _collapsed ? 1 : 0) != 0; // nothing saved: the screen's own start
             }
             catch (Exception e) { Log.Error(_title + ": could not read its saved place", e); }
         }

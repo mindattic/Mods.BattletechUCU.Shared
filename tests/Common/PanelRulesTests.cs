@@ -5,12 +5,20 @@ using NUnit.Framework;
 public class PanelRulesTests
 {
     [Test]
-    public void APanelDroppedNearAnEdgeSnapsFlush()
+    public void APanelDroppedNearACornerSnapsIntoIt()
     {
-        Assert.That(PanelRules.Snap(0.01f, 0.5f, 0.2f, 0.1f), Is.EqualTo((0f, 0.5f)));      // left edge
-        Assert.That(PanelRules.Snap(0.79f, 0.5f, 0.2f, 0.1f), Is.EqualTo((1f, 0.5f)));      // right edge (0.79 + 0.2 > 0.96)
-        Assert.That(PanelRules.Snap(0.5f, 0.88f, 0.2f, 0.1f), Is.EqualTo((0.5f, 1f)));      // bottom edge
-        Assert.That(PanelRules.Snap(0.02f, 0.02f, 0.2f, 0.1f), Is.EqualTo((0f, 0f)));       // top-left corner
+        Assert.That(PanelRules.Snap(0.02f, 0.02f, 0.2f, 0.1f), Is.EqualTo((0f, 0f)));       // top-left
+        Assert.That(PanelRules.Snap(0.77f, 0.03f, 0.2f, 0.1f), Is.EqualTo((1f, 0f)));       // top-right (0.77 + 0.2 > 0.94)
+        Assert.That(PanelRules.Snap(0.78f, 0.86f, 0.2f, 0.1f), Is.EqualTo((1f, 1f)));       // bottom-right
+        Assert.That(PanelRules.Snap(0.01f, 0.87f, 0.2f, 0.1f), Is.EqualTo((0f, 1f)));       // bottom-left
+    }
+
+    [Test]
+    public void NearOnlyOneEdgeItStaysWhereDropped()
+    {
+        Assert.That(PanelRules.Snap(0.01f, 0.5f, 0.2f, 0.1f), Is.EqualTo((0.01f, 0.5f)));   // by the left edge
+        Assert.That(PanelRules.Snap(0.79f, 0.5f, 0.2f, 0.1f), Is.EqualTo((0.79f, 0.5f)));   // by the right edge
+        Assert.That(PanelRules.Snap(0.5f, 0.88f, 0.2f, 0.1f), Is.EqualTo((0.5f, 0.88f)));   // by the bottom edge
     }
 
     [Test]

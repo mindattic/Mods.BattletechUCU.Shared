@@ -10,22 +10,23 @@ namespace Mods.BattletechUCU.Shared
     /// </summary>
     public static class PanelRules
     {
-        /// <summary>Within this fraction of the screen from an edge, a dropped panel snaps flush against it.</summary>
-        public const float SnapZone = 0.04f;
+        /// <summary>Within this fraction of the screen from two edges at once (a corner), a dropped panel snaps into that corner.</summary>
+        public const float SnapZone = 0.06f;
 
         /// <summary>The panel's left (or top) in pixels for a place fraction, kept fully on screen.</summary>
         public static float Place(float fraction, float screen, float size) =>
             Math.Max(0f, Math.Min(fraction * screen, Math.Max(0f, screen - size)));
 
         /// <summary>
-        /// A panel dropped after a drag: its top-left (x, y) and size (w, h), all as fractions of the screen. Near an edge
-        /// it snaps flush: 0 = left/top, 1 = right/bottom.
+        /// A panel dropped after a drag: its top-left (x, y) and size (w, h), all as fractions of the screen. It stays where
+        /// it was dropped (owner, 2026-12-12: "draggable on its own or snaps to corners"); only dropped near a corner (near
+        /// two edges at once) does it snap into that corner, flush: 0 = left/top, 1 = right/bottom.
         /// </summary>
         public static (float x, float y) Snap(float x, float y, float w, float h, float zone = SnapZone)
         {
-            x = x < zone ? 0f : x + w > 1f - zone ? 1f : Math.Max(0f, Math.Min(1f, x));
-            y = y < zone ? 0f : y + h > 1f - zone ? 1f : Math.Max(0f, Math.Min(1f, y));
-            return (x, y);
+            bool left = x < zone, right = x + w > 1f - zone, top = y < zone, bottom = y + h > 1f - zone;
+            if ((left || right) && (top || bottom)) return (left ? 0f : 1f, top ? 0f : 1f);
+            return (Math.Max(0f, Math.Min(1f, x)), Math.Max(0f, Math.Min(1f, y)));
         }
 
         /// <summary>The corner button: the next corner clockwise (top-left, top-right, bottom-right, bottom-left). A panel
