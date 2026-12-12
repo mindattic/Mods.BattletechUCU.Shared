@@ -1,9 +1,7 @@
 {
-  "comment": "Every BattletechUCU mod the nightly UCU watch keeps on UCU's newest release: built from Shared, tested, its dist zip committed, deployed into <GameDir>\\Mods\\<repo>. Shared itself is always included. Add a new mod here.",
+  "comment": "Every BattletechUCU mod the nightly UCU watch keeps on UCU's newest release: built from Shared, tested, its dist zip committed, deployed into <GameDir>\\Mods\\<repo>. Shared itself is always included. Add a new mod here. Out for now (owner, 2026-12-11: not ready): Mods.BattletechUCU.BattleMechs and Mods.BattletechUCU.Weapons; put them back here when they are.",
   "mods": [
     "Mods.BattletechUCU.SeamlessCoop",
-    "Mods.BattletechUCU.BattleLog",
-    "Mods.BattletechUCU.Weapons",
-    "Mods.BattletechUCU.BattleMechs"
+    "Mods.BattletechUCU.BattleLog"
   ]
 }
