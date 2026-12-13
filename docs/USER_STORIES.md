@@ -35,3 +35,5 @@ _Nothing recorded yet._
 | MBUS-T12 | 2026-12-11 | chore | closed | UCU 2.4.7-5B released: update UCU, bump every BattletechUCU mod, check the game code for changes, rebuild, commit dist and deploy the installed ones (owner, 2026-12-11) | — |
 | MBUS-T13 | 2026-12-12 | feature | closed | Owner, 2026-12-12: the BattleLog window and the PARTY (players) window drag freely and stay where dropped, or snap to a corner when dropped near one; remove BattleLog's EXPORT button. | — |
 | MBUS-T14 | 2026-12-12 | fix | closed | build-mod.ps1 prints the mod log path as Mods\<name>.<release> even for mods that now install into Mods\<name> (SeamlessCoop v50, AutoPlay): print the folder that is there | tools/build-mod.ps1 |
+| MBUS-T15 | 2026-12-12 | feature | closed | Floating panels: no corner docking (a dropped panel stays where it is dropped) and resizable from any edge or corner (PanelRules.Drop, EdgesAt) | PanelRulesTests |
+| MBUS-T16 | 2026-12-12 | docs | closed | BattleLog is part of SeamlessCoop since 2026-12-12 (repo archived): out of the UCU watch's mods.json, README and CLAUDE.md | tools/mods.json |

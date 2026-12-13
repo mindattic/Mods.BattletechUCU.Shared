@@ -7,7 +7,7 @@ The code every **BattletechUCU** mod for [BATTLETECH UCU](https://github.com/BAT
 | Mod | What it does | Uses from Shared |
 |---|---|---|
 | [SeamlessCoop](https://github.com/mindattic/Mods.BattletechUCU.SeamlessCoop) | Campaign, Career and Skirmish co-op for up to four players | Common |
-| [BattleLog](https://github.com/mindattic/Mods.BattletechUCU.BattleLog) | Every shot, hit chance, location, damage and move at the lower left | Common |
+| ~~BattleLog~~ | Part of [SeamlessCoop](https://github.com/mindattic/Mods.BattletechUCU.SeamlessCoop) since 2026-12-12 (repo archived) | — |
 | [Weapons](https://github.com/mindattic/Mods.BattletechUCU.Weapons) | 64 new weapons (tabletop BattleTech and MechWarrior 5) in the stores | Common |
 | [BattleMechs](https://github.com/mindattic/Mods.BattletechUCU.BattleMechs) | Inner Sphere and Clan Mechs from the big Mech packs, imported on your PC by [MechImport](https://github.com/mindattic/Mods.BattletechUCU.Mechs); each says its era and first year | Common |
 
