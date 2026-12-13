@@ -14,6 +14,7 @@ $ErrorActionPreference = 'Stop'
 $label = "bump-$Version"
 try {
     if (Test-GameRunning) { Write-WatchLog "BATTLETECH is running: the bump to $Version waits for the next watch (it deploys into the game)"; exit 3 }
+    if (Test-StepStale 'bump' $Version) { exit 0 }
     if ((Get-InstalledUcuVersion $GameDir) -ne $Version) { throw "UCU $Version is not installed; the watch updates UCU first" }
     Register-StepAttempt 'bump' $Version
     $log = New-StepLog 'ucu-bump' $Version

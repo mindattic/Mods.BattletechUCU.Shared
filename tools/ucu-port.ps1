@@ -15,6 +15,12 @@ $branch = "auto/ucu-$Version"
 $label = "port-$Version"
 try {
     if (Test-GameRunning) { Write-WatchLog "BATTLETECH is running: the port to $Version waits for the next watch (the build deploys into the game)"; exit 3 }
+    if (Test-StepStale 'port' $Version) { exit 0 }
+    $repos = @(Get-McRepos)
+    foreach ($r in $repos) { Update-Origin $r.Dir }
+    if (-not @($repos | Where-Object { (Get-ModTargetVersion $_.Dir) -ne $Version })) {
+        Write-WatchLog "port to ${Version}: every repo is already on it on origin/main (the bump went through); nothing done"; exit 0
+    }
     Register-StepAttempt 'port' $Version
     $log = New-StepLog 'ucu-port' $Version
     # A fresh work set each attempt: a failed attempt's half-done edits never leak into the next one.

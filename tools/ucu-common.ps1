@@ -218,17 +218,31 @@ function Test-StepBusy([string]$Step, [int]$Hours) {
     [bool]($info.NextRunTime -and $info.NextRunTime -gt (Get-Date))
 }
 
+# A step queued for UCU $Version does nothing once $Version is no longer UCU's latest release (the watch has moved on;
+# running it would install an older UCU or move the mods back to an older release). Logs why and returns $true.
+function Test-StepStale([string]$Step, [string]$Version) {
+    $latest = Get-LatestUcuRelease
+    if ($latest -eq $Version) { return $false }
+    Write-WatchLog "$Step for UCU $Version is stale (UCU's latest release is $latest): nothing done; the watch queues what is needed now"
+    $true
+}
+
 function Get-StepTaskName([string]$Step) { @{ update = 'UcuUpdate'; bump = 'UcuBump'; port = 'UcuPort'; deploy = 'UcuDeploy' }[$Step] }
 
 # --- jobs -----------------------------------------------------------------------------------------
 
 # A one-shot task under \MindAttic\Scheduler\BattletechUCU\, run hidden through conhost --headless like every
 # Scheduler job, a minute from now. Re-registering replaces the previous one-shot of the same name.
+# It expires an hour after its start time and is then deleted: a missed one-shot never fires days later for an old
+# release (UcuPort for 2.4.5-5B, queued 2026-12-10, fired 2026-12-13 when the mods were long on 2.4.7-5B). The next
+# watch queues it again if it is still needed.
 function Register-OneShotJob([string]$Name, [string]$CommandLine, [string]$Description, [TimeSpan]$TimeLimit) {
     $action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument "--headless $CommandLine"
-    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1)
+    $at = (Get-Date).AddMinutes(1)
+    $trigger = New-ScheduledTaskTrigger -Once -At $at
+    $trigger.EndBoundary = $at.AddHours(1).ToString('s')
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-        -MultipleInstances IgnoreNew -ExecutionTimeLimit $TimeLimit
+        -MultipleInstances IgnoreNew -ExecutionTimeLimit $TimeLimit -DeleteExpiredTaskAfter ([TimeSpan]::FromDays(1))
     Register-ScheduledTask -TaskPath $script:TaskFolder -TaskName $Name -Action $action -Trigger $trigger -Settings $settings `
         -Description "$Description (one-shot, made by Mods.BattletechUCU.Shared\tools\ucu-watch.ps1)" -Force | Out-Null
 }
