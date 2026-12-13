@@ -3,51 +3,47 @@ using System;
 namespace Mods.BattletechUCU.Shared
 {
     /// <summary>
-    /// Where a FloatingPanel sits (the battle log, the co-op party list, any mod's floating panel). Pure: no Unity types,
+    /// Where a FloatingPanel sits (the battle log, the co-op panel, any mod's floating panel). Pure: no Unity types,
     /// so it is unit-tested. A panel's place is its top-left as a fraction of the screen, where 0 is flush with the left or
     /// top edge and 1 flush with the right or bottom edge whatever the panel's size: a panel in a corner stays in that
     /// corner when it collapses, expands or the screen size changes.
     /// </summary>
     public static class PanelRules
     {
-        /// <summary>Within this fraction of the screen from two edges at once (a corner), a dropped panel snaps into that corner.</summary>
-        public const float SnapZone = 0.06f;
-
         /// <summary>The panel's left (or top) in pixels for a place fraction, kept fully on screen.</summary>
         public static float Place(float fraction, float screen, float size) =>
             Math.Max(0f, Math.Min(fraction * screen, Math.Max(0f, screen - size)));
 
-        /// <summary>
-        /// A panel dropped after a drag: its top-left (x, y) and size (w, h), all as fractions of the screen. It stays where
-        /// it was dropped (owner, 2026-12-12: "draggable on its own or snaps to corners"); only dropped near a corner (near
-        /// two edges at once) does it snap into that corner, flush: 0 = left/top, 1 = right/bottom.
-        /// </summary>
-        public static (float x, float y) Snap(float x, float y, float w, float h, float zone = SnapZone)
+        /// <summary>A panel dropped after a drag stays where it was dropped (owner, 2026-12-12: no corner docking): its
+        /// top-left (x, y) as fractions of the screen, kept on the screen.</summary>
+        public static (float x, float y) Drop(float x, float y) => (Math.Max(0f, Math.Min(1f, x)), Math.Max(0f, Math.Min(1f, y)));
+
+        /// <summary>Which edges of a panel (x, y, w, h in px) a point is on, within band px inside them: a resizable
+        /// panel resizes from any edge or corner (owner, 2026-12-12). Bit 1 left, 2 right, 4 top, 8 bottom; 0 for none.</summary>
+        public static int EdgesAt(float x, float y, float w, float h, float px, float py, float band)
         {
-            bool left = x < zone, right = x + w > 1f - zone, top = y < zone, bottom = y + h > 1f - zone;
-            if ((left || right) && (top || bottom)) return (left ? 0f : 1f, top ? 0f : 1f);
-            return (Math.Max(0f, Math.Min(1f, x)), Math.Max(0f, Math.Min(1f, y)));
+            if (px < x || px > x + w || py < y || py > y + h) return 0;
+            int edges = 0;
+            if (px <= x + band) edges |= 1; else if (px >= x + w - band) edges |= 2;
+            if (py <= y + band) edges |= 4; else if (py >= y + h - band) edges |= 8;
+            return edges;
         }
 
-        /// <summary>The corner button: the next corner clockwise (top-left, top-right, bottom-right, bottom-left). A panel
-        /// not in a corner goes to the nearest one first.</summary>
-        public static (float x, float y) NextCorner(float x, float y)
+        /// <summary>A panel resized by dragging its edges (EdgesAt bits) by (dx, dy) px from where the drag started: the
+        /// edges not dragged stay put, and it is never smaller than minW by minH.</summary>
+        public static (float x, float y, float w, float h) Resize(float x, float y, float w, float h, int edges, float dx, float dy, float minW, float minH)
         {
-            bool right = x >= 0.5f, bottom = y >= 0.5f;
-            bool inCorner = (x <= 0f || x >= 1f) && (y <= 0f || y >= 1f);
-            if (!inCorner) return (right ? 1f : 0f, bottom ? 1f : 0f);
-            if (!right && !bottom) return (1f, 0f); // top-left -> top-right
-            if (right && !bottom) return (1f, 1f);  // top-right -> bottom-right
-            if (right) return (0f, 1f);             // bottom-right -> bottom-left
-            return (0f, 0f);                        // bottom-left -> top-left
+            float left = x, right = x + w, top = y, bottom = y + h;
+            if ((edges & 1) != 0) left = Math.Min(left + dx, right - minW);
+            if ((edges & 2) != 0) right = Math.Max(right + dx, left + minW);
+            if ((edges & 4) != 0) top = Math.Min(top + dy, bottom - minH);
+            if ((edges & 8) != 0) bottom = Math.Max(bottom + dy, top + minH);
+            return (left, top, right - left, bottom - top);
         }
 
-        /// <summary>The glyph on the corner button: an arrow into the corner the panel goes to next.</summary>
-        public static string CornerGlyph(float x, float y)
-        {
-            var (nx, ny) = NextCorner(x, y);
-            return nx < 0.5f ? (ny < 0.5f ? "◤" : "◣") : (ny < 0.5f ? "◥" : "◢");
-        }
+        /// <summary>The screen corner nearest a point given as fractions of the screen, as a place (0 = left/top, 1 =
+        /// right/bottom): where a collapsed panel docks (owner, 2026-12-12: "always dock the skull to the nearest corner").</summary>
+        public static (float x, float y) NearestCorner(float x, float y) => (x < 0.5f ? 0f : 1f, y < 0.5f ? 0f : 1f);
 
         /// <summary>The collapsed tab's text: the panel's title and a plus (click to expand).</summary>
         public static string TabText(string title) => (title ?? "").ToUpperInvariant() + "  +";

@@ -1,29 +1,17 @@
 using Mods.BattletechUCU.Shared;
 using NUnit.Framework;
 
-/// <summary>FloatingPanel's place (the battle log and the co-op party list): snapping, corners, flush edges.</summary>
+/// <summary>FloatingPanel's place (the battle log and the co-op party list): where it is dropped, flush edges.</summary>
 public class PanelRulesTests
 {
     [Test]
-    public void APanelDroppedNearACornerSnapsIntoIt()
+    public void ADroppedPanelStaysWhereItWasDropped()
     {
-        Assert.That(PanelRules.Snap(0.02f, 0.02f, 0.2f, 0.1f), Is.EqualTo((0f, 0f)));       // top-left
-        Assert.That(PanelRules.Snap(0.77f, 0.03f, 0.2f, 0.1f), Is.EqualTo((1f, 0f)));       // top-right (0.77 + 0.2 > 0.94)
-        Assert.That(PanelRules.Snap(0.78f, 0.86f, 0.2f, 0.1f), Is.EqualTo((1f, 1f)));       // bottom-right
-        Assert.That(PanelRules.Snap(0.01f, 0.87f, 0.2f, 0.1f), Is.EqualTo((0f, 1f)));       // bottom-left
+        // Owner, 2026-12-12: no corner docking; near a corner it stays put too.
+        Assert.That(PanelRules.Drop(0.02f, 0.02f), Is.EqualTo((0.02f, 0.02f)));
+        Assert.That(PanelRules.Drop(0.4f, 0.3f), Is.EqualTo((0.4f, 0.3f)));
+        Assert.That(PanelRules.Drop(-0.1f, 1.3f), Is.EqualTo((0f, 1f)), "kept on the screen");
     }
-
-    [Test]
-    public void NearOnlyOneEdgeItStaysWhereDropped()
-    {
-        Assert.That(PanelRules.Snap(0.01f, 0.5f, 0.2f, 0.1f), Is.EqualTo((0.01f, 0.5f)));   // by the left edge
-        Assert.That(PanelRules.Snap(0.79f, 0.5f, 0.2f, 0.1f), Is.EqualTo((0.79f, 0.5f)));   // by the right edge
-        Assert.That(PanelRules.Snap(0.5f, 0.88f, 0.2f, 0.1f), Is.EqualTo((0.5f, 0.88f)));   // by the bottom edge
-    }
-
-    [Test]
-    public void AwayFromTheEdgesItStaysWhereDropped() =>
-        Assert.That(PanelRules.Snap(0.4f, 0.3f, 0.2f, 0.1f), Is.EqualTo((0.4f, 0.3f)));
 
     [Test]
     public void FlushRightStaysFlushWhateverTheSize()
@@ -36,26 +24,26 @@ public class PanelRulesTests
     }
 
     [Test]
-    public void TheCornerButtonGoesClockwise()
+    public void APanelResizesFromAnyEdge()
     {
-        Assert.That(PanelRules.NextCorner(0f, 0f), Is.EqualTo((1f, 0f)));
-        Assert.That(PanelRules.NextCorner(1f, 0f), Is.EqualTo((1f, 1f)));
-        Assert.That(PanelRules.NextCorner(1f, 1f), Is.EqualTo((0f, 1f)));
-        Assert.That(PanelRules.NextCorner(0f, 1f), Is.EqualTo((0f, 0f)));
+        // Owner, 2026-12-12: resize using the edges.
+        Assert.That(PanelRules.EdgesAt(100, 100, 200, 100, 102, 150, 5), Is.EqualTo(1), "left");
+        Assert.That(PanelRules.EdgesAt(100, 100, 200, 100, 298, 198, 5), Is.EqualTo(2 | 8), "lower-right corner");
+        Assert.That(PanelRules.EdgesAt(100, 100, 200, 100, 200, 150, 5), Is.EqualTo(0), "inside");
+        Assert.That(PanelRules.EdgesAt(100, 100, 200, 100, 50, 150, 5), Is.EqualTo(0), "outside");
+        Assert.That(PanelRules.Resize(100, 100, 200, 100, 1, -40, 0, 180, 80), Is.EqualTo((60f, 100f, 240f, 100f)), "left edge out: wider, the right edge stays");
+        Assert.That(PanelRules.Resize(100, 100, 200, 100, 1, 100, 0, 180, 80), Is.EqualTo((120f, 100f, 180f, 100f)), "never under the minimum");
+        Assert.That(PanelRules.Resize(100, 100, 200, 100, 8, 0, 50, 180, 80), Is.EqualTo((100f, 100f, 200f, 150f)), "bottom down: taller");
+        Assert.That(PanelRules.Resize(100, 100, 200, 100, 4, 0, -30, 180, 80), Is.EqualTo((100f, 70f, 200f, 130f)), "top up: taller, the bottom stays");
     }
 
     [Test]
-    public void NotInACornerItGoesToTheNearestFirst()
+    public void ACollapsedPanelDocksToTheNearestCorner()
     {
-        Assert.That(PanelRules.NextCorner(0.7f, 0.2f), Is.EqualTo((1f, 0f)));
-        Assert.That(PanelRules.NextCorner(0.01f, 0.5f), Is.EqualTo((0f, 1f)));
-    }
-
-    [Test]
-    public void TheCornerGlyphPointsWhereItGoesNext()
-    {
-        Assert.That(PanelRules.CornerGlyph(0f, 0f), Is.EqualTo("◥")); // next: top-right
-        Assert.That(PanelRules.CornerGlyph(1f, 1f), Is.EqualTo("◣")); // next: bottom-left
+        Assert.That(PanelRules.NearestCorner(0.2f, 0.3f), Is.EqualTo((0f, 0f)));
+        Assert.That(PanelRules.NearestCorner(0.8f, 0.1f), Is.EqualTo((1f, 0f)));
+        Assert.That(PanelRules.NearestCorner(0.6f, 0.9f), Is.EqualTo((1f, 1f)));
+        Assert.That(PanelRules.NearestCorner(0.1f, 0.7f), Is.EqualTo((0f, 1f)));
     }
 
     [Test]
