@@ -1,5 +1,11 @@
 # Changes
 
+## UCU watch: no late jobs (2026-12-13)
+- **A missed one-shot no longer fires days later.** UcuPort for 2.4.5-5B was queued on 2026-12-10 12:39, missed its start, and the retried bump finished the job at 12:45. Because one-shots start "when available" and never expired, the task ran on 2026-12-13, when the mods were on 2.4.7-5B. Following its prompt would have moved both repos back to 2.4.5-5B, so that run changed nothing in the mods.
+- One-shot tasks (UcuUpdate, UcuBump, UcuPort, UcuDeploy) now expire an hour after their start time and are deleted a day later. The next nightly watch queues again whatever is still needed.
+- UcuUpdate, UcuBump and UcuPort first check that their release is still UCU's latest (`Test-StepStale`). If it is not, they log it and do nothing. Without this, a late update could install an older UCU and a late bump could push old versions to main. UcuPort also does nothing when every repo is already on its release on origin/main.
+- Still needs a live check: the next real UCU release goes through the watch with the expiring tasks.
+
 ## v2.4.6-5B (for UCU 2.4.6-5B, 2026-12-11)
 - Built for UCU 2.4.6-5B (a launcher and graphics release). Its game code was compared with 2.4.5-5B: nothing the mods use changed, so no code changed.
 

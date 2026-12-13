@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 
 try {
     if (Test-GameRunning) { Write-WatchLog "BATTLETECH is running: the update to $Expected waits for the next watch"; exit 3 }
+    if (Test-StepStale 'update' $Expected) { exit 0 }
     $before = Get-InstalledUcuVersion $GameDir
     if ($before -eq $Expected) { Write-WatchLog "UCU is already $Expected" }
     else {
