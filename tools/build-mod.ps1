@@ -40,7 +40,10 @@ if ($LASTEXITCODE -ne 0) { Write-Host 'Build failed. See the errors above.' -For
 Write-Host "Mod zip: $(Join-Path $ModDir 'dist')" -ForegroundColor Green
 if (-not $NoDeploy) {
     Write-Host 'Done. Start UCU with mods; the mod log is in' -ForegroundColor Green
+    # A mod installs into Mods\<name> (SeamlessCoop from v50, AutoPlay) or Mods\<name>.<release>: name the one that is there.
     $release = (Get-Content -LiteralPath (Join-Path $ModDir 'TARGET_VERSION.txt') -TotalCount 1).Trim()
-    Write-Host "  $GameDir\Mods\$name.$release\$name.log"
+    $folder = Join-Path $GameDir "Mods\$name"
+    if (-not (Test-Path -LiteralPath $folder)) { $folder = Join-Path $GameDir "Mods\$name.$release" }
+    Write-Host "  $folder\$name.log"
 }
 Done 0
