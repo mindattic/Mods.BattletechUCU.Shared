@@ -1,5 +1,10 @@
 # Changes
 
+## v2.4.10-5B (for UCU 2.4.10-5B)
+- **What UCU changed that matters:** 2.4.9-5B changed Assembly-CSharp.dll: co-op fixes taken in from SeamlessCoop (friends follow the host to another campaign and out of a battle left by LOAD, the host's LOAD keeps the party, co-op battle saves load without hanging), a melee soft-lock fix, portrait and ship-map rendering fixes, Mech Painter logo and camera views. 2.4.10-5B only makes the painter's camera buttons visible. Nothing in `src\Common` (log, settings, look, panels, shop ammo) or the build uses any of it.
+- **What changed here:** `TARGET_VERSION.txt` is 2.4.10-5B. No code change; SeamlessCoop's port (its own pull request) dropped two patches UCU now covers.
+- **Still needs a live test:** none for Shared's own code; see SeamlessCoop's notes for the co-op paths.
+
 ## v2.4.6-5B (for UCU 2.4.6-5B, 2026-12-11)
 - Built for UCU 2.4.6-5B (a launcher and graphics release). Its game code was compared with 2.4.5-5B: nothing the mods use changed, so no code changed.
 
