@@ -1,9 +1,12 @@
 # Builds one BattletechUCU mod (its csproj imports Shared's build\Mod.targets), writes its dist zip, and installs it
 # into <GameDir>\Mods\<mod name>. Every mod's build.ps1 calls this.
-#   tools\build-mod.ps1 -ModDir <mod repo> [-GameDir <BATTLETECH-UCU folder>] [-NoDeploy] [-NoPause]
+#   tools\build-mod.ps1 -ModDir <mod repo> [-GameDir <BATTLETECH-UCU folder>] [-Game3Dir <BATTLETECH-UCU-U7 folder>] [-NoDeploy] [-NoPause]
+# -Game3Dir: for a mod that installs into UCU 3.x too (SeamlessCoop): passed to the build as the Game3Dir property; a mod
+# that doesn't use it ignores it (MBUS-T19).
 param(
     [Parameter(Mandatory)][string]$ModDir,
     [string]$GameDir = 'D:\Games\Steam\steamapps\common\BATTLETECH-UCU',
+    [string]$Game3Dir,
     [switch]$NoDeploy,
     [switch]$NoPause
 )
@@ -34,7 +37,8 @@ if (-not $NoDeploy -and (Get-Process -Name BattleTech -ErrorAction SilentlyConti
 
 $target = if ($NoDeploy) { 'Build' } else { 'Deploy' }
 Write-Host "Building $name"
-& dotnet build $project.FullName "-t:$target" -c Release "-p:GameDir=$GameDir" -nologo -v:minimal
+$extra = @(); if ($Game3Dir) { $extra += "-p:Game3Dir=$Game3Dir" }
+& dotnet build $project.FullName "-t:$target" -c Release "-p:GameDir=$GameDir" @extra -nologo -v:minimal
 if ($LASTEXITCODE -ne 0) { Write-Host 'Build failed. See the errors above.' -ForegroundColor Red; Done $LASTEXITCODE }
 
 Write-Host "Mod zip: $(Join-Path $ModDir 'dist')" -ForegroundColor Green
