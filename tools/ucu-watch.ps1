@@ -27,7 +27,7 @@ $ErrorActionPreference = 'Stop'
 
 try {
     $state = Read-WatchState
-    $latest = Get-LatestUcuRelease
+    $latest = Get-LatestUcuRelease -Line 2   # the 2.x install; 3.x: MOD7-T96
     $installed = Get-InstalledUcuVersion $GameDir
     $repos = @(Get-McRepos)
     foreach ($r in $repos) { Update-Origin $r.Dir }

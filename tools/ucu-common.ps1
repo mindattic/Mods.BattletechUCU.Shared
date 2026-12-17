@@ -38,12 +38,22 @@ function Get-McRepos {
 
 # --- versions -------------------------------------------------------------------------------------
 
-# UCU's newest full release ("Latest" on GitHub; pre-releases such as the 3.0 previews are never latest).
-function Get-LatestUcuRelease {
-    $r = Invoke-RestMethod -Uri "https://api.github.com/repos/$script:UcuRepo/releases/latest" `
+# UCU's newest full release of one line: 2 (2.x, Unity 2018 and Mono) or 3 (3.x, Unity 7 and CoreCLR). Both lines are
+# released side by side (owner, 2026-12-16), so GitHub's "Latest" is whichever came out last and must never be used:
+# it would move a 2.x install onto 3.x. Pre-releases (the 3.0 developer previews) never count.
+function Get-LatestUcuRelease([ValidateSet(2, 3)][int]$Line = 2) {
+    $all = Invoke-RestMethod -Uri "https://api.github.com/repos/$script:UcuRepo/releases?per_page=100" `
         -Headers @{ 'User-Agent' = 'BattletechUCU-UcuWatch'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 60
-    if ($r.prerelease) { throw "GitHub's latest release $($r.tag_name) is a pre-release" }
-    ConvertTo-UcuVersion $r.tag_name
+    $best = $null; $bestKey = $null
+    foreach ($r in @($all)) {
+        if ($r.prerelease -or $r.draft) { continue }
+        if ($r.tag_name -notmatch '^v?(\d+)\.(\d+)\.(\d+)-(\d+)(\w*)$') { continue }
+        if ([int]$Matches[1] -ne $Line) { continue }
+        $key = [version]::new([int]$Matches[1], [int]$Matches[2], [int]$Matches[3], [int]$Matches[4])
+        if ($null -eq $bestKey -or $key -gt $bestKey) { $best = $r.tag_name; $bestKey = $key }
+    }
+    if ($null -eq $best) { throw "GitHub lists no full UCU $Line.x release" }
+    ConvertTo-UcuVersion $best
 }
 
 function ConvertTo-UcuVersion([string]$Tag) {

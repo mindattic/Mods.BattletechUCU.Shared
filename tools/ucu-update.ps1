@@ -21,7 +21,9 @@ try {
         Write-WatchLog "updating UCU $before -> $Expected (launcher log: $log)"
         # The launcher finds BATTLETECH itself (Steam libraries, GOG registry), backs up the saves, keeps the
         # Mods folder, and downloads only the files that changed.
-        $p = Start-Process -FilePath $launcher -ArgumentList '--remote', '--dest', "`"$GameDir`"" `
+        # The release is named (github:<repo>@v<release>): a bare --remote takes GitHub's newest, which may be the other
+        # line (3.x) and would go over this 2.x install.
+        $p = Start-Process -FilePath $launcher -ArgumentList '--remote', "github:$script:UcuRepo@v$Expected", '--dest', "`"$GameDir`"" `
             -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -NoNewWindow
         if (-not $p.WaitForExit([int][TimeSpan]::FromHours(2.5).TotalMilliseconds)) {
             Stop-Process -Id $p.Id -Force
